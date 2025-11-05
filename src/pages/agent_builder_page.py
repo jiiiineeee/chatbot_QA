@@ -26,49 +26,37 @@ class AgentBuilderPage:
 
     def __init__(self, driver):
         self.driver = driver
-        self.wait = WebDriverWait(self.driver, 10)
+        self.wait_10s = WebDriverWait(self.driver, 10)
+        self.wait_1s = WebDriverWait(self.driver, 1)
 
     def _scroll_to_and_check_visibility(self, locator):
         try:
-            element = self.wait.until(EC.presence_of_element_located(locator))
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
-            time.sleep(0.5)
-            self.wait.until(EC.visibility_of(element))
+            self.wait_1s.until(EC.visibility_of(element))
             return True
         except TimeoutException:
             return False
 
     def is_draft_badge_displayed(self):
-        try:
-            self.wait.until(EC.visibility_of_element_located(self.DRAFT_BADGE))
-            return True
-        except TimeoutException:
-            return False
+        return self._scroll_to_and_check_visibility(self.DRAFT_BADGE)
 
     def is_chat_tab_displayed(self):
-        try:
-            self.wait.until(EC.visibility_of_element_located(self.CHAT_TAB))
-            return True
-        except TimeoutException:
-            return False
+        return self._scroll_to_and_check_visibility(self.CHAT_TAB)
 
     def is_settings_tab_displayed(self):
-        try:
-            self.wait.until(EC.visibility_of_element_located(self.SETTINGS_TAB))
-            return True
-        except TimeoutException:
-            return False
+        return self._scroll_to_and_check_visibility(self.SETTINGS_TAB)
 
     def is_settings_tab_selected(self):
         try:
-            self.wait.until(EC.presence_of_element_located(self.SETTINGS_TAB_SELECTED))
+            self.wait_10s.until(EC.presence_of_element_located(self.SETTINGS_TAB_SELECTED))
             return True
         except TimeoutException:
             return False
 
     def wait_for_form_to_load(self):
         try:
-            self.wait.until(EC.visibility_of_element_located(self.IMAGE_BUTTON))
+            self.wait_10s.until(EC.visibility_of_element_located(self.IMAGE_BUTTON))
         except TimeoutException:
             raise Exception("AgentBuilderPage의 Settings 폼(Image Button)이 로드되지 않았습니다.")
 
