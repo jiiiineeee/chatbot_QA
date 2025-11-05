@@ -4,6 +4,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
 
+from src.pages.agent_builder_page import AgentBuilderPage
+
 
 class MyAgentPage:
     URL = "https://qatrack.elice.io/ai-helpy-chat/agent/mine"
@@ -56,4 +58,5 @@ class MyAgentPage:
             EC.element_to_be_clickable(self.CREATE_AGENT_BUTTON)
         ).click()
 
+        return AgentBuilderPage(self.driver)
 
