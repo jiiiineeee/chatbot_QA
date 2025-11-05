@@ -122,6 +122,26 @@ class AgentBuilderPage:
         except TimeoutException:
             raise Exception("Rules 입력 필드를 찾을 수 없습니다.")
 
+    def enter_description(self, desc_text):
+        try:
+            if self._scroll_to_and_check_visibility(self.DESCRIPTION_INPUT):
+                element = self.wait_10s.until(EC.visibility_of_element_located(self.DESCRIPTION_INPUT))
+                element.clear()
+                element.send_keys(desc_text)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception("Description 입력 필드를 찾을 수 없습니다.")
+
+    def get_name_input_value(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.NAME_INPUT)
+            )
+            return element.get_attribute("value")
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
+
     def is_create_button_enabled(self):
         try:
             element = self.wait_10s.until(EC.presence_of_element_located(self.CREATE_BUTTON))
@@ -157,10 +177,30 @@ class AgentBuilderPage:
             return True
         except TimeoutException:
             return False
+
+    def click_modal_cancel_button(self):
         try:
             element = self.wait_10s.until(
-                EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE)
+                EC.element_to_be_clickable(self.MODAL_CANCEL_BUTTON)
             )
-            return element.is_selected()
+            element.click()
+        except TimeoutException:
+            raise Exception("'Public settings' 모달의 '취소' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
+    def wait_for_modal_to_disappear(self):
+        try:
+            self.wait_10s.until(
+                EC.invisibility_of_element_located(self.MODAL_CONTAINER)
+            )
+            return True
         except TimeoutException:
             return False
+
+    def get_name_input_value(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.NAME_INPUT)
+            )
+            return element.get_attribute("value")
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")

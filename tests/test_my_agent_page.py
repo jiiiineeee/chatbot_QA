@@ -125,3 +125,45 @@ def test_my_agent_009_modal_cancel(driver):
     assert current_name == test_agent_name, \
         format_error(tcid, "모달 '취소' 후, 'Name' 필드의 값이 유지되지 않음",
                      f"Name: '{test_agent_name}'", f"Name: '{current_name}'")
+
+
+def test_my_agent_011_validate_name_required(driver):
+    tcid = TCID(11)
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_description("Test Description")
+    agent_builder_page.enter_rules("Test Rules")
+    agent_builder_page.trigger_blur()
+    time.sleep(2)
+
+    assert not agent_builder_page.is_create_button_enabled(), \
+        format_error(tcid, "'Name' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
+                     "버튼이 비활성화(disabled) 상태", "활성화(enabled) 상태")
+
+
+def test_my_agent_012_validate_rules_required(driver):
+    tcid = TCID(12)
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_name("Test Name")
+    agent_builder_page.enter_description("Test Description")
+    agent_builder_page.trigger_blur()
+    time.sleep(2)
+
+    assert not agent_builder_page.is_create_button_enabled(), \
+        format_error(tcid, "'Rules' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
+                     "버튼이 비활성화(disabled) 상태", "활성화(enabled) 상태")
