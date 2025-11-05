@@ -6,7 +6,7 @@ from src.utils.helpers import login
 
 def test_load_and_list_agents(driver):
     login(driver)
-    time.sleep(0.5)
+    time.sleep(5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
