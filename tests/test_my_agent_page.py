@@ -167,3 +167,52 @@ def test_my_agent_012_validate_rules_required(driver):
     assert not agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "'Rules' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
                      "버튼이 비활성화(disabled) 상태", "활성화(enabled) 상태")
+
+
+def test_my_agent_014_add_single_starter(driver):
+    tcid = TCID(14)
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    # 1. (절차 1) 'Hello' 입력
+    agent_builder_page.enter_conversation_starter(0, "Hello")
+    agent_builder_page.trigger_blur()  # 새 입력창 생성을 위한 onBlur
+
+    # 2. (기대결과 2) 새 입력창(index 1)이 생성되었는지 확인
+    assert agent_builder_page.get_conversation_starter_element(1) is not None, \
+        format_error(tcid, "첫 번째 시작 대화 입력 후, 두 번째 입력창이 생성되지 않음",
+                     "두 번째 입력창(index 1)이 DOM에 존재", "존재하지 않음")
+
+
+def test_my_agent_015_add_multiple_starters(driver):
+    tcid = TCID(15)
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    starters = ["Test 1", "Test 2", "Test 3", "Test 4"]
+
+    for i, text in enumerate(starters):
+        agent_builder_page.enter_conversation_starter(i, text)
+        agent_builder_page.trigger_blur()
+
+        if i < len(starters) - 1:
+            next_index = i + 1
+            assert agent_builder_page.get_conversation_starter_element(next_index) is not None, \
+                format_error(tcid, f"'{text}' 입력 후, {next_index}번째 입력창이 생성되지 않음",
+                             f"{next_index}번째 입력창 DOM에 존재", "존재하지 않음")
+
+    assert agent_builder_page.get_conversation_starter_element(4) is None, \
+        format_error(tcid, "시작 대화를 4개 입력했으나, 5번째 입력창이 생성됨",
+                     "5번째 입력창(index 4)이 DOM에 존재하지 않음", "존재함")

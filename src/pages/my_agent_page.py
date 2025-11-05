@@ -131,3 +131,27 @@ class MyAgentPage:
             return True
         except TimeoutException:
             return False
+
+    def _get_starter_locator(self, index):
+        return (By.NAME, f"conversationStarters.{index}.value")
+
+    def enter_starter_by_index(self, index, text):
+        locator = self._get_starter_locator(index)
+        try:
+            if self._scroll_to_and_check_visibility(locator):
+                element = self.wait_10s.until(EC.visibility_of_element_located(locator))
+                element.send_keys(text + Keys.ENTER)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception(f"'{index}'번 '시작 대화' 필드를 찾거나 입력할 수 없습니다.")
+
+    def is_starter_displayed_by_index(self, index):
+        locator = self._get_starter_locator(index)
+        try:
+            WebDriverWait(self.driver, 1).until(
+                EC.presence_of_element_located(locator)
+            )
+            return True
+        except TimeoutException:
+            return False
