@@ -13,7 +13,6 @@ class AgentBuilderPage:
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
     IMAGE_BUTTON = (By.CSS_SELECTOR, "form button.MuiButtonBase-root[tabindex='0']")
-    # DESCRIPTION_INPUT = (By.NAME, "description") 로 못찾는 이슈로 플레이스홀더로 변경
     NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
     DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
     RULES_TEXTAREA = (By.NAME, "systemPrompt")
@@ -23,9 +22,12 @@ class AgentBuilderPage:
 
     FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
     WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
-    WEB_BROWSING_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_browsing']")
-    IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
-    CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
+
+    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
+    MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
+    MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
+    MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
 
     def __init__(self, driver):
         self.driver = driver
@@ -86,23 +88,75 @@ class AgentBuilderPage:
 
     def click_web_search_toggle(self):
         try:
-            input_element = self.wait_10s.until(
-                EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE)
-            )
-
+            input_element = self.wait_10s.until(EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE))
             element_to_click = input_element.find_element(By.XPATH, "./..")
-
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element_to_click)
             self.wait_1s.until(EC.visibility_of(element_to_click))
-
             element_to_click.click()
-
         except TimeoutException:
             raise Exception("Web Search 토글(span)을 찾을 수 없습니다.")
         except ElementNotInteractableException:
             raise Exception("Web Search 토글(span)이 'not interactable'입니다.")
 
     def is_web_search_toggle_selected(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE))
+            return element.is_selected()
+        except TimeoutException:
+            return False
+
+    def enter_name(self, name_text):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.NAME_INPUT))
+            element.send_keys(name_text)
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없습니다.")
+
+    def enter_rules(self, rules_text):
+        try:
+            if self._scroll_to_and_check_visibility(self.RULES_TEXTAREA):
+                element = self.wait_10s.until(EC.visibility_of_element_located(self.RULES_TEXTAREA))
+                element.send_keys(rules_text)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception("Rules 입력 필드를 찾을 수 없습니다.")
+
+    def is_create_button_enabled(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.CREATE_BUTTON))
+            return element.is_enabled()
+        except TimeoutException:
+            return False
+
+    def click_create_button(self):
+        try:
+            element = self.wait_10s.until(EC.element_to_be_clickable(self.CREATE_BUTTON))
+            element.click()
+        except TimeoutException:
+            raise Exception("Create 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
+    def is_public_settings_modal_displayed(self):
+        try:
+            self.wait_10s.until(EC.visibility_of_element_located(self.MODAL_TITLE))
+            return True
+        except TimeoutException:
+            return False
+
+    def trigger_blur(self):
+        try:
+            self.wait_10s.until(EC.element_to_be_clickable(self.DRAFT_BADGE)).click()
+        except TimeoutException:
+            raise Exception("포커스를 해제(blur)하기 위해 'Draft' 배지를 클릭할 수 없습니다.")
+
+    def wait_for_create_button_to_be_enabled(self):
+        try:
+            self.wait_10s.until(
+                EC.element_to_be_clickable(self.CREATE_BUTTON)
+            )
+            return True
+        except TimeoutException:
+            return False
         try:
             element = self.wait_10s.until(
                 EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE)
