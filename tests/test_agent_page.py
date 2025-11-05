@@ -1,14 +1,15 @@
 import time
-import pytest  # pytest를 사용한다고 가정
+import pytest
 from src.pages.agent_page import AgentPage
-from src.utils.helpers import login
+from src.utils.helpers import login, format_error
 
 
-def test_check_default_agents(driver):
-    """
-    시나리오: 'Agent Explorer' 페이지 진입 시 기본 제공되는 3종의
-    에이전트(네이티브, 생기부, 엘리스)가 정상적으로 표시되는지 확인한다.
-    """
+def TCID(num):
+    return f"TC-AGENT-{str(num).zfill(3)}"
+
+
+def test_agent_001_check_default_agents(driver):
+    tcid = TCID(1)
     login(driver)
     time.sleep(0.5)
 
@@ -18,7 +19,8 @@ def test_check_default_agents(driver):
     all_data = agent_page.get_all_agent_card_data()
 
     assert len(all_data) >= 3, \
-        f"페이지에서 3개 미만의 에이전트만 찾았습니다. (총 {len(all_data)}개)"
+        format_error(tcid, "에이전트가 3개 미만으로 로드됨",
+                     "최소 3개 이상의 에이전트 카드", f"총 {len(all_data)}개")
 
     all_titles = [item['title'] for item in all_data]
 
@@ -26,7 +28,14 @@ def test_check_default_agents(driver):
     found_saengibu = any("생기부 작성 AI 도우미" in title for title in all_titles)
     found_elice = any("엘리스 온보딩 챗봇" in title for title in all_titles)
 
+    assert found_native, \
+        format_error(tcid, "기본 에이전트 '네이티브 영어 번역 코치' 미발견",
+                     "'네이티브 영어 번역 코치'가 목록에 포함", "미포함")
 
-    assert found_native, "시나리오 실패: '네이티브 영어 번역 코치' 키워드를 포함하는 기본 에이전트를 찾을 수 없습니다."
-    assert found_saengibu, "시나리오 실패: '생기부 작성 AI 도우미' 키워드를 포함하는 기본 에이전트를 찾을 수 없습니다."
-    assert found_elice, "시나리오 실패: '엘리스 온보딩 챗봇' 키워드를 포함하는 기본 에이전트를 찾을 수 없습니다."
+    assert found_saengibu, \
+        format_error(tcid, "기본 에이전트 '생기부 작성 AI 도우미' 미발견",
+                     "'생기부 작성 AI 도우미'가 목록에 포함", "미포함")
+
+    assert found_elice, \
+        format_error(tcid, "기본 에이전트 '엘리스 온보딩 챗봇' 미발견",
+                     "'엘리스 온보딩 챗봇'가 목록에 포함", "미포함")
