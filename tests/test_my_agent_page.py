@@ -84,3 +84,44 @@ def test_my_agent_008_create_button_and_modal(driver):
     assert agent_builder_page.is_public_settings_modal_displayed(), \
         format_error(tcid, "'만들기' 버튼 클릭 후 '공개 설정' 모달이 표시되지 않음",
                      "'공개 설정' 모달 표시됨", "표시되지 않음")
+
+
+def test_my_agent_009_modal_cancel(driver):
+    tcid = TCID(9)
+    test_agent_name = "My Test Agent"
+
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    # TC-008의 절차 반복 (모달 띄우기)
+    agent_builder_page.enter_name(test_agent_name)
+    agent_builder_page.enter_rules("Test Rules")
+    agent_builder_page.trigger_blur()
+    time.sleep(2)
+    agent_builder_page.wait_for_create_button_to_be_enabled()
+    agent_builder_page.click_create_button()
+
+    assert agent_builder_page.is_public_settings_modal_displayed(), \
+        format_error(tcid, "테스트 전제 조건 실패: '공개 설정' 모달이 열리지 않음",
+                     "모달 표시됨", "표시되지 않음")
+
+    agent_builder_page.click_modal_cancel_button()
+
+    assert agent_builder_page.wait_for_modal_to_disappear(), \
+        format_error(tcid, "모달 '취소' 버튼 클릭 후, 모달이 사라지지 않음",
+                     "모달 사라짐", "모달이 계속 표시됨")
+
+    assert agent_builder_page.is_draft_badge_displayed(), \
+        format_error(tcid, "모달 '취소' 후, 생성 페이지에 머무르지 않음 (Draft 배지 없음)",
+                     "'Draft' 배지가 계속 표시됨", "표시되지 않음")
+
+    current_name = agent_builder_page.get_name_input_value()
+    assert current_name == test_agent_name, \
+        format_error(tcid, "모달 '취소' 후, 'Name' 필드의 값이 유지되지 않음",
+                     f"Name: '{test_agent_name}'", f"Name: '{current_name}'")

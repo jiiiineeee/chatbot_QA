@@ -60,3 +60,83 @@ class MyAgentPage:
 
         return AgentBuilderPage(self.driver)
 
+    def get_all_my_agent_card_data(self):
+        collected_indices = set()
+        all_card_data = []
+        retries = 3
+
+        while retries > 0:
+            last_count = len(collected_indices)
+            current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
+
+            if not current_wrappers:
+                break
+
+            for wrapper in current_wrappers:
+                try:
+                    index_str = wrapper.get_attribute("data-index")
+                    if not index_str or index_str in collected_indices:
+                        continue
+                    collected_indices.add(index_str)
+                    details = self.get_my_agent_card_details(wrapper)
+                    details['data-index'] = index_str
+                    all_card_data.append(details)
+                except NoSuchElementException:
+                    pass
+
+            last_element_in_dom = current_wrappers[-1]
+            self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
+            time.sleep(1.0)
+
+            new_count = len(collected_indices)
+            if new_count == last_count:
+                retries -= 1
+            else:
+                retries = 3
+
+        return all_card_data
+
+    def get_my_agent_card_details(self, card_wrapper_element):
+        details = {
+            'title': 'N/A',
+            'description': 'N/A',
+            'status_or_visibility': 'N/A',
+            'href': 'N/A',
+            'wrapper_element': card_wrapper_element
+        }
+        try:
+            card_link_element = card_wrapper_element.find_element(*self.CARD_ROOT_LINK)
+            details['title'] = card_link_element.find_element(*self.CARD_TITLE).text
+            details['description'] = card_link_element.find_element(*self.CARD_DESCRIPTION).text
+            details['status_or_visibility'] = card_link_element.find_element(*self.CARD_VISIBILITY_OR_STATUS).text
+            details['href'] = card_link_element.get_attribute('href')
+        except NoSuchElementException:
+            pass
+        return details
+
+    def click_modal_cancel_button(self):
+        try:
+            element = self.wait_10s.until(
+                EC.element_to_be_clickable(self.MODAL_CANCEL_BUTTON)
+            )
+            element.click()
+        except TimeoutException:
+            raise Exception("'Public settings' 모달의 '취소' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
+    def wait_for_modal_to_disappear(self):
+        try:
+            self.wait_10s.until(
+                EC.invisibility_of_element_located(self.MODAL_CONTAINER)
+            )
+            return True
+        except TimeoutException:
+            return False
+
+    def get_name_input_value(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.NAME_INPUT)
+            )
+            return element.get_attribute("value")
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
