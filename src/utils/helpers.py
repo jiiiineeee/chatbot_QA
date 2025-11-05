@@ -1,8 +1,10 @@
 import os
-
+from dotenv import load_dotenv
 from src.pages.login_page import LoginPage
 
 def login(driver):
+    load_dotenv()
+
     login_page = LoginPage(driver)
     login_page.load()
 
