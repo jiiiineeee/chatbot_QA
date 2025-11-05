@@ -1,9 +1,8 @@
 import time
-
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, NoSuchElementException
+from selenium.common.exceptions import TimeoutException, NoSuchElementException, ElementNotInteractableException
 
 
 class AgentBuilderPage:
@@ -14,15 +13,19 @@ class AgentBuilderPage:
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
     IMAGE_BUTTON = (By.CSS_SELECTOR, "form button.MuiButtonBase-root[tabindex='0']")
-    NAME_INPUT = (By.NAME, "name")
     # DESCRIPTION_INPUT = (By.NAME, "description") 로 못찾는 이슈로 플레이스홀더로 변경
+    NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
     DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
     RULES_TEXTAREA = (By.NAME, "systemPrompt")
     STARTER_INPUT = (By.NAME, "conversationStarters.0.value")
 
-    KNOWLEDGE_FILE_UPLOAD_BUTTON = (By.XPATH, "//label[contains(@class, 'MuiButton-root') and text()='파일 업로드']")
+    KNOWLEDGE_FILE_UPLOAD_BUTTON = (By.XPATH, "//label[contains(@class, 'MuiButton-root') and contains(., '파일 업로드')]")
 
     FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
+    WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
+    WEB_BROWSING_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_browsing']")
+    IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
+    CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
     def __init__(self, driver):
         self.driver = driver
@@ -80,3 +83,30 @@ class AgentBuilderPage:
 
     def is_features_fieldset_displayed(self):
         return self._scroll_to_and_check_visibility(self.FEATURES_FIELDSET)
+
+    def click_web_search_toggle(self):
+        try:
+            input_element = self.wait_10s.until(
+                EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE)
+            )
+
+            element_to_click = input_element.find_element(By.XPATH, "./..")
+
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element_to_click)
+            self.wait_1s.until(EC.visibility_of(element_to_click))
+
+            element_to_click.click()
+
+        except TimeoutException:
+            raise Exception("Web Search 토글(span)을 찾을 수 없습니다.")
+        except ElementNotInteractableException:
+            raise Exception("Web Search 토글(span)이 'not interactable'입니다.")
+
+    def is_web_search_toggle_selected(self):
+        try:
+            element = self.wait_10s.until(
+                EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE)
+            )
+            return element.is_selected()
+        except TimeoutException:
+            return False

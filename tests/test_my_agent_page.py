@@ -74,3 +74,24 @@ def test_my_agent_004_settings_tab_ui_verification(driver):
 
     assert agent_builder_page.is_features_fieldset_displayed(), \
         "TC-MYAGENT-005: 'Features' 섹션이 표시되지 않았습니다."
+
+
+def test_my_agent_005_features_toggle(driver):
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    assert agent_builder_page.is_features_fieldset_displayed(), \
+        "기대결과(1, 2): 'Features' 섹션이 표시되지 않았습니다."
+
+    agent_builder_page.click_web_search_toggle()
+
+    time.sleep(0.1)
+
+    assert agent_builder_page.is_web_search_toggle_selected(), \
+        "기대결과(3): 'Web search' 토글이 클릭 후에도 선택(checked) 상태가 아닙니다."
