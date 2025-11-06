@@ -40,6 +40,13 @@ class AccountPage:
         # 새 창으로 전환
         self.driver.switch_to.window(self.driver.window_handles[-1])
         
+    def new_page(self):
+        # 새 창이 열릴 때까지 대기
+        WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
+
+        # 새 창으로 전환
+        self.driver.switch_to.window(self.driver.window_handles[-1])
+           
     # def click_2fa(self):
     #     #2단계 인증 설정 버튼 클릭 TC_ACCOUNT_016
     #     WebDriverWait(self.driver, 10).until(
