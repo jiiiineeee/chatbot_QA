@@ -7,6 +7,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
 
 from src.pages.agent_builder_page import AgentBuilderPage
+from src.pages.agent_chat_page import AgentChatPage
 
 
 class MyAgentPage:
@@ -178,6 +179,6 @@ class MyAgentPage:
         try:
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", card_link)
             self.wait.until(EC.element_to_be_clickable(card_link)).click()
-            # return AgentChatPage(self.driver)
+            return AgentChatPage(self.driver)
         except NoSuchElementException:
             raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")

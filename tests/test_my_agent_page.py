@@ -286,3 +286,121 @@ def test_my_agent_017_save_and_verify_all_settings(driver):
     assert edit_page.is_code_execution_toggle_selected(), \
         format_error(tcid, "Code Execution 토글이 저장되지 않음", "True", "False")
 
+
+def _create_agent_with_all_features(driver, agent_name):
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_name(agent_name)
+    agent_builder_page.enter_rules("Test Rules")
+
+    agent_builder_page.click_web_search_toggle()
+    agent_builder_page.click_web_browsing_toggle()
+    agent_builder_page.click_image_generation_toggle()
+    agent_builder_page.click_code_execution_toggle()
+
+    agent_builder_page.trigger_blur()
+    time.sleep(2)
+
+    agent_builder_page.wait_for_create_button_to_be_enabled()
+    agent_builder_page.click_create_button()
+    agent_builder_page.wait_for_modal_to_disappear()
+    agent_builder_page.click_modal_save_button()
+
+    time.sleep(2)
+    my_agent_page.load()
+
+
+def test_my_agent_018_feature_web_search(driver):
+    tcid = TCID(18)
+    agent_name = f"TC-018 Web Search {int(time.time())}"
+
+    login(driver)
+    time.sleep(0.5)
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    chat_page = my_agent_page.click_agent_by_title(agent_name)
+
+    initial_count = chat_page.get_initial_response_count()
+    chat_page.send_message("오늘 인천 날씨 어때?")
+
+    assert chat_page.wait_for_status_message(chat_page.STATUS_WEB_SEARCH), \
+        format_error(tcid, "웹 검색 질문 후, '검색 중...' 상태 메시지가 표시되지 않음",
+                     "'검색 및 결과 생성 중...' 메시지 표시", "표시되지 않음")
+
+    assert chat_page.wait_for_final_response(initial_count), \
+        format_error(tcid, "웹 검색 질문 후, 최종 응답을 받지 못함",
+                     "최종 응답 표시", "응답 없음 (타임아웃)")
+
+
+def test_my_agent_019_feature_web_browsing(driver):
+    tcid = TCID(19)
+    agent_name = f"TC-019 Web Browsing {int(time.time())}"
+
+    login(driver)
+    time.sleep(0.5)
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    chat_page = my_agent_page.click_agent_by_title(agent_name)
+
+    initial_count = chat_page.get_initial_response_count()
+    chat_page.send_message("https://elice.io/ko 여기 들어가봐")
+
+    assert chat_page.wait_for_status_message(chat_page.STATUS_WEB_BROWSING), \
+        format_error(tcid, "웹 브라우징 질문 후, '탐색 중...' 상태 메시지가 표시되지 않음",
+                     "'내용을 탐색하고 분석하는 중...' 메시지 표시", "표시되지 않음")
+
+    assert chat_page.wait_for_final_response(initial_count), \
+        format_error(tcid, "웹 브라우징 질문 후, 최종 응답을 받지 못함",
+                     "최종 응답 표시", "응답 없음 (타임아웃)")
+
+
+def test_my_agent_020_feature_code_execution(driver):
+    tcid = TCID(20)
+    agent_name = f"TC-020 Code Exec {int(time.time())}"
+
+    login(driver)
+    time.sleep(0.5)
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    chat_page = my_agent_page.click_agent_by_title(agent_name)
+
+    initial_count = chat_page.get_initial_response_count()
+    chat_page.send_message("파이썬으로 1부터 10까지 더해봐")
+
+    assert chat_page.wait_for_status_message(chat_page.STATUS_CODE_EXECUTION), \
+        format_error(tcid, "코드 실행 질문 후, '코드 실행 중...' 상태 메시지가 표시되지 않음",
+                     "'코드 실행 중:' 메시지 표시", "표시되지 않음")
+
+    assert chat_page.wait_for_final_response(initial_count), \
+        format_error(tcid, "코드 실행 질문 후, 최종 응답을 받지 못함",
+                     "최종 응답 표시", "응답 없음 (타임아웃)")
+
+
+def test_my_agent_021_feature_image_generation(driver):
+    tcid = TCID(21)
+    agent_name = f"TC-021 Image Gen {int(time.time())}"
+
+    login(driver)
+    time.sleep(0.5)
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    chat_page = my_agent_page.click_agent_by_title(agent_name)
+
+    initial_count = chat_page.get_initial_response_count()
+    chat_page.send_message("개구리 그려봐")
+
+    assert chat_page.wait_for_status_message(chat_page.STATUS_IMAGE_GENERATION), \
+        format_error(tcid, "이미지 생성 질문 후, '이미지 생성 중...' 상태 메시지가 표시되지 않음",
+                     "'프롬프트로부터 이미지 생성 중:' 메시지 표시", "표시되지 않음")
+
+    assert chat_page.wait_for_final_response(initial_count), \
+        format_error(tcid, "이미지 생성 질문 후, 최종 응답을 받지 못함",
+                     "최종 응답 표시", "응답 없음 (타임아웃)")
