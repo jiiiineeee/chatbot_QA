@@ -1,4 +1,5 @@
 import time
+import os
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -12,7 +13,12 @@ class AgentBuilderPage:
     SETTINGS_TAB = (By.XPATH, "//button[@value='form' and text()='설정']")
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
-    IMAGE_BUTTON = (By.CSS_SELECTOR, "form button.MuiButtonBase-root[tabindex='0']")
+    # TC-022 Profile Image
+    IMAGE_PLUS_BUTTON = (By.CSS_SELECTOR, "button[class*='css-807ylu'] svg[data-testid='plusIcon']")
+    IMAGE_UPLOAD_MENU_ITEM = (By.XPATH, "//li[text()='사진 업로드']")
+    IMAGE_INPUT = (By.CSS_SELECTOR, "input[type='file'][accept='image/*']")
+    UPLOADED_IMAGE_IMG = (By.CSS_SELECTOR, "img.MuiAvatar-img")
+
     NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
     DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
     RULES_TEXTAREA = (By.NAME, "systemPrompt")
@@ -20,7 +26,8 @@ class AgentBuilderPage:
     STARTER_INPUT_0 = (By.NAME, "conversationStarters.0.value")
     STARTER_DELETE_BUTTON = (By.CSS_SELECTOR, "button[data-testid='xmarkIcon']")
 
-    KNOWLEDGE_FILE_UPLOAD_BUTTON = (By.XPATH, "//label[contains(@class, 'MuiButton-root') and contains(., '파일 업로드')]")
+    # TC-023 Knowledge File
+    KNOWLEDGE_FILE_INPUT = (By.XPATH, "//label[contains(., '파일 업로드')]/input[@type='file']")
 
     FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
     WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
@@ -29,6 +36,8 @@ class AgentBuilderPage:
     CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
     CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
+
     MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
     MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
     MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
@@ -48,16 +57,6 @@ class AgentBuilderPage:
         except TimeoutException:
             return False
 
-    def get_conversation_starter_element(self, index):
-        try:
-            locator = (By.NAME, f"conversationStarters.{index}.value")
-            if self._scroll_to_and_check_visibility(locator):
-                return self.wait_10s.until(EC.visibility_of_element_located(locator))
-            else:
-                return None
-        except TimeoutException:
-            return None
-
     def is_draft_badge_displayed(self):
         return self._scroll_to_and_check_visibility(self.DRAFT_BADGE)
 
@@ -76,12 +75,12 @@ class AgentBuilderPage:
 
     def wait_for_form_to_load(self):
         try:
-            self.wait_10s.until(EC.visibility_of_element_located(self.IMAGE_BUTTON))
+            self.wait_10s.until(EC.visibility_of_element_located(self.IMAGE_PLUS_BUTTON))
         except TimeoutException:
             raise Exception("AgentBuilderPage의 Settings 폼(Image Button)이 로드되지 않았습니다.")
 
     def is_image_button_displayed(self):
-        return self._scroll_to_and_check_visibility(self.IMAGE_BUTTON)
+        return self._scroll_to_and_check_visibility(self.IMAGE_PLUS_BUTTON)
 
     def is_name_input_displayed(self):
         return self._scroll_to_and_check_visibility(self.NAME_INPUT)
@@ -94,9 +93,6 @@ class AgentBuilderPage:
 
     def is_starter_input_displayed(self):
         return self._scroll_to_and_check_visibility(self.STARTER_INPUT_0)
-
-    def is_knowledge_upload_displayed(self):
-        return self._scroll_to_and_check_visibility(self.KNOWLEDGE_FILE_UPLOAD_BUTTON)
 
     def is_features_fieldset_displayed(self):
         return self._scroll_to_and_check_visibility(self.FEATURES_FIELDSET)
@@ -180,6 +176,15 @@ class AgentBuilderPage:
             return element.is_enabled()
         except TimeoutException:
             return False
+
+    def is_update_button_disabled(self):
+        try:
+            button = self.wait_10s.until(
+                EC.presence_of_element_located(self.UPDATE_BUTTON)
+            )
+            return button.get_attribute("disabled") is not None
+        except TimeoutException:
+            raise Exception("'Update' 버튼을 찾지 못했습니다.")
 
     def click_create_button(self):
         try:
@@ -301,4 +306,50 @@ class AgentBuilderPage:
             )
             return True
         except TimeoutException:
+            return False
+
+    def upload_profile_image(self, file_path):
+        try:
+            self.wait_10s.until(EC.element_to_be_clickable(self.IMAGE_PLUS_BUTTON)).click()
+            self.wait_10s.until(EC.element_to_be_clickable(self.IMAGE_UPLOAD_MENU_ITEM)).click()
+
+            file_input = self.wait_10s.until(
+                EC.presence_of_element_located(self.IMAGE_INPUT)
+            )
+            file_input.send_keys(file_path)
+        except TimeoutException:
+            raise Exception("프로필 이미지 '+' 버튼, '사진 업로드' 메뉴, 또는 file input을 찾을 수 없습니다.")
+
+    def is_profile_image_uploaded(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.UPLOADED_IMAGE_IMG)
+            )
+            src_attribute = element.get_attribute("src")
+            return src_attribute and "blob.core.windows.net" in src_attribute
+        except TimeoutException:
+            return False
+
+    def upload_knowledge_file(self, file_path):
+        try:
+            file_input = self.wait_10s.until(
+                EC.presence_of_element_located(self.KNOWLEDGE_FILE_INPUT)
+            )
+            file_input.send_keys(file_path)
+        except TimeoutException:
+            raise Exception("'지식' 섹션의 '파일 업로드' input을 찾을 수 없습니다.")
+
+    def is_knowledge_file_uploaded(self, filename):
+        try:
+            upload_success_locator = (
+                By.XPATH,
+                f"//div[contains(@class, 'css-16tg48q')][normalize-space(.//p)='{filename}' and contains(.//span, '성공')]"
+            )
+
+            self.wait_10s.until(
+                EC.visibility_of_element_located(upload_success_locator)
+            )
+            return True
+        except TimeoutException:
+            self.driver.save_screenshot(f"upload_failure_{filename}.png")
             return False

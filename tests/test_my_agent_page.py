@@ -1,3 +1,4 @@
+import os
 import time
 import pytest
 from src.pages.agent_page import AgentPage
@@ -404,3 +405,48 @@ def test_my_agent_021_feature_image_generation(driver):
     assert chat_page.wait_for_final_response(initial_count), \
         format_error(tcid, "이미지 생성 질문 후, 최종 응답을 받지 못함",
                      "최종 응답 표시", "응답 없음 (타임아웃)")
+
+def _get_asset_path(file_name):
+    project_root = os.path.dirname(os.path.dirname(__file__))
+    print(project_root)
+    return os.path.abspath(os.path.join(project_root, f"src/resources/assets/{file_name}"))
+
+def test_my_agent_022_profile_image_upload(driver):
+    tcid = TCID(22)
+    login(driver)
+    time.sleep(0.5)
+
+
+    agent_builder_page = MyAgentPage(driver).click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    file_path = _get_asset_path("frog.png")
+    assert os.path.exists(file_path), \
+        format_error(tcid, "테스트 파일 없음", "frog.png 파일이 존재해야 함", "파일을 찾을 수 없음")
+
+    agent_builder_page.upload_profile_image(file_path)
+
+    assert agent_builder_page.is_profile_image_uploaded(), \
+        format_error(tcid, "프로필 이미지 업로드 실패",
+                     "img 태그가 src 속성과 함께 표시됨", "표시되지 않음")
+
+
+def test_my_agent_023_knowledge_file_upload(driver):
+    tcid = TCID(23)
+    file_name = "frog.png"
+
+    login(driver)
+    time.sleep(0.5)
+
+    agent_builder_page = MyAgentPage(driver).click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    file_path = _get_asset_path("frog.png")
+    assert os.path.exists(file_path), \
+        format_error(tcid, "테스트 파일 없음", f"{file_name} 파일이 존재해야 함", "파일을 찾을 수 없음")
+
+    agent_builder_page.upload_knowledge_file(file_path)
+
+    assert agent_builder_page.is_knowledge_file_uploaded(file_name), \
+        format_error(tcid, "지식 파일 업로드 실패",
+                     f"'{file_name}' 및 '성공' 상태가 표시됨", "표시되지 않음")
