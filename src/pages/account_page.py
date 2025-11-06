@@ -2,31 +2,41 @@ import time
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, NoSuchElementException
+
 
 class AccountPage:
-    URL = "https://qatrack.elice.io/ai-helpy-chat/agent"
-
-    PROFILE_BTN = (By.CSS_SELECTOR,".img.MuiAvatar-img.css-1hy9t21")
-    ACCOUNT_MANAGE_BTN = (By.CSS_SELECTOR,"MuiListItemText-root.css-1lsm35k")
-
-def __init__(self, driver):
-    self.driver = driver
-
-def load(self):
-    self.driver.get(self.URL)
-    WebDriverWait(self.driver, 10).until(
-        EC.presence_of_element_located(self.PROFILE_BTN)
-    )
-def open_profile_account(self):
-        #프로필 버튼 클릭
-        profile_btn = WebDriverWait(self.driver, 10).until(
-            EC.element_to_be_clickable(self.PROFILE_BTN)
+    URL = "https://qatrack.elice.io/"
+    
+    PROFILE_IMG = (By.XPATH, "//img[contains(@src, 'account_8848231_profile')]")
+    ACCOUNT_BUTTON = (By.CSS_SELECTOR, 'a[href="https://accounts.elice.io"] span.MuiListItemText-primary')
+    
+    def __init__(self, driver):
+        self.driver = driver
+        
+    def load(self):
+        """헬피챗 페이지 열기"""
+        self.driver.get(self.URL)
+        WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located(self.PROFILE_IMG)
         )
-        profile_btn.click()
-
-        # 계정관리 클릭
-        account_btn = WebDriverWait(self.driver, 5).until(
-            EC.visibility_of_element_located(self.ACCOUNT_MANAGE_BTN)
+    def open_profile_menu(self):
+        """프로필 이미지를 클릭해 메뉴 열기"""
+        WebDriverWait(self.driver, 10).until(
+            EC.element_to_be_clickable(self.PROFILE_IMG)
+        ).click()
+        # 메뉴가 열릴 때까지 기다림
+        WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located(self.ACCOUNT_BUTTON)
         )
-        account_btn.click()
+    def click_account(self):
+        """계정 관리 버튼 클릭 → 새 창으로 전환"""
+        WebDriverWait(self.driver, 10).until(
+            EC.element_to_be_clickable(self.ACCOUNT_BUTTON)
+        ).click()
+
+        # 새 창이 열릴 때까지 대기
+        WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
+
+        # 새 창으로 전환
+        self.driver.switch_to.window(self.driver.window_handles[-1])
+        
