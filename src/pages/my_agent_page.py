@@ -1,4 +1,6 @@
 import time
+
+from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -20,8 +22,9 @@ class MyAgentPage:
     CARD_TITLE = (By.CSS_SELECTOR, "p.MuiTypography-noWrap")
     CARD_DESCRIPTION = (By.CSS_SELECTOR, "p.MuiTypography-body2")
     CARD_VISIBILITY_OR_STATUS = (By.CSS_SELECTOR, "span.MuiTypography-caption")
-    CARD_EDIT_BUTTON = (By.CSS_SELECTOR, "button[data-testid='penIcon']")
-    CARD_DELETE_BUTTON = (By.CSS_SELECTOR, "button[data-testid='trashIcon']")
+
+    CARD_EDIT_BUTTON = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='pen']")
+    CARD_DELETE_BUTTON = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='trashIcon']")
 
     def __init__(self, driver):
         self.driver = driver
@@ -54,10 +57,8 @@ class MyAgentPage:
             return False
 
     def click_create_agent_button(self):
-        self.wait.until(
-            EC.element_to_be_clickable(self.CREATE_AGENT_BUTTON)
-        ).click()
-
+        builder_url = self.URL.replace("/mine", "/builder")
+        self.driver.get(builder_url)
         return AgentBuilderPage(self.driver)
 
     def get_all_my_agent_card_data(self):
@@ -114,44 +115,69 @@ class MyAgentPage:
             pass
         return details
 
-    def click_modal_cancel_button(self):
-        try:
-            element = self.wait_10s.until(
-                EC.element_to_be_clickable(self.MODAL_CANCEL_BUTTON)
-            )
-            element.click()
-        except TimeoutException:
-            raise Exception("'Public settings' 모달의 '취소' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+    def _find_agent_card_link_by_title(self, agent_title):
+        collected_indices = set()
+        retries = 3
 
-    def wait_for_modal_to_disappear(self):
-        try:
-            self.wait_10s.until(
-                EC.invisibility_of_element_located(self.MODAL_CONTAINER)
-            )
-            return True
-        except TimeoutException:
-            return False
+        while retries > 0:
+            last_count = len(collected_indices)
+            current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
 
-    def _get_starter_locator(self, index):
-        return (By.NAME, f"conversationStarters.{index}.value")
+            if not current_wrappers:
+                break
 
-    def enter_starter_by_index(self, index, text):
-        locator = self._get_starter_locator(index)
-        try:
-            if self._scroll_to_and_check_visibility(locator):
-                element = self.wait_10s.until(EC.visibility_of_element_located(locator))
-                element.send_keys(text + Keys.ENTER)
+            for wrapper in current_wrappers:
+                try:
+                    index_str = wrapper.get_attribute("data-index")
+                    if not index_str or index_str in collected_indices:
+                        continue
+                    collected_indices.add(index_str)
+
+                    card_link = wrapper.find_element(*self.CARD_ROOT_LINK)
+                    title_element = card_link.find_element(*self.CARD_TITLE)
+                    if title_element.text == agent_title:
+
+                        return card_link
+
+                except NoSuchElementException:
+                    pass
+
+            last_element_in_dom = current_wrappers[-1]
+            self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
+            time.sleep(1.0)
+
+            new_count = len(collected_indices)
+            if new_count == last_count:
+                retries -= 1
             else:
-                raise TimeoutException
-        except TimeoutException:
-            raise Exception(f"'{index}'번 '시작 대화' 필드를 찾거나 입력할 수 없습니다.")
+                retries = 3
 
-    def is_starter_displayed_by_index(self, index):
-        locator = self._get_starter_locator(index)
+        raise Exception(f"'{agent_title}' 에이전트를 목록에서 찾을 수 없습니다.")
+
+    def click_edit_agent_by_title(self, agent_title):
+        card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            WebDriverWait(self.driver, 1).until(
-                EC.presence_of_element_located(locator)
-            )
-            return True
-        except TimeoutException:
-            return False
+            edit_button = card_link.find_element(*self.CARD_EDIT_BUTTON)
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", edit_button)
+            self.wait.until(EC.element_to_be_clickable(edit_button)).click()
+            return AgentBuilderPage(self.driver)
+        except NoSuchElementException:
+            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 '수정' 버튼을 찾지 못했습니다.")
+
+    def click_delete_agent_by_title(self, agent_title):
+        card_link = self._find_agent_card_link_by_title(agent_title)
+        try:
+            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
+            self.wait.until(EC.element_to_be_clickable(delete_button)).click()
+        except NoSuchElementException:
+            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 '삭제' 버튼을 찾지 못했습니다.")
+
+    def click_agent_by_title(self, agent_title):
+        card_link = self._find_agent_card_link_by_title(agent_title)
+        try:
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", card_link)
+            self.wait.until(EC.element_to_be_clickable(card_link)).click()
+            # return AgentChatPage(self.driver)
+        except NoSuchElementException:
+            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")

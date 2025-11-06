@@ -180,11 +180,9 @@ def test_my_agent_014_add_single_starter(driver):
     agent_builder_page = my_agent_page.click_create_agent_button()
     agent_builder_page.wait_for_form_to_load()
 
-    # 1. (절차 1) 'Hello' 입력
     agent_builder_page.enter_conversation_starter(0, "Hello")
-    agent_builder_page.trigger_blur()  # 새 입력창 생성을 위한 onBlur
+    agent_builder_page.trigger_blur()
 
-    # 2. (기대결과 2) 새 입력창(index 1)이 생성되었는지 확인
     assert agent_builder_page.get_conversation_starter_element(1) is not None, \
         format_error(tcid, "첫 번째 시작 대화 입력 후, 두 번째 입력창이 생성되지 않음",
                      "두 번째 입력창(index 1)이 DOM에 존재", "존재하지 않음")
@@ -216,3 +214,75 @@ def test_my_agent_015_add_multiple_starters(driver):
     assert agent_builder_page.get_conversation_starter_element(4) is None, \
         format_error(tcid, "시작 대화를 4개 입력했으나, 5번째 입력창이 생성됨",
                      "5번째 입력창(index 4)이 DOM에 존재하지 않음", "존재함")
+
+def test_my_agent_017_save_and_verify_all_settings(driver):
+    tcid = TCID(17)
+    agent_name = f"TC-017 Agent {int(time.time())}"
+    agent_desc = "TC-017 Description"
+    agent_rules = "TC-017 Rules"
+    starter_1 = "Starter 1"
+    starter_2 = "Starter 2"
+
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_name(agent_name)
+    agent_builder_page.enter_description(agent_desc)
+    agent_builder_page.enter_rules(agent_rules)
+
+    agent_builder_page.enter_conversation_starter(0, starter_1)
+    agent_builder_page.trigger_blur()
+    agent_builder_page.enter_conversation_starter(1, starter_2)
+
+    agent_builder_page.click_web_search_toggle()
+    agent_builder_page.click_web_browsing_toggle()
+    agent_builder_page.click_image_generation_toggle()
+    agent_builder_page.click_code_execution_toggle()
+
+    agent_builder_page.trigger_blur()
+
+
+    agent_builder_page.wait_for_create_button_to_be_enabled()
+    agent_builder_page.click_create_button()
+    assert agent_builder_page.is_public_settings_modal_displayed(), \
+        format_error(tcid, "생성 전제 조건 실패: '공개 설정' 모달이 열리지 않음", "모달 표시됨", "표시되지 않음")
+
+    agent_builder_page.click_modal_save_button()
+    assert agent_builder_page.wait_for_modal_to_disappear(), \
+        format_error(tcid, "생성 전제 조건 실패: '저장' 클릭 후 모달이 사라지지 않음", "모달 사라짐", "사라지지 않음")
+
+
+    my_agent_page.load()
+    time.sleep(2)
+    edit_page = my_agent_page.click_edit_agent_by_title(agent_name)
+    edit_page.wait_for_form_to_load()
+
+    assert edit_page.get_name_input_value() == agent_name, \
+        format_error(tcid, "Name 값이 저장되지 않음", agent_name, edit_page.get_name_input_value())
+
+    assert edit_page.get_starter_input_element_by_index(0).get_attribute("value") == starter_1, \
+        format_error(tcid, "첫 번째 Starter 값이 저장되지 않음", starter_1,
+                     edit_page.get_starter_input_element_by_index(0).get_attribute("value"))
+
+    assert edit_page.get_starter_input_element_by_index(1).get_attribute("value") == starter_2, \
+        format_error(tcid, "두 번째 Starter 값이 저장되지 않음", starter_2,
+                     edit_page.get_starter_input_element_by_index(1).get_attribute("value"))
+
+    assert edit_page.is_web_search_toggle_selected(), \
+        format_error(tcid, "Web Search 토글이 저장되지 않음", "True", "False")
+
+    assert edit_page.is_web_browsing_toggle_selected(), \
+        format_error(tcid, "Web Browsing 토글이 저장되지 않음", "True", "False")
+
+    assert edit_page.is_image_generation_toggle_selected(), \
+        format_error(tcid, "Image Generation 토글이 저장되지 않음", "True", "False")
+
+    assert edit_page.is_code_execution_toggle_selected(), \
+        format_error(tcid, "Code Execution 토글이 저장되지 않음", "True", "False")
+

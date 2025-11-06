@@ -16,12 +16,17 @@ class AgentBuilderPage:
     NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
     DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
     RULES_TEXTAREA = (By.NAME, "systemPrompt")
-    STARTER_INPUT = (By.NAME, "conversationStarters.0.value")
+
+    STARTER_INPUT_0 = (By.NAME, "conversationStarters.0.value")
+    STARTER_DELETE_BUTTON = (By.CSS_SELECTOR, "button[data-testid='xmarkIcon']")
 
     KNOWLEDGE_FILE_UPLOAD_BUTTON = (By.XPATH, "//label[contains(@class, 'MuiButton-root') and contains(., '파일 업로드')]")
 
     FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
     WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
+    WEB_BROWSING_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_browsing']")
+    IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
+    CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
     CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
     MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
@@ -42,6 +47,16 @@ class AgentBuilderPage:
             return True
         except TimeoutException:
             return False
+
+    def get_conversation_starter_element(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            if self._scroll_to_and_check_visibility(locator):
+                return self.wait_10s.until(EC.visibility_of_element_located(locator))
+            else:
+                return None
+        except TimeoutException:
+            return None
 
     def is_draft_badge_displayed(self):
         return self._scroll_to_and_check_visibility(self.DRAFT_BADGE)
@@ -78,7 +93,7 @@ class AgentBuilderPage:
         return self._scroll_to_and_check_visibility(self.RULES_TEXTAREA)
 
     def is_starter_input_displayed(self):
-        return self._scroll_to_and_check_visibility(self.STARTER_INPUT)
+        return self._scroll_to_and_check_visibility(self.STARTER_INPUT_0)
 
     def is_knowledge_upload_displayed(self):
         return self._scroll_to_and_check_visibility(self.KNOWLEDGE_FILE_UPLOAD_BUTTON)
@@ -86,41 +101,56 @@ class AgentBuilderPage:
     def is_features_fieldset_displayed(self):
         return self._scroll_to_and_check_visibility(self.FEATURES_FIELDSET)
 
-    def click_web_search_toggle(self):
+    def _click_toggle_by_locator(self, locator):
         try:
-            input_element = self.wait_10s.until(EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE))
+            input_element = self.wait_10s.until(EC.presence_of_element_located(locator))
             element_to_click = input_element.find_element(By.XPATH, "./..")
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element_to_click)
             self.wait_1s.until(EC.visibility_of(element_to_click))
             element_to_click.click()
         except TimeoutException:
-            raise Exception("Web Search 토글(span)을 찾을 수 없습니다.")
+            raise Exception(f"토글(span)을 찾을 수 없습니다: {locator}")
         except ElementNotInteractableException:
-            raise Exception("Web Search 토글(span)이 'not interactable'입니다.")
+            raise Exception(f"토글(span)이 'not interactable'입니다: {locator}")
 
-    def is_web_search_toggle_selected(self):
+    def _is_toggle_selected(self, locator):
         try:
-            element = self.wait_10s.until(EC.presence_of_element_located(self.WEB_SEARCH_TOGGLE))
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
             return element.is_selected()
         except TimeoutException:
             return False
 
+    def click_web_search_toggle(self):
+        self._click_toggle_by_locator(self.WEB_SEARCH_TOGGLE)
+
+    def is_web_search_toggle_selected(self):
+        return self._is_toggle_selected(self.WEB_SEARCH_TOGGLE)
+
+    def click_web_browsing_toggle(self):
+        self._click_toggle_by_locator(self.WEB_BROWSING_TOGGLE)
+
+    def is_web_browsing_toggle_selected(self):
+        return self._is_toggle_selected(self.WEB_BROWSING_TOGGLE)
+
+    def click_image_generation_toggle(self):
+        self._click_toggle_by_locator(self.IMAGE_GENERATION_TOGGLE)
+
+    def is_image_generation_toggle_selected(self):
+        return self._is_toggle_selected(self.IMAGE_GENERATION_TOGGLE)
+
+    def click_code_execution_toggle(self):
+        self._click_toggle_by_locator(self.CODE_EXECUTION_TOGGLE)
+
+    def is_code_execution_toggle_selected(self):
+        return self._is_toggle_selected(self.CODE_EXECUTION_TOGGLE)
+
     def enter_name(self, name_text):
         try:
             element = self.wait_10s.until(EC.visibility_of_element_located(self.NAME_INPUT))
+            element.clear()
             element.send_keys(name_text)
         except TimeoutException:
             raise Exception("Name 입력 필드를 찾을 수 없습니다.")
-
-    def enter_rules(self, rules_text):
-        try:
-            if self._scroll_to_and_check_visibility(self.RULES_TEXTAREA):
-                element = self.wait_10s.until(EC.visibility_of_element_located(self.RULES_TEXTAREA))
-                element.send_keys(rules_text)
-            else:
-                raise TimeoutException
-        except TimeoutException:
-            raise Exception("Rules 입력 필드를 찾을 수 없습니다.")
 
     def enter_description(self, desc_text):
         try:
@@ -133,14 +163,16 @@ class AgentBuilderPage:
         except TimeoutException:
             raise Exception("Description 입력 필드를 찾을 수 없습니다.")
 
-    def get_name_input_value(self):
+    def enter_rules(self, rules_text):
         try:
-            element = self.wait_10s.until(
-                EC.visibility_of_element_located(self.NAME_INPUT)
-            )
-            return element.get_attribute("value")
+            if self._scroll_to_and_check_visibility(self.RULES_TEXTAREA):
+                element = self.wait_10s.until(EC.visibility_of_element_located(self.RULES_TEXTAREA))
+                element.clear()
+                element.send_keys(rules_text)
+            else:
+                raise TimeoutException
         except TimeoutException:
-            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
+            raise Exception("Rules 입력 필드를 찾을 수 없습니다.")
 
     def is_create_button_enabled(self):
         try:
@@ -187,6 +219,15 @@ class AgentBuilderPage:
         except TimeoutException:
             raise Exception("'Public settings' 모달의 '취소' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
 
+    def click_modal_save_button(self):
+        try:
+            element = self.wait_10s.until(
+                EC.element_to_be_clickable(self.MODAL_SAVE_BUTTON)
+            )
+            element.click()
+        except TimeoutException:
+            raise Exception("'Public settings' 모달의 '저장' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
     def wait_for_modal_to_disappear(self):
         try:
             self.wait_10s.until(
@@ -204,3 +245,60 @@ class AgentBuilderPage:
             return element.get_attribute("value")
         except TimeoutException:
             raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
+
+    def get_starter_input_element_by_index(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            if self._scroll_to_and_check_visibility(locator):
+                return self.wait_10s.until(EC.visibility_of_element_located(locator))
+            else:
+                return None
+        except TimeoutException:
+            return None
+
+    def enter_conversation_starter(self, index, text_to_enter):
+        try:
+            element = self.get_starter_input_element_by_index(index)
+            if element:
+                element.clear()
+                element.send_keys(text_to_enter)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception(f"'conversationStarters.{index}.value' 입력창을 찾을 수 없습니다.")
+
+    def click_delete_starter_button(self, index):
+        try:
+            input_element = self.get_starter_input_element_by_index(index)
+            if not input_element:
+                raise TimeoutException
+
+            parent_input_base = input_element.find_element(By.XPATH, "./..")
+            delete_button = parent_input_base.find_element(*self.STARTER_DELETE_BUTTON)
+
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
+            self.wait_1s.until(EC.element_to_be_clickable(delete_button))
+            delete_button.click()
+
+        except TimeoutException:
+            raise Exception(f"'conversationStarters.{index}.value' 항목의 삭제 버튼을 찾을 수 없습니다.")
+        except NoSuchElementException:
+            raise Exception(f"'conversationStarters.{index}.value' 항목의 삭제 버튼(xmarkIcon)을 찾지 못했습니다.")
+
+    def is_starter_input_present(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            self.wait_1s.until(EC.presence_of_element_located(locator))
+            return True
+        except TimeoutException:
+            return False
+
+    def wait_for_starter_to_disappear(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            self.wait_10s.until(
+                EC.invisibility_of_element_located(locator)
+            )
+            return True
+        except TimeoutException:
+            return False
