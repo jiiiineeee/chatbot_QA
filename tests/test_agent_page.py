@@ -61,6 +61,30 @@ def test_agent_002_update_button_disabled(driver):
                      "'Update' 버튼이 비활성화(disabled) 상태", "활성화 상태")
 
 
+def test_agent_004_search_agent(driver):
+    tcid = TCID(4)
+    search_term = "엘리스 온보딩 챗봇"
+
+    login(driver)
+    time.sleep(0.5)
+
+    agent_page = AgentPage(driver)
+    agent_page.load()
+
+    agent_page.search_agent(search_term)
+
+    all_data = agent_page.get_all_agent_card_data()
+    all_titles = [item['title'] for item in all_data]
+
+    assert len(all_titles) > 0, \
+        format_error(tcid, f"'{search_term}' 검색 결과가 없음",
+                     "1개 이상의 결과", "0개")
+
+    found = any(search_term in title for title in all_titles)
+    assert found, \
+        format_error(tcid, f"'{search_term}' 검색 결과 불일치",
+                     f"'{search_term}'을(를) 포함하는 결과", f"결과: {all_titles}")
+
 def test_agent_010_delete_default_agent_fails(driver):
     tcid = TCID(4)
     agent_name_to_delete = "네이티브 영어 번역 코치"

@@ -11,6 +11,9 @@ from src.pages.agent_builder_page import AgentBuilderPage
 class AgentPage:
     URL = "https://qatrack.elice.io/ai-helpy-chat/agent"
     PAGE_HEADER = (By.XPATH, "//h2[text()='에이전트 탐색']")
+
+    SEARCH_INPUT = (By.CSS_SELECTOR, "input[placeholder='AI 에이전트 검색']")
+
     AGENT_CARD_WRAPPERS = (By.CSS_SELECTOR, "div.virtuoso-grid-item[data-index]")
 
     CARD_ROOT_LINK = (By.CSS_SELECTOR, "a.MuiCard-root")
@@ -207,3 +210,14 @@ class AgentPage:
             return snackbar.text
         except TimeoutException:
             return None
+
+    def search_agent(self, search_term):
+        try:
+            search_input = WebDriverWait(self.driver, 10).until(
+                EC.visibility_of_element_located(self.SEARCH_INPUT)
+            )
+            search_input.clear()
+            search_input.send_keys(search_term)
+            time.sleep(1)  # 검색 결과가 반영될 시간 대기
+        except TimeoutException:
+            raise Exception("에이전트 검색창을 찾을 수 없습니다.")
