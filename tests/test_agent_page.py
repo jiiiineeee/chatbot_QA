@@ -59,3 +59,30 @@ def test_agent_002_update_button_disabled(driver):
     assert edit_page.is_update_button_disabled(), \
         format_error(tcid, "수정 페이지 진입 시 'Update' 버튼이 활성화되어 있음",
                      "'Update' 버튼이 비활성화(disabled) 상태", "활성화 상태")
+
+
+def test_agent_010_delete_default_agent_fails(driver):
+    tcid = TCID(4)
+    agent_name_to_delete = "네이티브 영어 번역 코치"
+    expected_error_message = "에이전트 삭제 도중 문제가 발생하였습니다."
+
+    login(driver)
+    time.sleep(0.5)
+
+    agent_page = AgentPage(driver)
+    agent_page.load()
+
+    agent_page.click_delete_agent_by_title(agent_name_to_delete)
+
+    assert agent_page.is_error_snackbar_visible(), \
+        format_error(tcid,
+                     "기본 에이전트 삭제 시 에러 스낵바가 표시되지 않음",
+                     "에러 스낵바가 화면에 표시되어야 함",
+                     "에러 스낵바가 표시되지 않음")
+
+    actual_error_message = agent_page.get_error_snackbar_text()
+    assert expected_error_message in actual_error_message, \
+        format_error(tcid,
+                     "에러 스낵바의 텍스트가 올바르지 않음",
+                     f"'{expected_error_message}'",
+                     f"'{actual_error_message}'")

@@ -21,6 +21,10 @@ class AgentPage:
     CARD_MENU_BUTTON = (By.CSS_SELECTOR, "button[aria-label='menu']")
     POPOVER_EDIT_BUTTON = (By.XPATH, "//li[@role='menuitem' and normalize-space()='편집']")
     POPOVER_DELETE_BUTTON = (By.XPATH, "//li[@role='menuitem' and normalize-space()='삭제']")
+    DELETE_CONFIRM_DIALOG_TITLE = (By.XPATH, "//h2[text()='에이전트 삭제']")
+    DIALOG_CONFIRM_DELETE_BUTTON = (
+        By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[normalize-space()='삭제']")
+    ERROR_SNACKBAR = (By.CSS_SELECTOR, "div.notistack-MuiContent-error")
 
     def __init__(self, driver):
         self.driver = driver
@@ -148,6 +152,34 @@ class AgentPage:
         except (NoSuchElementException, StaleElementReferenceException, TimeoutException):
             raise Exception(f"'{agent_title}' 에이전트의 '수정' 버튼을 클릭하지 못했습니다.")
 
+    def click_delete_agent_by_title(self, agent_title):
+        card_link = self._find_agent_card_link_by_title(agent_title)
+        try:
+            menu_button = card_link.find_element(*self.CARD_MENU_BUTTON)
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
+                                       menu_button)
+            time.sleep(0.5)
+            self.driver.execute_script("arguments[0].click();", menu_button)
+
+            popover_delete_button = self.wait.until(
+                EC.element_to_be_clickable(self.POPOVER_DELETE_BUTTON)
+            )
+            popover_delete_button.click()
+
+            self.wait.until(
+                EC.visibility_of_element_located(self.DELETE_CONFIRM_DIALOG_TITLE)
+            )
+
+            dialog_delete_button = self.wait.until(
+                EC.element_to_be_clickable(self.DIALOG_CONFIRM_DELETE_BUTTON)
+            )
+            dialog_delete_button.click()
+
+            return self
+
+        except (NoSuchElementException, StaleElementReferenceException, TimeoutException) as e:
+            raise Exception(f"'{agent_title}' 에이전트의 '삭제' 프로세스를 완료하지 못했습니다.")
+
     def click_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
@@ -155,3 +187,23 @@ class AgentPage:
             actions.move_to_element(card_link).click().perform()
         except (NoSuchElementException, StaleElementReferenceException):
             raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
+
+    def is_error_snackbar_visible(self, timeout=5):
+        try:
+            short_wait = WebDriverWait(self.driver, timeout)
+            short_wait.until(
+                EC.visibility_of_element_located(self.ERROR_SNACKBAR)
+            )
+            return True
+        except TimeoutException:
+            return False
+
+    def get_error_snackbar_text(self, timeout=5):
+        try:
+            short_wait = WebDriverWait(self.driver, timeout)
+            snackbar = short_wait.until(
+                EC.visibility_of_element_located(self.ERROR_SNACKBAR)
+            )
+            return snackbar.text
+        except TimeoutException:
+            return None
