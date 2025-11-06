@@ -13,6 +13,10 @@ class AgentBuilderPage:
     SETTINGS_TAB = (By.XPATH, "//button[@value='form' and text()='설정']")
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
+    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
+    MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
+
     # TC-022 Profile Image
     IMAGE_PLUS_BUTTON = (By.CSS_SELECTOR, "button[class*='css-807ylu'] svg[data-testid='plusIcon']")
     IMAGE_UPLOAD_MENU_ITEM = (By.XPATH, "//li[text()='사진 업로드']")
@@ -96,6 +100,12 @@ class AgentBuilderPage:
 
     def is_features_fieldset_displayed(self):
         return self._scroll_to_and_check_visibility(self.FEATURES_FIELDSET)
+
+    def is_update_button_displayed(self):
+        try:
+            return self.wait_10s.until(EC.visibility_of_element_located(self.UPDATE_BUTTON)).is_displayed()
+        except TimeoutException:
+            return False
 
     def _click_toggle_by_locator(self, locator):
         try:

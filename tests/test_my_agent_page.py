@@ -43,6 +43,58 @@ def test_agent_001_check_default_agents(driver):
                      "'엘리스 온보딩 챗봇'가 목록에 포함", "미포함")
 
 
+
+
+def test_my_agent_002_edit_interaction(driver):
+    tcid = TCID(2)
+    login(driver)
+    time.sleep(0.5)
+
+    agent_name = f"TC-002 Agent {int(time.time())}"
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_edit_agent_by_title(agent_name)
+
+    agent_builder_page.wait_for_form_to_load()
+    assert agent_builder_page.is_update_button_displayed(), \
+        format_error(tcid, "[수정] '수정' 버튼 클릭 후 'Update' 버튼이 있는 페이지로 이동하지 않음",
+                     "'Update' 버튼 표시됨", "표시되지 않음")
+
+def test_my_agent_002_delete_interaction(driver):
+    tcid = TCID(2)
+    agent_name = f"TC-002 Delete Test {int(time.time())}"
+
+    login(driver)
+    time.sleep(0.5)
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    my_agent_page.click_delete_agent_by_title(agent_name)
+
+    assert my_agent_page.is_delete_modal_displayed(), \
+        format_error(tcid, "[삭제] '삭제' 버튼 클릭 후 '에이전트 삭제' 모달이 표시되지 않음",
+                     "'에이전트 삭제' 모달 표시됨", "표시되지 않음")
+
+    my_agent_page.click_delete_modal_delete_button()
+
+    assert my_agent_page.wait_for_delete_modal_to_disappear(), \
+        format_error(tcid, "[삭제] 모달의 '삭제' 버튼 클릭 후 모달이 사라지지 않음",
+                     "모달 사라짐", "사라지지 않음")
+
+    time.sleep(2)
+
+    all_data = my_agent_page.get_all_my_agent_card_data()
+    all_titles = [item['title'] for item in all_data]
+
+    assert agent_name not in all_titles, \
+        format_error(tcid, "[삭제] 에이전트 삭제 후 목록에 여전히 존재함",
+                     f"'{agent_name}'이(가) 목록에 없음", f"'{agent_name}'이(가) 목록에 존재함")
+
 def test_my_agent_007_create_button_disabled(driver):
     tcid = TCID(7)
     login(driver)
@@ -304,14 +356,14 @@ def _create_agent_with_all_features(driver, agent_name):
     agent_builder_page.click_code_execution_toggle()
 
     agent_builder_page.trigger_blur()
-    time.sleep(2)
+    time.sleep(1)
 
     agent_builder_page.wait_for_create_button_to_be_enabled()
     agent_builder_page.click_create_button()
     agent_builder_page.wait_for_modal_to_disappear()
     agent_builder_page.click_modal_save_button()
 
-    time.sleep(2)
+    time.sleep(1)
     my_agent_page.load()
 
 

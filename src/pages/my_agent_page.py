@@ -25,7 +25,12 @@ class MyAgentPage:
     CARD_VISIBILITY_OR_STATUS = (By.CSS_SELECTOR, "span.MuiTypography-caption")
 
     CARD_EDIT_BUTTON = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='pen']")
-    CARD_DELETE_BUTTON = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='trashIcon']")
+    CARD_DELETE_BUTTON = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='trash']")
+
+    DELETE_MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container[role='presentation']")
+    DELETE_MODAL_TITLE = (By.XPATH, "//h2[text()='에이전트 삭제']")
+    DELETE_MODAL_DELETE_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='삭제']")
+    DELETE_MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
 
     def __init__(self, driver):
         self.driver = driver
@@ -53,6 +58,13 @@ class MyAgentPage:
     def is_agent_list_container_present(self):
         try:
             self.wait.until(EC.presence_of_element_located(self.AGENT_LIST_CONTAINER))
+            return True
+        except TimeoutException:
+            return False
+
+    def is_delete_modal_displayed(self):
+        try:
+            self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE))
             return True
         except TimeoutException:
             return False
@@ -182,3 +194,22 @@ class MyAgentPage:
             return AgentChatPage(self.driver)
         except NoSuchElementException:
             raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
+
+    def click_delete_modal_delete_button(self):
+        try:
+            self.wait.until(EC.element_to_be_clickable(self.DELETE_MODAL_DELETE_BUTTON)).click()
+        except TimeoutException:
+            raise Exception("'에이전트 삭제' 모달의 '삭제' 버튼을 찾을 수 없습니다.")
+
+    def click_delete_modal_cancel_button(self):
+        try:
+            self.wait.until(EC.element_to_be_clickable(self.DELETE_MODAL_CANCEL_BUTTON)).click()
+        except TimeoutException:
+            raise Exception("'에이전트 삭제' 모달의 '취소' 버튼을 찾을 수 없습니다.")
+
+    def wait_for_delete_modal_to_disappear(self):
+        try:
+            self.wait.until(EC.invisibility_of_element_located(self.DELETE_MODAL_CONTAINER))
+            return True
+        except TimeoutException:
+            return False
