@@ -39,3 +39,23 @@ def test_agent_001_check_default_agents(driver):
     assert found_elice, \
         format_error(tcid, "기본 에이전트 '엘리스 온보딩 챗봇' 미발견",
                      "'엘리스 온보딩 챗봇'가 목록에 포함", "미포함")
+
+
+def test_agent_002_update_button_disabled(driver):
+    tcid = TCID(2)
+    agent_name = "네이티브 영어 번역 코치"
+
+    login(driver)
+    time.sleep(0.5)
+
+    agent_page = AgentPage(driver)
+    agent_page.load()
+
+    edit_page = agent_page.click_edit_agent_by_title(agent_name)
+    edit_page.wait_for_form_to_load()
+
+    time.sleep(1.0)
+
+    assert edit_page.is_update_button_disabled(), \
+        format_error(tcid, "수정 페이지 진입 시 'Update' 버튼이 활성화되어 있음",
+                     "'Update' 버튼이 비활성화(disabled) 상태", "활성화 상태")
