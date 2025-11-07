@@ -85,6 +85,35 @@ def test_agent_004_search_agent(driver):
         format_error(tcid, f"'{search_term}' 검색 결과 불일치",
                      f"'{search_term}'을(를) 포함하는 결과", f"결과: {all_titles}")
 
+
+def test_agent_005_chat_room_ui(driver):
+    tcid = TCID(5)
+    agent_name = "네이티브 영어 번역 코치"
+
+    login(driver)
+    time.sleep(0.5)
+
+    agent_page = AgentPage(driver)
+    agent_page.load()
+
+    chat_page = agent_page.click_agent_by_title(agent_name)
+
+    assert chat_page.is_agent_name_displayed(agent_name), \
+        format_error(tcid, "채팅방 상단에 에이전트 이름이 표시되지 않음",
+                     f"'{agent_name}' 표시", "표시되지 않음 또는 이름 불일치")
+
+    assert chat_page.is_chat_input_displayed(), \
+        format_error(tcid, "채팅방에 메시지 입력창이 표시되지 않음",
+                     "입력창 표시됨", "표시되지 않음")
+
+    assert chat_page.is_submit_button_displayed(), \
+        format_error(tcid, "채팅방에 전송 버튼이 표시되지 않음",
+                     "전송 버튼 표시됨", "표시되지 않음")
+
+    assert chat_page.is_starting_conversation_displayed(), \
+        format_error(tcid, "채팅방에 'Starting Conversation' 예시가 표시되지 않음",
+                     "시작 대화 예시 표시됨", "표시되지 않음")
+
 def test_agent_010_delete_default_agent_fails(driver):
     tcid = TCID(4)
     agent_name_to_delete = "네이티브 영어 번역 코치"
