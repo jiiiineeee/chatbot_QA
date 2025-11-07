@@ -77,9 +77,9 @@ class AgentBuilderPage:
 
     def wait_for_form_to_load(self):
         try:
-            self.wait_10s.until(EC.visibility_of_element_located(self.IMAGE_PLUS_BUTTON))
+            self.wait_10s.until(EC.visibility_of_element_located(self.SETTINGS_TAB))
         except TimeoutException:
-            raise Exception("AgentBuilderPage의 Settings 폼(Image Button)이 로드되지 않았습니다.")
+            raise Exception("AgentBuilderPage의 Settings 폼이 로드되지 않았습니다.")
 
     def is_image_button_displayed(self):
         return self._scroll_to_and_check_visibility(self.IMAGE_PLUS_BUTTON)
@@ -364,3 +364,13 @@ class AgentBuilderPage:
         except TimeoutException:
             self.driver.save_screenshot(f"upload_failure_{filename}.png")
             return False
+
+    def get_conversation_starter_element(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            if self._scroll_to_and_check_visibility(locator):
+                return self.wait_10s.until(EC.visibility_of_element_located(locator))
+            else:
+                return None
+        except TimeoutException:
+            return None
