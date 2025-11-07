@@ -91,7 +91,7 @@ def test_agent_005_chat_room_ui(driver):
     agent_name = "네이티브 영어 번역 코치"
 
     login(driver)
-    time.sleep(0.5)
+    time.sleep(5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
