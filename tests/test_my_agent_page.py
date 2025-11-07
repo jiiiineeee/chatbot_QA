@@ -45,7 +45,7 @@ def test_agent_001_check_default_agents(driver):
 
 
 
-def test_my_agent_002_edit_interaction(driver):
+def test_my_agent_002_1_edit_interaction(driver):
     tcid = TCID(2)
     login(driver)
     time.sleep(0.5)
@@ -63,7 +63,7 @@ def test_my_agent_002_edit_interaction(driver):
         format_error(tcid, "[수정] '수정' 버튼 클릭 후 'Update' 버튼이 있는 페이지로 이동하지 않음",
                      "'Update' 버튼 표시됨", "표시되지 않음")
 
-def test_my_agent_002_delete_interaction(driver):
+def test_my_agent_002_2_delete_interaction(driver):
     tcid = TCID(2)
     agent_name = f"TC-002 Delete Test {int(time.time())}"
 
@@ -221,6 +221,41 @@ def test_my_agent_012_validate_rules_required(driver):
         format_error(tcid, "'Rules' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
                      "버튼이 비활성화(disabled) 상태", "활성화(enabled) 상태")
 
+
+def test_my_agent_013_preview_realtime_ui(driver):
+    tcid = TCID(13)
+    test_name = "My Preview Name"
+    test_desc = "My Preview Desc"
+    test_starter = "My Preview Starter"
+
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_name(test_name)
+    agent_builder_page.enter_description(test_desc)
+    agent_builder_page.enter_conversation_starter(0, test_starter)
+    agent_builder_page.trigger_blur()
+    time.sleep(0.5)
+
+    preview_name = agent_builder_page.get_preview_name()
+    assert preview_name == test_name, \
+        format_error(tcid, "Preview 'Name'이 실시간 반영되지 않음",
+                     f"'{test_name}'", f"'{preview_name}'")
+
+    preview_desc = agent_builder_page.get_preview_description()
+    assert preview_desc == test_desc, \
+        format_error(tcid, "Preview 'Description'이 실시간 반영되지 않음",
+                     f"'{test_desc}'", f"'{preview_desc}'")
+
+    assert agent_builder_page.is_preview_starter_displayed(test_starter), \
+        format_error(tcid, "Preview 'Starting Conversation'이 실시간 반영되지 않음",
+                     f"'{test_starter}' 예시 버튼 표시", "표시되지 않음")
 
 def test_my_agent_014_add_single_starter(driver):
     tcid = TCID(14)

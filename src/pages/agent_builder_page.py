@@ -45,6 +45,11 @@ class AgentBuilderPage:
     MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
     MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
 
+    PREVIEW_NAME = (By.XPATH, "//div[contains(@class, 'MuiAvatar-root')]/following-sibling::div//h6")
+    PREVIEW_DESCRIPTION = (
+    By.XPATH, "//div[contains(@class, 'MuiAvatar-root')]/following-sibling::div//h6/following-sibling::div/p")
+    PREVIEW_STARTERS_ALL = (By.XPATH, "//div[contains(@class, 'MuiPaper-root') and @type='button']//p")
+
     def __init__(self, driver):
         self.driver = driver
         self.wait_10s = WebDriverWait(self.driver, 10)
@@ -374,3 +379,32 @@ class AgentBuilderPage:
                 return None
         except TimeoutException:
             return None
+
+    def get_preview_name(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_NAME)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_preview_description(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_DESCRIPTION)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def is_preview_starter_displayed(self, starter_text):
+        try:
+            locator = (
+            By.XPATH, f"//div[contains(@class, 'MuiPaper-root') and @type='button']//p[text()='{starter_text}']")
+            self.wait_10s.until(
+                EC.visibility_of_element_located(locator)
+            )
+            return True
+        except TimeoutException:
+            return False
