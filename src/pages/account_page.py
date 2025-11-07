@@ -139,5 +139,72 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             print(f"이메일 변경 테스트 중 오류 발생: {e}")
             return False
 
+    # TC-ACCOUNT-009~012
+    def _open_phone_editor(self):
+        wait = WebDriverWait(self.driver, 10)
+        btn = wait.until(EC.element_to_be_clickable((
+            By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//button[@type='button']"
+        )))
+        self.driver.execute_script("arguments[0].scrollIntoView(true);", btn)
+        time.sleep(0.5)
+        try:
+            btn.click()
+        except Exception:
+            # 버튼 클릭 가로막히면 JS로 클릭
+            self.driver.execute_script("arguments[0].click();", btn)
+        print("휴대폰 번호 수정 버튼 클릭 완료")
 
+    def _phone_input_el(self):
+        # 휴대폰 번호 입력창 (리렌더 대응 포함)
+        for _ in range(2):
+            try:
+                return WebDriverWait(self.driver, 5).until(
+                    EC.visibility_of_element_located((By.XPATH,
+                        "//tr[td[normalize-space()='휴대폰 번호']]//input[@type='text' or @name='phone']"))
+                )
+            except TimeoutException:
+                print("입력창 재탐색 중...")
+                time.sleep(1)
+        raise TimeoutException("휴대폰 입력창을 찾을 수 없습니다.")
+
+    def set_phone_input(self, text: str):
+        #기존 내용 삭제 후 새 값 입력
+        self._open_phone_editor()
+        el = self._phone_input_el()
+        el.click()
+        el.send_keys(Keys.CONTROL, "a")
+        el.send_keys(Keys.DELETE)
+        el.send_keys(text)
+        print(f"입력된 휴대폰 번호: {text}")
+
+    def get_phone_value(self) -> str:
+        #입력창 표시값 (자동 하이픈 변환 확인용)
+        return self._phone_input_el().get_attribute("value") or ""
+
+    def is_request_btn_enabled(self) -> bool:
+        #'인증 요청' 버튼 활성화 여부
+        btn = WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located((By.XPATH, "//button[contains(text(),'인증 요청')]"))
+        )
+        return btn.is_enabled()
+
+    def get_duplicate_error_text(self) -> str | None:
+        #중복 번호 오류 메시지 --> 메시지 부분일치
+        try:
+            el = WebDriverWait(self.driver, 3).until(
+                EC.visibility_of_element_located((By.XPATH, "//*[contains(text(),'이미 사용중인 핸드폰 번호')]"))
+            )
+            return el.text.strip()
+        except TimeoutException:
+            return None
+
+    def cancel_phone_edit_if_visible(self):
+        #열려있을 경우 '취소' 버튼 클릭
+        try:
+            WebDriverWait(self.driver, 2).until(
+                EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='취소']"))
+            ).click()
+            print("번호 수정 취소 버튼 클릭 완료")
+        except:
+            pass
 

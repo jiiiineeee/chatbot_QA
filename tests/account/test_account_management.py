@@ -12,7 +12,7 @@ from src.utils.helpers import login, format_error
 
 
 # TC-ACCOUNT-002
-def test_account_management_002_info_display(driver):
+def test_account_002_info_display(driver):
     login(driver)
     time.sleep(1)
     account_page = AccountPage(driver)
@@ -39,14 +39,14 @@ def test_account_management_002_info_display(driver):
 
 
 #TC-ACCOUNT-003~007
-@pytest.mark.parametrize("new_name", [
-    "엘리스",
-    "⭐️⭐️⭐️",
-    "!!!!!",
-    "나의이름은금세연입니다",
-    " "
+@pytest.mark.parametrize("case_name, new_name", [
+    ("TC-ACCOUNT-003", "엘리스"),                
+    ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),                
+    ("TC-ACCOUNT-005", "!!!!!"),                
+    ("TC-ACCOUNT-006", "나의이름은금세연입니다"),  
+    ("TC-ACCOUNT-007", " "),                    
 ])
-def test_account_management_003_edit_name(driver, new_name):
+def test_account_003_to_007_edit_name(driver, case_name, new_name):
     login(driver)
     time.sleep(1)
     account_page = AccountPage(driver)
@@ -120,7 +120,7 @@ def test_account_management_003_edit_name(driver, new_name):
     "테스트이메일",        
     "email@@test.com"    
 ])
-def test_account_management_008_invalid_email(driver, invalid_email):
+def test_account_008_invalid_email(driver, invalid_email):
     #TC-ACCOUNT-008: 잘못된 이메일 형식 시 인증메일 발송 버튼 비활성화 확인
     login(driver)
     time.sleep(1)
@@ -139,3 +139,77 @@ def test_account_management_008_invalid_email(driver, invalid_email):
     print("이메일 형식 검증 테스트 통과")
 
 
+# TC-ACCOUNT-009
+def test_account_009_valid_phone(driver):
+    login(driver)
+    time.sleep(3)
+    page = AccountPage(driver)
+    page.load()
+
+    page.set_phone_input("01012345678")
+
+    assert page.is_request_btn_enabled(), format_error(
+        "TC-ACCOUNT-009",
+        "유효한 번호 입력 시 인증 요청 버튼이 비활성화됨",
+        "활성화",
+        "비활성화"
+    )
+
+
+# TC-ACCOUNT-010
+def test_account_010_duplicate_phone(driver):
+    login(driver)
+    time.sleep(3)
+    page = AccountPage(driver)
+    page.load()
+
+    page.set_phone_input("01052896153")
+
+    WebDriverWait(driver, 5).until(
+        EC.element_to_be_clickable((By.XPATH, "//button[contains(text(),'인증 요청')]"))
+    ).click()
+
+    # 오류 메시지 검증
+    #예상 문구 : "이미 사용중인 핸드폰 번호 입니다." , 오류 메시지 부분일치 검사 
+    error_text = page.get_duplicate_error_text()
+    assert error_text and "이미 사용중인" in error_text, format_error(
+        "TC-ACCOUNT-010",
+        "중복 번호 입력 시 오류 문구가 표시되지 않음",
+        "오류 문구 표시",
+        f"표시 안됨 (결과: {error_text})"
+    )
+
+# TC-ACCOUNT-011
+def test_account_011_invalid_input_phone(driver):
+    login(driver)
+    time.sleep(3)
+    page = AccountPage(driver)
+    page.load()
+
+    page.set_phone_input("테스트!@#")
+
+    # 숫자 이외 입력 시 입력 차단됨.
+    current_val = page.get_phone_value()
+    assert current_val == "", format_error(
+        "TC-ACCOUNT-011",
+        "문자/특수문자 입력이 차단되지 않음",
+        "입력 차단",
+        f"입력됨({current_val})"
+    )
+
+# TC-ACCOUNT-012(자동 하이픈 변환 검증)
+def test_account_012_auto_hyphen_phone(driver):
+    login(driver)
+    time.sleep(3)
+    page = AccountPage(driver)
+    page.load()
+    
+    page.set_phone_input("01055555555")
+
+    displayed = page.get_phone_value()
+    assert displayed == "010-5555-5555", format_error(
+        "TC-ACCOUNT-012",
+        "자동 하이픈 변환 실패",
+        "010-5555-5555",
+        displayed
+    )
