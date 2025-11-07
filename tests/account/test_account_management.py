@@ -213,3 +213,20 @@ def test_account_012_auto_hyphen_phone(driver):
         "010-5555-5555",
         displayed
     )
+
+# TC-ACCOUNT-013-1
+def test_account_management_013_1_valid_password(driver):
+    from src.utils.helpers import login
+    login(driver)
+    time.sleep(2)
+
+    page = AccountPage(driver)
+    page.load()
+
+    is_enabled = page.edit_password_fields("dkssud1234!!", "dkssud1234!!")
+    assert is_enabled, format_error(
+        "TC-ACCOUNT-013_1",
+        "유효한 비밀번호 입력 후 완료 버튼이 활성화되지 않음",
+        "완료 버튼 활성화됨(True)",
+        "비활성화 상태(False)"
+    )

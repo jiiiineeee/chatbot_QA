@@ -208,3 +208,36 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
         except:
             pass
 
+    #TC-ACCOUNT-013-1
+    def edit_password_fields(self, current_pw: str, new_pw: str):
+        wait = WebDriverWait(self.driver, 10)
+
+        edit_button = wait.until(EC.element_to_be_clickable((
+            By.XPATH, "//tr[td[normalize-space()='비밀번호']]//button[@type='button']"
+        )))
+        edit_button.click()
+        print("비밀번호 수정 버튼 클릭 완료")
+
+        current_pw_input = wait.until(EC.visibility_of_element_located((
+            By.XPATH, "//input[@name='password' or @id='PasswordTextField-cx9q0kyv869']"
+        )))
+        current_pw_input.click()
+        current_pw_input.send_keys(Keys.CONTROL, "a")
+        current_pw_input.send_keys(Keys.DELETE)
+        current_pw_input.send_keys(current_pw)
+        print(f"현재 비밀번호 입력 완료 → {current_pw}")
+
+        new_pw_input = wait.until(EC.visibility_of_element_located((
+            By.XPATH, "//input[@name='newPassword' or @id='PasswordTextField-1dh8zgk9vyjb']"
+        )))
+        new_pw_input.click()
+        new_pw_input.send_keys(Keys.CONTROL, "a")
+        new_pw_input.send_keys(Keys.DELETE)
+        new_pw_input.send_keys(new_pw)
+        print(f"새 비밀번호 입력 완료 → {new_pw}")
+
+        complete_btn = wait.until(EC.presence_of_element_located((
+            By.XPATH, "//button[normalize-space()='완료']"
+        )))
+
+        return complete_btn.is_enabled()
