@@ -17,7 +17,6 @@ class AgentBuilderPage:
     UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
     MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
 
-    # TC-022 Profile Image
     IMAGE_PLUS_BUTTON = (By.CSS_SELECTOR, "button[class*='css-807ylu'] svg[data-testid='plusIcon']")
     IMAGE_UPLOAD_MENU_ITEM = (By.XPATH, "//li[text()='사진 업로드']")
     IMAGE_INPUT = (By.CSS_SELECTOR, "input[type='file'][accept='image/*']")
@@ -28,9 +27,8 @@ class AgentBuilderPage:
     RULES_TEXTAREA = (By.NAME, "systemPrompt")
 
     STARTER_INPUT_0 = (By.NAME, "conversationStarters.0.value")
-    STARTER_DELETE_BUTTON = (By.CSS_SELECTOR, "button[data-testid='xmarkIcon']")
-
-    # TC-023 Knowledge File
+    STARTER_INPUTS_ALL = (By.XPATH, "//input[starts-with(@name, 'conversationStarters')]")
+    STARTER_DELETE_BUTTON = (By.XPATH, ".//button[.//svg[@data-testid='xmarkIcon']]")
     KNOWLEDGE_FILE_INPUT = (By.XPATH, "//label[contains(., '파일 업로드')]/input[@type='file']")
 
     FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
@@ -284,21 +282,25 @@ class AgentBuilderPage:
 
     def click_delete_starter_button(self, index):
         try:
-            input_element = self.get_starter_input_element_by_index(index)
-            if not input_element:
-                raise TimeoutException
+            # 특정 input 필드를 기준으로, 그 바로 다음에 오는 형제(div)의 자식(button)을 찾는 직접적인 XPath
+            button_locator = (
+                By.XPATH,
+                f"//input[@name='conversationStarters.{index}.value']/following-sibling::div/button"
+            )
 
-            parent_input_base = input_element.find_element(By.XPATH, "./..")
-            delete_button = parent_input_base.find_element(*self.STARTER_DELETE_BUTTON)
+            # 위에서 정의한 로케이터로 삭제 버튼을 직접 찾습니다.
+            delete_button = self.wait_10s.until(
+                EC.presence_of_element_located(button_locator)
+            )
 
+            # 찾은 버튼을 클릭합니다.
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
-            self.wait_1s.until(EC.element_to_be_clickable(delete_button))
-            delete_button.click()
+            self.wait_1s.until(EC.element_to_be_clickable(delete_button)).click()
 
         except TimeoutException:
-            raise Exception(f"'conversationStarters.{index}.value' 항목의 삭제 버튼을 찾을 수 없습니다.")
+            raise Exception(f"'conversationStarters.{index}.value' 항목의 삭제 버튼을 찾거나 클릭할 수 없습니다.")
         except NoSuchElementException:
-            raise Exception(f"'conversationStarters.{index}.value' 항목의 삭제 버튼(xmarkIcon)을 찾지 못했습니다.")
+            raise Exception(f"'conversationStarters.{index}.value' (index {index}) 항목의 삭제 버튼을 찾지 못했습니다.")
 
     def is_starter_input_present(self, index):
         try:
@@ -308,11 +310,10 @@ class AgentBuilderPage:
         except TimeoutException:
             return False
 
-    def wait_for_starter_to_disappear(self, index):
+    def wait_for_starter_count_to_be(self, expected_count):
         try:
-            locator = (By.NAME, f"conversationStarters.{index}.value")
             self.wait_10s.until(
-                EC.invisibility_of_element_located(locator)
+                lambda d: len(d.find_elements(*self.STARTER_INPUTS_ALL)) == expected_count
             )
             return True
         except TimeoutException:

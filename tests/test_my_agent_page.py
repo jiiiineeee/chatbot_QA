@@ -268,6 +268,35 @@ def test_my_agent_015_add_multiple_starters(driver):
         format_error(tcid, "시작 대화를 4개 입력했으나, 5번째 입력창이 생성됨",
                      "5번째 입력창(index 4)이 DOM에 존재하지 않음", "존재함")
 
+
+def test_my_agent_016_delete_starter(driver):
+    tcid = TCID(16)
+    login(driver)
+    time.sleep(0.5)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+    time.sleep(0.5)
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_conversation_starter(0, "Hello")
+    agent_builder_page.trigger_blur()
+    agent_builder_page.enter_conversation_starter(1, "Test 2")
+    agent_builder_page.trigger_blur()
+
+    agent_builder_page.click_delete_starter_button(0)
+
+    assert agent_builder_page.wait_for_starter_count_to_be(2), \
+        format_error(tcid, "항목 삭제 후, DOM이 갱신되지 않음 (index 1이 사라지지 않음)",
+                     "index 1 입력창이 DOM에서 사라짐", "DOM에 계속 존재함")
+
+    first_item_text = agent_builder_page.get_starter_input_element_by_index(0).get_attribute("value")
+
+    assert first_item_text == "Test 2", \
+        format_error(tcid, "첫 번째 항목('Hello') 삭제 후, 두 번째 항목('Test 2')이 0번이 되지 않음",
+                     "0번 항목의 값이 'Test 2'여야 함", f"'{first_item_text}'임")
+
 def test_my_agent_017_save_and_verify_all_settings(driver):
     tcid = TCID(17)
     agent_name = f"TC-017 Agent {int(time.time())}"
