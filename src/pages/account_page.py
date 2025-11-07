@@ -10,7 +10,9 @@ class AccountPage:
     PROFILE_ICON = (By.CSS_SELECTOR, "button.MuiAvatar-root.MuiAvatar-circular.MuiAvatar-colorDefault")
     ACCOUNT_MANAGE_MENU = (By.XPATH, "//span[contains(text(), 'Account Management') or contains(text(), '계정 관리')]")
     BASIC_INFO_HEADER = (By.XPATH, "//h2[normalize-space(.)='기본 정보']")
-
+    PROFILE_IMG = (By.XPATH, "//img[contains(@src, 'account_8848231_profile')]")
+    ACCOUNT_BUTTON = (By.CSS_SELECTOR, 'a[href="https://accounts.elice.io"] span.MuiListItemText-primary')
+    
     def __init__(self, driver):
         self.driver = driver
     
@@ -253,3 +255,31 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             return el.text.strip()
         except TimeoutException:
             return None
+        
+    def open_profile_menu(self):
+        """프로필 이미지를 클릭해 메뉴 열기"""
+        WebDriverWait(self.driver, 10).until(
+            EC.element_to_be_clickable(self.PROFILE_IMG)
+        ).click()
+        # 메뉴가 열릴 때까지 기다림
+        WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located(self.ACCOUNT_BUTTON)
+        )
+        
+    def click_account(self):
+        """계정 관리 버튼 클릭 → 새 창으로 전환"""
+        WebDriverWait(self.driver, 10).until(
+            EC.element_to_be_clickable(self.ACCOUNT_BUTTON)
+        ).click()
+        # 새 창이 열릴 때까지 대기
+        WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
+        # 새 창으로 전환
+        self.driver.switch_to.window(self.driver.window_handles[-1])
+        
+    def new_page(self):
+        """새 창으로 전환"""
+        # 새 창이 열릴 때까지 대기
+        WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
+
+        # 새 창으로 전환
+        self.driver.switch_to.window(self.driver.window_handles[-1])

@@ -1,8 +1,8 @@
 import time
 
 from src.pages.agent_page import AgentPage
-from src.utils.helpers import login
 
+from tests.test_login import login
 
 def test_load_and_list_agents(driver):
     login(driver)
@@ -21,3 +21,5 @@ def test_load_and_list_agents(driver):
         details = agent_page.get_agent_card_details(agent_element)
         print(f"제목: {details['title']}, 작성자: {details['author']}")
         assert details['title'] != ""
+
+
