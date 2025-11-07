@@ -12,7 +12,8 @@ class newChatPage:
 )
     CHAT_SUBMIT_BUTTON = (By.ID, "chat-submit")
     ANSWER = (By.CSS_SELECTOR,"div.ai-message div.prose div.leading-7")
-
+    MODAL_TEXT = (By.CSS_SELECTOR, "[data-title]")
+    
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
@@ -47,22 +48,18 @@ class newChatPage:
             "multiple_upload_10.jpg",
         ]
 
-        # 절대경로로 변환
         file_list = [os.path.join(assets_dir, name) for name in file_names]
         
-        # 4️⃣ 존재하는 파일만 필터링
+        # 존재하는 파일만 필터링
         valid_files = [path for path in file_list if os.path.exists(path)]
         if not valid_files:
             raise FileNotFoundError("업로드할 파일이 없습니다.")
         
-        # input[type='file'] 요소 기다림
         file_input = self.wait.until(
         EC.presence_of_element_located(self.FILE_INPUT))
 
         # 여러 파일을 한 번에 업로드
         file_input.send_keys("\n".join(valid_files))
-
-        print(f"✅ {len(valid_files)}개 파일 업로드 완료")
         
     def enter_message(self):
         message_input = self.wait.until(
@@ -89,4 +86,8 @@ class newChatPage:
 
         except Exception:
             raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
-
+        
+    def get_modal_text(self):
+        modal_message = self.wait.until(
+        EC.element_to_be_clickable(self.MODAL_TEXT))
+        return modal_message.text.strip()
