@@ -1,0 +1,366 @@
+import time
+import os
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException, NoSuchElementException, ElementNotInteractableException
+
+
+class AgentBuilderPage:
+    DRAFT_BADGE = (By.XPATH, "//span[text()='초안']")
+
+    CHAT_TAB = (By.XPATH, "//button[@value='chat' and text()='대화로 만들기']")
+    SETTINGS_TAB = (By.XPATH, "//button[@value='form' and text()='설정']")
+    SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
+
+    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
+    MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
+
+    IMAGE_PLUS_BUTTON = (By.CSS_SELECTOR, "button[class*='css-807ylu'] svg[data-testid='plusIcon']")
+    IMAGE_UPLOAD_MENU_ITEM = (By.XPATH, "//li[text()='사진 업로드']")
+    IMAGE_INPUT = (By.CSS_SELECTOR, "input[type='file'][accept='image/*']")
+    UPLOADED_IMAGE_IMG = (By.CSS_SELECTOR, "img.MuiAvatar-img")
+
+    NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
+    DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
+    RULES_TEXTAREA = (By.NAME, "systemPrompt")
+
+    STARTER_INPUT_0 = (By.NAME, "conversationStarters.0.value")
+    STARTER_INPUTS_ALL = (By.XPATH, "//input[starts-with(@name, 'conversationStarters')]")
+    STARTER_DELETE_BUTTON = (By.XPATH, ".//button[.//svg[@data-testid='xmarkIcon']]")
+    KNOWLEDGE_FILE_INPUT = (By.XPATH, "//label[contains(., '파일 업로드')]/input[@type='file']")
+
+    FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
+    WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
+    WEB_BROWSING_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_browsing']")
+    IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
+    CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
+
+    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
+
+    MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
+    MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
+    MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
+    MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
+
+    def __init__(self, driver):
+        self.driver = driver
+        self.wait_10s = WebDriverWait(self.driver, 10)
+        self.wait_1s = WebDriverWait(self.driver, 1)
+
+    def _scroll_to_and_check_visibility(self, locator):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return True
+        except TimeoutException:
+            return False
+
+    def is_draft_badge_displayed(self):
+        return self._scroll_to_and_check_visibility(self.DRAFT_BADGE)
+
+    def is_chat_tab_displayed(self):
+        return self._scroll_to_and_check_visibility(self.CHAT_TAB)
+
+    def is_settings_tab_displayed(self):
+        return self._scroll_to_and_check_visibility(self.SETTINGS_TAB)
+
+    def is_settings_tab_selected(self):
+        try:
+            self.wait_10s.until(EC.presence_of_element_located(self.SETTINGS_TAB_SELECTED))
+            return True
+        except TimeoutException:
+            return False
+
+    def wait_for_form_to_load(self):
+        try:
+            self.wait_10s.until(EC.visibility_of_element_located(self.IMAGE_PLUS_BUTTON))
+        except TimeoutException:
+            raise Exception("AgentBuilderPage의 Settings 폼(Image Button)이 로드되지 않았습니다.")
+
+    def is_image_button_displayed(self):
+        return self._scroll_to_and_check_visibility(self.IMAGE_PLUS_BUTTON)
+
+    def is_name_input_displayed(self):
+        return self._scroll_to_and_check_visibility(self.NAME_INPUT)
+
+    def is_description_input_displayed(self):
+        return self._scroll_to_and_check_visibility(self.DESCRIPTION_INPUT)
+
+    def is_rules_textarea_displayed(self):
+        return self._scroll_to_and_check_visibility(self.RULES_TEXTAREA)
+
+    def is_starter_input_displayed(self):
+        return self._scroll_to_and_check_visibility(self.STARTER_INPUT_0)
+
+    def is_features_fieldset_displayed(self):
+        return self._scroll_to_and_check_visibility(self.FEATURES_FIELDSET)
+
+    def is_update_button_displayed(self):
+        try:
+            return self.wait_10s.until(EC.visibility_of_element_located(self.UPDATE_BUTTON)).is_displayed()
+        except TimeoutException:
+            return False
+
+    def _click_toggle_by_locator(self, locator):
+        try:
+            input_element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            element_to_click = input_element.find_element(By.XPATH, "./..")
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element_to_click)
+            self.wait_1s.until(EC.visibility_of(element_to_click))
+            element_to_click.click()
+        except TimeoutException:
+            raise Exception(f"토글(span)을 찾을 수 없습니다: {locator}")
+        except ElementNotInteractableException:
+            raise Exception(f"토글(span)이 'not interactable'입니다: {locator}")
+
+    def _is_toggle_selected(self, locator):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            return element.is_selected()
+        except TimeoutException:
+            return False
+
+    def click_web_search_toggle(self):
+        self._click_toggle_by_locator(self.WEB_SEARCH_TOGGLE)
+
+    def is_web_search_toggle_selected(self):
+        return self._is_toggle_selected(self.WEB_SEARCH_TOGGLE)
+
+    def click_web_browsing_toggle(self):
+        self._click_toggle_by_locator(self.WEB_BROWSING_TOGGLE)
+
+    def is_web_browsing_toggle_selected(self):
+        return self._is_toggle_selected(self.WEB_BROWSING_TOGGLE)
+
+    def click_image_generation_toggle(self):
+        self._click_toggle_by_locator(self.IMAGE_GENERATION_TOGGLE)
+
+    def is_image_generation_toggle_selected(self):
+        return self._is_toggle_selected(self.IMAGE_GENERATION_TOGGLE)
+
+    def click_code_execution_toggle(self):
+        self._click_toggle_by_locator(self.CODE_EXECUTION_TOGGLE)
+
+    def is_code_execution_toggle_selected(self):
+        return self._is_toggle_selected(self.CODE_EXECUTION_TOGGLE)
+
+    def enter_name(self, name_text):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.NAME_INPUT))
+            element.clear()
+            element.send_keys(name_text)
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없습니다.")
+
+    def enter_description(self, desc_text):
+        try:
+            if self._scroll_to_and_check_visibility(self.DESCRIPTION_INPUT):
+                element = self.wait_10s.until(EC.visibility_of_element_located(self.DESCRIPTION_INPUT))
+                element.clear()
+                element.send_keys(desc_text)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception("Description 입력 필드를 찾을 수 없습니다.")
+
+    def enter_rules(self, rules_text):
+        try:
+            if self._scroll_to_and_check_visibility(self.RULES_TEXTAREA):
+                element = self.wait_10s.until(EC.visibility_of_element_located(self.RULES_TEXTAREA))
+                element.clear()
+                element.send_keys(rules_text)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception("Rules 입력 필드를 찾을 수 없습니다.")
+
+    def is_create_button_enabled(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.CREATE_BUTTON))
+            return element.is_enabled()
+        except TimeoutException:
+            return False
+
+    def is_update_button_disabled(self):
+        try:
+            button = self.wait_10s.until(
+                EC.presence_of_element_located(self.UPDATE_BUTTON)
+            )
+            return button.get_attribute("disabled") is not None
+        except TimeoutException:
+            raise Exception("'Update' 버튼을 찾지 못했습니다.")
+
+    def click_create_button(self):
+        try:
+            element = self.wait_10s.until(EC.element_to_be_clickable(self.CREATE_BUTTON))
+            element.click()
+        except TimeoutException:
+            raise Exception("Create 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
+    def is_public_settings_modal_displayed(self):
+        try:
+            self.wait_10s.until(EC.visibility_of_element_located(self.MODAL_TITLE))
+            return True
+        except TimeoutException:
+            return False
+
+    def trigger_blur(self):
+        try:
+            self.wait_10s.until(EC.element_to_be_clickable(self.DRAFT_BADGE)).click()
+        except TimeoutException:
+            raise Exception("포커스를 해제(blur)하기 위해 'Draft' 배지를 클릭할 수 없습니다.")
+
+    def wait_for_create_button_to_be_enabled(self):
+        try:
+            self.wait_10s.until(
+                EC.element_to_be_clickable(self.CREATE_BUTTON)
+            )
+            return True
+        except TimeoutException:
+            return False
+
+    def click_modal_cancel_button(self):
+        try:
+            element = self.wait_10s.until(
+                EC.element_to_be_clickable(self.MODAL_CANCEL_BUTTON)
+            )
+            element.click()
+        except TimeoutException:
+            raise Exception("'Public settings' 모달의 '취소' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
+    def click_modal_save_button(self):
+        try:
+            element = self.wait_10s.until(
+                EC.element_to_be_clickable(self.MODAL_SAVE_BUTTON)
+            )
+            element.click()
+        except TimeoutException:
+            raise Exception("'Public settings' 모달의 '저장' 버튼을 찾을 수 없거나 클릭할 수 없습니다.")
+
+    def wait_for_modal_to_disappear(self):
+        try:
+            self.wait_10s.until(
+                EC.invisibility_of_element_located(self.MODAL_CONTAINER)
+            )
+            return True
+        except TimeoutException:
+            return False
+
+    def get_name_input_value(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.NAME_INPUT)
+            )
+            return element.get_attribute("value")
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
+
+    def get_starter_input_element_by_index(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            if self._scroll_to_and_check_visibility(locator):
+                return self.wait_10s.until(EC.visibility_of_element_located(locator))
+            else:
+                return None
+        except TimeoutException:
+            return None
+
+    def enter_conversation_starter(self, index, text_to_enter):
+        try:
+            element = self.get_starter_input_element_by_index(index)
+            if element:
+                element.clear()
+                element.send_keys(text_to_enter)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception(f"'conversationStarters.{index}.value' 입력창을 찾을 수 없습니다.")
+
+    def click_delete_starter_button(self, index):
+        try:
+            # 특정 input 필드를 기준으로, 그 바로 다음에 오는 형제(div)의 자식(button)을 찾는 직접적인 XPath
+            button_locator = (
+                By.XPATH,
+                f"//input[@name='conversationStarters.{index}.value']/following-sibling::div/button"
+            )
+
+            # 위에서 정의한 로케이터로 삭제 버튼을 직접 찾습니다.
+            delete_button = self.wait_10s.until(
+                EC.presence_of_element_located(button_locator)
+            )
+
+            # 찾은 버튼을 클릭합니다.
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
+            self.wait_1s.until(EC.element_to_be_clickable(delete_button)).click()
+
+        except TimeoutException:
+            raise Exception(f"'conversationStarters.{index}.value' 항목의 삭제 버튼을 찾거나 클릭할 수 없습니다.")
+        except NoSuchElementException:
+            raise Exception(f"'conversationStarters.{index}.value' (index {index}) 항목의 삭제 버튼을 찾지 못했습니다.")
+
+    def is_starter_input_present(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            self.wait_1s.until(EC.presence_of_element_located(locator))
+            return True
+        except TimeoutException:
+            return False
+
+    def wait_for_starter_count_to_be(self, expected_count):
+        try:
+            self.wait_10s.until(
+                lambda d: len(d.find_elements(*self.STARTER_INPUTS_ALL)) == expected_count
+            )
+            return True
+        except TimeoutException:
+            return False
+
+    def upload_profile_image(self, file_path):
+        try:
+            self.wait_10s.until(EC.element_to_be_clickable(self.IMAGE_PLUS_BUTTON)).click()
+            self.wait_10s.until(EC.element_to_be_clickable(self.IMAGE_UPLOAD_MENU_ITEM)).click()
+
+            file_input = self.wait_10s.until(
+                EC.presence_of_element_located(self.IMAGE_INPUT)
+            )
+            file_input.send_keys(file_path)
+        except TimeoutException:
+            raise Exception("프로필 이미지 '+' 버튼, '사진 업로드' 메뉴, 또는 file input을 찾을 수 없습니다.")
+
+    def is_profile_image_uploaded(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.UPLOADED_IMAGE_IMG)
+            )
+            src_attribute = element.get_attribute("src")
+            return src_attribute and "blob.core.windows.net" in src_attribute
+        except TimeoutException:
+            return False
+
+    def upload_knowledge_file(self, file_path):
+        try:
+            file_input = self.wait_10s.until(
+                EC.presence_of_element_located(self.KNOWLEDGE_FILE_INPUT)
+            )
+            file_input.send_keys(file_path)
+        except TimeoutException:
+            raise Exception("'지식' 섹션의 '파일 업로드' input을 찾을 수 없습니다.")
+
+    def is_knowledge_file_uploaded(self, filename):
+        try:
+            upload_success_locator = (
+                By.XPATH,
+                f"//div[contains(@class, 'css-16tg48q')][normalize-space(.//p)='{filename}' and contains(.//span, '성공')]"
+            )
+
+            self.wait_10s.until(
+                EC.visibility_of_element_located(upload_success_locator)
+            )
+            return True
+        except TimeoutException:
+            self.driver.save_screenshot(f"upload_failure_{filename}.png")
+            return False
