@@ -15,20 +15,21 @@ def driver():
     driver = webdriver.Chrome(options=options)
     yield driver
     driver.quit()
+    
+# 계정관리 페이지 접근 함수
+def go_to_account_page(driver):
+    login(driver)
+    page = AccountPage(driver)
+    page.open_profile_menu()
+    time.sleep(3)
+    page.click_account()
+    time.sleep(3)
+    return page
 
 #TC_ACCOUNT_016 계정보안기능(2단계인증)
 def test_account_016_security(driver):
-    #1. 로그인
-    login(driver)
-    page = AccountPage(driver)
-
-    # 2. 프로필 메뉴 열기
-    page.open_profile_menu()
-    time.sleep(3)
-
-    # 3. 계정 관리 버튼 클릭 → 계정관리 창으로 전환
-    page.click_account()
-    time.sleep(3)
+    
+    go_to_account_page(driver)
     
     # 4. 계정관리 창에서 요소 확인, 클릭
     WebDriverWait(driver, 10).until(
@@ -44,17 +45,9 @@ def test_account_016_security(driver):
     
 #TC_ACCOUNT_017 본인확인정보(휴대폰인증)
 def test_account_017_phone(driver):
-    # 1. 로그인
-    login(driver)
-    page = AccountPage(driver)
-
-    # 2. 프로필 메뉴 열기
-    page.open_profile_menu()
-    time.sleep(3)
-
-    # 3. 계정 관리 버튼 클릭 → 새 창으로 전환
-    page.click_account()
-    time.sleep(3)
+    
+    go_to_account_page(driver)
+    
     # 4. 새 창에서 휴대폰인증 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r3:' and text()='휴대폰 인증']"))
@@ -74,17 +67,9 @@ def test_account_017_phone(driver):
     
 #TC_ACCOUNT_018 본인확인정보(공동인증서)
 def test_account_018_nice(driver):
-    # 1. 로그인
-    login(driver)
-    page = AccountPage(driver)
     
-    # 2. 프로필 메뉴 열기
-    page.open_profile_menu()
-    time.sleep(3)
-
-    # 3. 계정 관리 버튼 클릭 → 계정관리 창으로 전환
-    page.click_account()
-    time.sleep(3)
+    go_to_account_page(driver) #로그인->계정관리창 진입함수
+    page = AccountPage(driver)
     # 4. 계정관리 창에서 공동인증서 인증 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r4:' and text()='공동인증서 인증']"))
@@ -106,18 +91,9 @@ def test_account_018_nice(driver):
     
 #TC_ACCOUNT_019 (kakao)계정 연결하기
 def test_account_019_kakao(driver):
-    # 1. 로그인
-    login(driver)
-    page = AccountPage(driver)
-
-    # 2. 프로필 메뉴 열기
-    page.open_profile_menu()
-    time.sleep(3)
-
-    # 3. 계정 관리 버튼 클릭 → 계정관리 창으로 전환
-    page.click_account()
-    time.sleep(3)
+    go_to_account_page(driver)
     
+    page = AccountPage(driver)   
     # 4. 계정관리 창에서 (카카오)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='카카오']/ancestor::li//button[text()='연결하기']"))
@@ -134,17 +110,9 @@ def test_account_019_kakao(driver):
  
 #TC_ACCOUNT_019 (naver)계정 연결하기
 def test_account_019_naver(driver):
-    # 1. 로그인
-    login(driver)
+    
+    go_to_account_page(driver)
     page = AccountPage(driver)
-
-    # 2. 프로필 메뉴 열기
-    page.open_profile_menu()
-    time.sleep(3)
-
-    # 3. 계정 관리 버튼 클릭 → 계정관리 창으로 전환
-    page.click_account()
-    time.sleep(3)
     
     # 4. 계정관리 창에서 (네이버)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
@@ -159,4 +127,118 @@ def test_account_019_naver(driver):
         EC.presence_of_element_located((By.XPATH, "//form[@id='frmNIDLogin']"))
     )
     assert naver.is_displayed(),"[TC-ACCOUNT-019] naver 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
-        
+
+#TC_ACCOUNT_019 (google)계정 연결하기
+def test_account_019_google(driver):
+    go_to_account_page(driver)
+    page = AccountPage(driver)
+    
+    # 4. 계정관리 창에서 (구글)연결하기 버튼 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.XPATH, "//p[text()='구글']/ancestor::li//button[text()='연결하기']"))
+    ).click() #(구글)연결하기 버튼 클릭
+    time.sleep(5)
+    
+    # 5. (구글)연결하기 창 생성
+    page.new_page()
+
+    google = WebDriverWait(driver, 15).until(
+        EC.presence_of_element_located((By.XPATH, "//h1[@id='headingText']//span[text()='로그인']"))
+    )
+    assert google.is_displayed(),"[TC-ACCOUNT-019] google 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+
+#TC_ACCOUNT_019 (apple)계정 연결하기
+def test_account_019_apple(driver):
+    go_to_account_page(driver)
+    page = AccountPage(driver)
+
+    # 4. 계정관리 창에서 (애플)연결하기 버튼 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.XPATH, "//p[text()='애플']/ancestor::li//button[text()='연결하기']"))
+    ).click() #(애플)연결하기 버튼 클릭
+    time.sleep(5)
+    
+    # 5. (애플)연결하기 창 생성
+    page.new_page()
+
+    apple = WebDriverWait(driver, 15).until(
+        EC.presence_of_element_located((By.XPATH, "//input[@id='account_name_text_field']"))
+    )
+    assert apple.is_displayed(),"[TC-ACCOUNT-019] apple 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+
+#TC_ACCOUNT_019 (github)계정 연결하기
+def test_account_019_github(driver):
+    go_to_account_page(driver)
+    page = AccountPage(driver)
+
+    # 4. 계정관리 창에서 (깃허브)연결하기 버튼 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.XPATH, "//p[text()='깃허브']/ancestor::li//button[text()='연결하기']"))
+    ).click() #(깃허브)연결하기 버튼 클릭
+    time.sleep(5)
+    
+    # 5. (깃허브)연결하기 창 생성
+    page.new_page()
+
+    github = WebDriverWait(driver, 15).until(
+        EC.presence_of_element_located((By.XPATH, '//input[@type="submit" and @value="Sign in"]'))
+    )
+    assert github.is_displayed(),"[TC-ACCOUNT-019] github 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+
+#TC_ACCOUNT_019 (facebook)계정 연결하기
+def test_account_019_facebook(driver):
+    go_to_account_page(driver)
+    page = AccountPage(driver)
+
+    # 4. 계정관리 창에서 (페이스북)연결하기 버튼 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.XPATH, "//p[text()='페이스북']/ancestor::li//button[text()='연결하기']"))
+    ).click() #(페이스북)연결하기 버튼 클릭
+    time.sleep(5)
+    
+    # 5. (페이스북)연결하기 창 생성
+    page.new_page()
+
+    facebook = WebDriverWait(driver, 15).until(
+        EC.presence_of_element_located((By.XPATH, '//input[@type="submit" and @value="로그인"]'))
+    )
+    assert facebook.is_displayed(),"[TC-ACCOUNT-019] facebook 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+
+#TC_ACCOUNT_019 (whalespace)계정 연결하기
+def test_account_019_whalespace(driver):
+    go_to_account_page(driver)
+    page = AccountPage(driver)
+
+    # 4. 계정관리 창에서 (웨일스페이스)연결하기 버튼 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.XPATH, "//p[text()='웨일스페이스']/ancestor::li//button[text()='연결하기']"))
+    ).click() #(웨일스페이스)연결하기 버튼 클릭
+    time.sleep(5)
+    
+    # 5. (웨일스페이스)연결하기 창 생성
+    page.new_page()
+
+    whalespace = WebDriverWait(driver, 15).until(
+        EC.presence_of_element_located((By.XPATH, '//button[@id="loginStart" and text()="로그인"]'))
+    )
+    assert whalespace.is_displayed(),"[TC-ACCOUNT-019] whalespace 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+
+#TC_ACCOUNT_019 (microsoft)계정 연결하기
+def test_account_019_microsoft(driver):
+    go_to_account_page(driver)
+    page = AccountPage(driver)
+
+    # 4. 계정관리 창에서 (웨일스페이스)연결하기 버튼 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.XPATH, "//p[text()='마이크로소프트']/ancestor::li//button[text()='연결하기']"))
+    ).click() #(웨일스페이스)연결하기 버튼 클릭
+    time.sleep(5)
+    
+    # 5. (웨일스페이스)연결하기 창 생성
+    page.new_page()
+
+    microsoft = WebDriverWait(driver, 15).until(
+        EC.presence_of_element_located((By.XPATH, '//div[@role="heading" and text()="로그인"]'))
+    )
+    assert microsoft.is_displayed(),"[TC-ACCOUNT-019] microsoft 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+                                                                                                                       
