@@ -18,10 +18,10 @@ class newChatPage:
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
         
-    def upload_file(self):
+    def upload_file(self,filename):
         # 항상 루트 기준으로 파일 경로를 계산하도록 안전하게 작성
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        file_path = os.path.join(base_dir, "resources", "assets", "TC양식예시.png")
+        file_path = os.path.join(base_dir, "resources", "assets", filename)
 
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"업로드할 파일을 찾을 수 없습니다: {file_path}")
