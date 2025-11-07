@@ -48,8 +48,3 @@ class AccountPage:
         # 새 창으로 전환
         self.driver.switch_to.window(self.driver.window_handles[-1])
            
-    # def click_2fa(self):
-    #     #2단계 인증 설정 버튼 클릭 TC_ACCOUNT_016
-    #     WebDriverWait(self.driver, 10).until(
-    #         EC.element_to_be_clickable((By.XPATH, "//button[text()='2단계 인증 설정']"))
-    #     ).click()

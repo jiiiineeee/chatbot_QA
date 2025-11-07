@@ -26,7 +26,7 @@ def go_to_account_page(driver):
     time.sleep(3)
     return page
 
-#TC_ACCOUNT_016 계정보안기능(2단계인증)
+#TC-ACCOUNT-016 계정보안기능(2단계인증)
 def test_account_016_security(driver):
     
     go_to_account_page(driver)
@@ -43,7 +43,7 @@ def test_account_016_security(driver):
     )
     assert QRcode.is_displayed(),"[TC-ACCOUNT-016] QR 코드 창이 화면에 표시되지 않았습니다."
     
-#TC_ACCOUNT_017 본인확인정보(휴대폰인증)
+#TC-ACCOUNT-017 본인확인정보(휴대폰인증)
 def test_account_017_phone(driver):
     
     go_to_account_page(driver)
@@ -56,7 +56,7 @@ def test_account_017_phone(driver):
 
     try:
         Cellphone = WebDriverWait(driver, 15).until(
-            EC.presence_of_element_located((By.XPATH, "//p[text()='이용중이신 통신사를 선택해주세요.']"))
+            EC.presence_of_element_located((By.XPATH, "//button[@id='btnPass']"))
         )
         assert Cellphone.is_displayed()
         print("휴대폰 인증 페이지 확인")
@@ -65,7 +65,7 @@ def test_account_017_phone(driver):
         print("[TC-ACCOUNT-017] 휴대폰 인증 페이지 표시 확인 실패. 스크린샷 확인")
         raise
     
-#TC_ACCOUNT_018 본인확인정보(공동인증서)
+#TC-ACCOUNT-018 본인확인정보(공동인증서)
 def test_account_018_nice(driver):
     
     go_to_account_page(driver) 
@@ -74,7 +74,6 @@ def test_account_018_nice(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r4:' and text()='공동인증서 인증']"))
     ).click() #공동인증서 버튼 클릭
-    print("공동인증서 인증 버튼 클릭 완료")
     time.sleep(5)
     #공동인증서인증 창 확인
     page.new_page() 
@@ -88,7 +87,7 @@ def test_account_018_nice(driver):
         print("[TC-ACCOUNT-018] 공동인증서 인증 페이지 표시 확인 실패. 스크린샷 확인")
         raise
     
-#TC_ACCOUNT_019 (kakao)계정 연결하기
+#TC-ACCOUNT-019-1 (kakao)계정 연결하기
 def test_account_019_1_kakao(driver):
     go_to_account_page(driver)
     
@@ -107,7 +106,7 @@ def test_account_019_1_kakao(driver):
     )
     assert kakao.is_displayed(),"[TC-ACCOUNT-019-1] kakao 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
  
-#TC_ACCOUNT_019 (naver)계정 연결하기
+#TC-ACCOUNT-019-2 (naver)계정 연결하기
 def test_account_019_2_naver(driver):
     
     go_to_account_page(driver)
@@ -127,7 +126,7 @@ def test_account_019_2_naver(driver):
     )
     assert naver.is_displayed(),"[TC-ACCOUNT-019-2] naver 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_019 (google)계정 연결하기
+#TC-ACCOUNT-019-3 (google)계정 연결하기
 def test_account_019_3_google(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -146,7 +145,7 @@ def test_account_019_3_google(driver):
     )
     assert google.is_displayed(),"[TC-ACCOUNT-019-3] google 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_019 (apple)계정 연결하기
+#TC-ACCOUNT-019-4 (apple)계정 연결하기
 def test_account_019_4_apple(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -165,7 +164,7 @@ def test_account_019_4_apple(driver):
     )
     assert apple.is_displayed(),"[TC-ACCOUNT-019-4] apple 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_019 (github)계정 연결하기
+#TC-ACCOUNT-019-5 (github)계정 연결하기
 def test_account_019_5_github(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -184,7 +183,7 @@ def test_account_019_5_github(driver):
     )
     assert github.is_displayed(),"[TC-ACCOUNT-019-5] github 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_019 (facebook)계정 연결하기
+#TC-ACCOUNT-019-6 (facebook)계정 연결하기
 def test_account_019_6_facebook(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -203,7 +202,7 @@ def test_account_019_6_facebook(driver):
     )
     assert facebook.is_displayed(),"[TC-ACCOUNT-019-6] facebook 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_019 (whalespace)계정 연결하기
+#TC-ACCOUNT-019-7 (whalespace)계정 연결하기
 def test_account_019_7_whalespace(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -222,7 +221,7 @@ def test_account_019_7_whalespace(driver):
     )
     assert whalespace.is_displayed(),"[TC-ACCOUNT-019-7] whalespace 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_019 (microsoft)계정 연결하기
+#TC-ACCOUNT-019-8 (microsoft)계정 연결하기
 def test_account_019_8_microsoft(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -241,7 +240,7 @@ def test_account_019_8_microsoft(driver):
     )
     assert microsoft.is_displayed(),"[TC-ACCOUNT-019-8] microsoft 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
-#TC_ACCOUNT_020 프로모션 알림기능 검증
+#TC-ACCOUNT-020 프로모션 알림기능 검증
 def test_account_020_promonoti(driver):
     go_to_account_page(driver)
     
@@ -256,4 +255,29 @@ def test_account_020_promonoti(driver):
     time.sleep(3)
     assert message_element.is_displayed(),"[TC-ACCOINT-20] 메세지 출력 실패, 토글클릭 후 설정이 적용되었다는 메세지가 출력되어야 함,메세지가 출력되지 않음 " 
      
-#TC_ACCOUNT_021                                                                                                                        
+#TC-ACCOUNT-021 선호 언어 선택 기능 검증
+def test_account_021_preferlanguage(driver):
+    go_to_account_page(driver)
+    
+    # 선호언어설정 드롭다운 확인
+    language = WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.CSS_SELECTOR, "div#mui-component-select-locale"))
+    )
+    language.click() #선호언어설정 드롭다운 클릭
+    # 드롭다운 목록에서 입력값(=English) 클릭
+    english_option = WebDriverWait(driver, 10).until(
+    EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='en-US']"))
+    )
+    english_option.click()
+    # 선호언어변경 성공 메세지 나올때까지 대기
+    message_element = WebDriverWait(driver, 5).until(
+    EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
+    )
+    time.sleep(3)
+    assert message_element.is_displayed(),"[TC-ACCOINT-21] 메세지 출력 실패, 선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함,메세지가 출력되지 않음 " 
+    # 언어설정 초기화(한국어)
+    language.click()
+    korean_option = WebDriverWait(driver, 10).until(
+    EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='ko-KR']"))
+    )
+    korean_option.click()                                                                                                               
