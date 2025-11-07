@@ -16,24 +16,6 @@ def driver():
     yield driver
     driver.quit()
 
-
-# def test_account_page(driver):
-#     login(driver)
-#     page = AccountPage(driver)
-
-#     # 2. 프로필 메뉴 열기
-#     page.open_profile_menu()
-#     time.sleep(3)
-
-#     # 3. 계정 관리 버튼 클릭 → 새 창으로 전환
-#     page.click_account()
-#     time.sleep(3)
-#     # 4. 새 창에서 요소 확인, 클릭
-#     button_in_new_window = WebDriverWait(driver, 10).until(
-#         EC.presence_of_element_located((By.XPATH, "//button[text()='2단계 인증 설정']"))
-#     ).click()
-#     time.sleep(5)
-
 #TC_ACCOUNT_016 계정보안기능(2단계인증)
 def test_account_016_security(driver):
     #1. 로그인

@@ -19,6 +19,7 @@ class AccountPage:
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(self.PROFILE_IMG)
         )
+        
     def open_profile_menu(self):
         """프로필 이미지를 클릭해 메뉴 열기"""
         WebDriverWait(self.driver, 10).until(
@@ -28,15 +29,14 @@ class AccountPage:
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(self.ACCOUNT_BUTTON)
         )
+        
     def click_account(self):
         """계정 관리 버튼 클릭 → 새 창으로 전환"""
         WebDriverWait(self.driver, 10).until(
             EC.element_to_be_clickable(self.ACCOUNT_BUTTON)
         ).click()
-
         # 새 창이 열릴 때까지 대기
         WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
-
         # 새 창으로 전환
         self.driver.switch_to.window(self.driver.window_handles[-1])
         
