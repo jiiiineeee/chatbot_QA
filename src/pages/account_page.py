@@ -241,3 +241,15 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
         )))
 
         return complete_btn.is_enabled()
+
+# TC-ACCOUNT-013-2
+    def get_password_error_text(self) -> str | None:
+        try:
+            el = WebDriverWait(self.driver, 3).until(
+                EC.visibility_of_element_located((By.XPATH,
+                    "//*[contains(text(),'비밀번호를 더 강력하게 만들어주세요')]"
+                ))
+            )
+            return el.text.strip()
+        except TimeoutException:
+            return None

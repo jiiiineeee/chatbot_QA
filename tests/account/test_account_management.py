@@ -230,3 +230,23 @@ def test_account_management_013_1_valid_password(driver):
         "완료 버튼 활성화됨(True)",
         "비활성화 상태(False)"
     )
+    
+# TC-ACCOUNT-013-2
+def test_account_management_013_2_invalid_password_format(driver):
+    from src.utils.helpers import login
+    login(driver)
+    time.sleep(2)
+
+    page = AccountPage(driver)
+    page.load()
+
+    page.edit_password_fields("1212121212", "1212121212")
+
+    error_text = page.get_password_error_text()
+
+    assert error_text == "비밀번호를 더 강력하게 만들어주세요! 영문, 숫자, 특수문자를 포함해 8자 이상으로 조합해보세요.", format_error(
+        "TC-ACCOUNT-013-2",
+        "비밀번호 형식 오류 문구 불일치",
+        "비밀번호를 더 강력하게 만들어주세요! 영문, 숫자, 특수문자를 포함해 8자 이상으로 조합해보세요.",
+        error_text or "표시되지 않음"
+    )
