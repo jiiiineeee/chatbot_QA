@@ -8,11 +8,13 @@ class AgentChatPage:
     CHAT_INPUT = (By.CSS_SELECTOR, 'textarea[placeholder="메시지를 입력해 주세요."]')
     SUBMIT_BUTTON_ENABLED = (By.CSS_SELECTOR, "button[aria-label='보내기']:not([disabled])")
 
+    AGENT_HEADER_NAME = (By.CSS_SELECTOR, 'h6.css-on088v')
+    STARTING_CONVERSATION_CONTAINER = (By.CSS_SELECTOR, 'div.css-143xypo')
+
     STATUS_WEB_SEARCH = (By.XPATH, "//p[contains(text(), '검색 및 결과 생성 중...')]")
     STATUS_WEB_BROWSING = (By.XPATH, "//p[contains(text(), '내용을 탐색하고 분석하는 중...')]")
     STATUS_CODE_EXECUTION = (By.XPATH, "//p[contains(text(), '코드 실행 중:')]")
     STATUS_IMAGE_GENERATION = (By.XPATH, "//p[contains(text(), '프롬프트로부터 이미지 생성 중:')]")
-
     ASSISTANT_RESPONSE_ARTICLE = (By.CSS_SELECTOR, 'div.aichatkit-md[data-status="complete"]')
 
     def __init__(self, driver):
@@ -24,6 +26,33 @@ class AgentChatPage:
             self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_INPUT))
         except TimeoutException:
             raise Exception("채팅 페이지로 이동하지 못했거나, 채팅 입력창을 찾지 못했습니다.")
+
+    def is_agent_name_displayed(self, expected_name):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.AGENT_HEADER_NAME))
+            return element.text == expected_name
+        except TimeoutException:
+            return False
+
+    def is_starting_conversation_displayed(self):
+        try:
+            return self.wait_10s.until(
+                EC.visibility_of_element_located(self.STARTING_CONVERSATION_CONTAINER)).is_displayed()
+        except TimeoutException:
+            return False
+
+    def is_chat_input_displayed(self):
+        try:
+            return self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_INPUT)).is_displayed()
+        except TimeoutException:
+            return False
+
+    def is_submit_button_displayed(self):
+        try:
+            return self.wait_10s.until(
+                EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='보내기']"))).is_displayed()
+        except TimeoutException:
+            return False
 
     def get_initial_response_count(self):
         return len(self.driver.find_elements(*self.ASSISTANT_RESPONSE_ARTICLE))
@@ -63,7 +92,7 @@ class AgentChatPage:
                 all_responses = driver.find_elements(*self.ASSISTANT_RESPONSE_ARTICLE)
                 if len(all_responses) > initial_count:
                     last_response = all_responses[-1]
-                    if last_response.is_displayed() and last_response.text.strip() != "":
+                    if last_response.is_displayed():
                         return True
             except StaleElementReferenceException:
                 return False

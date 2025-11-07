@@ -6,6 +6,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException, StaleElementReferenceException
 
 from src.pages.agent_builder_page import AgentBuilderPage
+from src.pages.agent_chat_page import AgentChatPage
 
 
 class AgentPage:
@@ -188,6 +189,8 @@ class AgentPage:
         try:
             actions = ActionChains(self.driver)
             actions.move_to_element(card_link).click().perform()
+
+            return AgentChatPage(self.driver)
         except (NoSuchElementException, StaleElementReferenceException):
             raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
 
