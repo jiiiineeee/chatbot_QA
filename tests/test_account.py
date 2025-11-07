@@ -89,7 +89,7 @@ def test_account_018_nice(driver):
         raise
     
 #TC_ACCOUNT_019 (kakao)계정 연결하기
-def test_account_019_kakao(driver):
+def test_account_019_1_kakao(driver):
     go_to_account_page(driver)
     
     page = AccountPage(driver)   
@@ -105,10 +105,10 @@ def test_account_019_kakao(driver):
     kakao = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, "//article[@id='mainContent']//form"))
     )
-    assert kakao.is_displayed(),"[TC-ACCOUNT-019] kakao 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert kakao.is_displayed(),"[TC-ACCOUNT-019-1] kakao 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
  
 #TC_ACCOUNT_019 (naver)계정 연결하기
-def test_account_019_naver(driver):
+def test_account_019_2_naver(driver):
     
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -125,10 +125,10 @@ def test_account_019_naver(driver):
     naver = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, "//form[@id='frmNIDLogin']"))
     )
-    assert naver.is_displayed(),"[TC-ACCOUNT-019] naver 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert naver.is_displayed(),"[TC-ACCOUNT-019-2] naver 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
 #TC_ACCOUNT_019 (google)계정 연결하기
-def test_account_019_google(driver):
+def test_account_019_3_google(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
     
@@ -144,10 +144,10 @@ def test_account_019_google(driver):
     google = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, "//h1[@id='headingText']//span[text()='로그인']"))
     )
-    assert google.is_displayed(),"[TC-ACCOUNT-019] google 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert google.is_displayed(),"[TC-ACCOUNT-019-3] google 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
 #TC_ACCOUNT_019 (apple)계정 연결하기
-def test_account_019_apple(driver):
+def test_account_019_4_apple(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
@@ -163,10 +163,10 @@ def test_account_019_apple(driver):
     apple = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, "//input[@id='account_name_text_field']"))
     )
-    assert apple.is_displayed(),"[TC-ACCOUNT-019] apple 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert apple.is_displayed(),"[TC-ACCOUNT-019-4] apple 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
 #TC_ACCOUNT_019 (github)계정 연결하기
-def test_account_019_github(driver):
+def test_account_019_5_github(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
@@ -182,10 +182,10 @@ def test_account_019_github(driver):
     github = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, '//input[@type="submit" and @value="Sign in"]'))
     )
-    assert github.is_displayed(),"[TC-ACCOUNT-019] github 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert github.is_displayed(),"[TC-ACCOUNT-019-5] github 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
 #TC_ACCOUNT_019 (facebook)계정 연결하기
-def test_account_019_facebook(driver):
+def test_account_019_6_facebook(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
@@ -201,10 +201,10 @@ def test_account_019_facebook(driver):
     facebook = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, '//input[@type="submit" and @value="로그인"]'))
     )
-    assert facebook.is_displayed(),"[TC-ACCOUNT-019] facebook 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert facebook.is_displayed(),"[TC-ACCOUNT-019-6] facebook 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
 #TC_ACCOUNT_019 (whalespace)계정 연결하기
-def test_account_019_whalespace(driver):
+def test_account_019_7_whalespace(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
@@ -220,10 +220,10 @@ def test_account_019_whalespace(driver):
     whalespace = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, '//button[@id="loginStart" and text()="로그인"]'))
     )
-    assert whalespace.is_displayed(),"[TC-ACCOUNT-019] whalespace 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+    assert whalespace.is_displayed(),"[TC-ACCOUNT-019-7] whalespace 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
 #TC_ACCOUNT_019 (microsoft)계정 연결하기
-def test_account_019_microsoft(driver):
+def test_account_019_8_microsoft(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
@@ -239,5 +239,21 @@ def test_account_019_microsoft(driver):
     microsoft = WebDriverWait(driver, 15).until(
         EC.presence_of_element_located((By.XPATH, '//div[@role="heading" and text()="로그인"]'))
     )
-    assert microsoft.is_displayed(),"[TC-ACCOUNT-019] microsoft 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
-                                                                                                                       
+    assert microsoft.is_displayed(),"[TC-ACCOUNT-019-8] microsoft 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
+
+#TC_ACCOUNT_020 프로모션 알림기능 검증
+def test_account_020_promonoti(driver):
+    go_to_account_page(driver)
+    
+    # 프로모션 알림기능 토글 확인
+    WebDriverWait(driver, 10).until(
+        EC.presence_of_element_located((By.CSS_SELECTOR, 'input[name="marketing"]'))
+    ).click() #프로모션 알림기능 토글 클릭
+    # 알림설정 성공 메세지가 나올때까지 대기
+    message_element = WebDriverWait(driver, 5).until(
+    EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
+    )
+    time.sleep(3)
+    assert message_element.is_displayed(),"[TC-ACCOINT-20] 메세지 출력 실패, 토글클릭 후 설정이 적용되었다는 메세지가 출력되어야 함,메세지가 출력되지 않음 " 
+     
+#TC_ACCOUNT_021                                                                                                                        
