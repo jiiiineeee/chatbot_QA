@@ -31,13 +31,13 @@ def test_account_016_security(driver):
     
     go_to_account_page(driver)
     
-    # 4. 계정관리 창에서 요소 확인, 클릭
+    # 2단계 인증설정 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[text()='2단계 인증 설정']"))
     ).click() #2단계 인증설정 버튼 클릭
     time.sleep(5)
     
-    # 5. QR코드창 생성확인
+    # QR코드창 생성확인
     QRcode = WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//h2[@id=':r1:' and contains(@class,'MuiDialogTitle-root')]"))
     )
@@ -48,7 +48,7 @@ def test_account_017_phone(driver):
     
     go_to_account_page(driver)
     
-    # 4. 새 창에서 휴대폰인증 버튼 확인
+    # 휴대폰인증 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r3:' and text()='휴대폰 인증']"))
     ).click() #휴대폰인증 버튼 클릭
@@ -68,22 +68,21 @@ def test_account_017_phone(driver):
 #TC_ACCOUNT_018 본인확인정보(공동인증서)
 def test_account_018_nice(driver):
     
-    go_to_account_page(driver) #로그인->계정관리창 진입함수
+    go_to_account_page(driver) 
     page = AccountPage(driver)
-    # 4. 계정관리 창에서 공동인증서 인증 버튼 확인
+    # 공동인증서 인증 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r4:' and text()='공동인증서 인증']"))
     ).click() #공동인증서 버튼 클릭
     print("공동인증서 인증 버튼 클릭 완료")
     time.sleep(5)
-    #5. 공동인증서인증 창에서 요소찾기
+    #공동인증서인증 창 확인
     page.new_page() 
     try:
         nice = WebDriverWait(driver, 15).until(
             EC.presence_of_element_located((By.XPATH, "//img[@alt='NICE 아이디']"))
         )
         assert nice.is_displayed()
-        print("공동인증서 인증 페이지 확인")
     except (TimeoutException, AssertionError):
         driver.save_screenshot("./screenshots/TC_ACCOUNT_18.png")
         print("[TC-ACCOUNT-018] 공동인증서 인증 페이지 표시 확인 실패. 스크린샷 확인")
@@ -94,13 +93,13 @@ def test_account_019_kakao(driver):
     go_to_account_page(driver)
     
     page = AccountPage(driver)   
-    # 4. 계정관리 창에서 (카카오)연결하기 버튼 확인
+    # (카카오)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='카카오']/ancestor::li//button[text()='연결하기']"))
     ).click() #(카카오)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (카카오)연결하기 창 생성
+    # (카카오)연결하기 창 생성확인
     page.new_page()
 
     kakao = WebDriverWait(driver, 15).until(
@@ -114,13 +113,13 @@ def test_account_019_naver(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
     
-    # 4. 계정관리 창에서 (네이버)연결하기 버튼 확인
+    # (네이버)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='네이버']/ancestor::li//button[text()='연결하기']"))
     ).click() #(네이버)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (네이버)연결하기 창 생성
+    # (네이버)연결하기 창 생성
     page.new_page()
 
     naver = WebDriverWait(driver, 15).until(
@@ -133,13 +132,13 @@ def test_account_019_google(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
     
-    # 4. 계정관리 창에서 (구글)연결하기 버튼 확인
+    # (구글)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='구글']/ancestor::li//button[text()='연결하기']"))
     ).click() #(구글)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (구글)연결하기 창 생성
+    # (구글)연결하기 창 생성
     page.new_page()
 
     google = WebDriverWait(driver, 15).until(
@@ -152,13 +151,13 @@ def test_account_019_apple(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
-    # 4. 계정관리 창에서 (애플)연결하기 버튼 확인
+    # (애플)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='애플']/ancestor::li//button[text()='연결하기']"))
     ).click() #(애플)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (애플)연결하기 창 생성
+    # (애플)연결하기 창 생성
     page.new_page()
 
     apple = WebDriverWait(driver, 15).until(
@@ -171,13 +170,13 @@ def test_account_019_github(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
-    # 4. 계정관리 창에서 (깃허브)연결하기 버튼 확인
+    # (깃허브)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='깃허브']/ancestor::li//button[text()='연결하기']"))
     ).click() #(깃허브)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (깃허브)연결하기 창 생성
+    # (깃허브)연결하기 창 생성
     page.new_page()
 
     github = WebDriverWait(driver, 15).until(
@@ -190,13 +189,13 @@ def test_account_019_facebook(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
-    # 4. 계정관리 창에서 (페이스북)연결하기 버튼 확인
+    # (페이스북)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='페이스북']/ancestor::li//button[text()='연결하기']"))
     ).click() #(페이스북)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (페이스북)연결하기 창 생성
+    # (페이스북)연결하기 창 생성
     page.new_page()
 
     facebook = WebDriverWait(driver, 15).until(
@@ -209,13 +208,13 @@ def test_account_019_whalespace(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
-    # 4. 계정관리 창에서 (웨일스페이스)연결하기 버튼 확인
+    # (웨일스페이스)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='웨일스페이스']/ancestor::li//button[text()='연결하기']"))
     ).click() #(웨일스페이스)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (웨일스페이스)연결하기 창 생성
+    # (웨일스페이스)연결하기 창 생성
     page.new_page()
 
     whalespace = WebDriverWait(driver, 15).until(
@@ -228,13 +227,13 @@ def test_account_019_microsoft(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
-    # 4. 계정관리 창에서 (웨일스페이스)연결하기 버튼 확인
+    # (웨일스페이스)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='마이크로소프트']/ancestor::li//button[text()='연결하기']"))
     ).click() #(웨일스페이스)연결하기 버튼 클릭
     time.sleep(5)
     
-    # 5. (웨일스페이스)연결하기 창 생성
+    # (웨일스페이스)연결하기 창 생성
     page.new_page()
 
     microsoft = WebDriverWait(driver, 15).until(
