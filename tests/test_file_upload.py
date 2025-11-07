@@ -3,7 +3,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from src.pages.file_upload_page import newChatPage
 from src.utils.helpers import login
 
-def test_FILEUPLOAD_002_file_upload(driver):
+def test_NEWCHAT_014_file_upload(driver):
     page = newChatPage(driver)
 
     login(driver)
@@ -12,6 +12,7 @@ def test_FILEUPLOAD_002_file_upload(driver):
     page.upload_file()
     page.enter_message()
     page.click_chat_submit()
+    time.sleep(10)
     response = page.wait_for_response()
 
     assert len(response) > 0, (
@@ -20,4 +21,3 @@ def test_FILEUPLOAD_002_file_upload(driver):
     "예상결과: 파일 업로드 후 AI가 분석 결과 또는 안내 문구를 출력해야 함.\n"
     f"실제결과: '{response}'"
 )
-    time.sleep(10)
