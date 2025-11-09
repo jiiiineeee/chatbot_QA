@@ -2,6 +2,7 @@ import os
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import ElementNotInteractableException,TimeoutException
 from tests.conftest import driver
 
 class newChatPage:
@@ -13,6 +14,10 @@ class newChatPage:
     CHAT_SUBMIT_BUTTON = (By.ID, "chat-submit")
     ANSWER = (By.CSS_SELECTOR,"div.ai-message div.prose div.leading-7")
     MODAL_TEXT = (By.CSS_SELECTOR, "[data-title]")
+    PLUS_SVG = (By.CSS_SELECTOR, "button.MuiIconButton-root svg[data-icon='plus']")
+    PLUS_BUTTON = By.XPATH, "./ancestor::button[1]"
+    IMG_TEXT_CHECK = By.XPATH, "//p[@id='step-Advanced Image Generation']"
+    IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
     
     def __init__(self, driver):
         self.driver = driver
@@ -61,11 +66,11 @@ class newChatPage:
         # 여러 파일을 한 번에 업로드
         file_input.send_keys("\n".join(valid_files))
         
-    def enter_message(self):
+    def enter_message(self,text):
         message_input = self.wait.until(
         EC.element_to_be_clickable(self.MESSAGE_INPUT))
         message_input.click()
-        message_input.send_keys("사진에 첨부한것처럼 TC양식 저렇게 작성했는데 더 보충할게 있을까?")
+        message_input.send_keys(text)
         
     def click_chat_submit(self):
         button = self.wait.until(EC.element_to_be_clickable(self.CHAT_SUBMIT_BUTTON))
@@ -87,7 +92,35 @@ class newChatPage:
         except Exception:
             raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
         
+    def img_make_wait_for_response(self, timeout: int = 120):
+        try:
+            return WebDriverWait(self.driver, timeout).until(
+                EC.presence_of_element_located(self.IMG_CHECK)
+            )
+        except TimeoutException:
+            return False
+        
     def get_modal_text(self):
         modal_message = self.wait.until(
         EC.element_to_be_clickable(self.MODAL_TEXT))
         return modal_message.text.strip()
+    
+    def click_plus_button(self):
+        try:
+            btn = self.wait.until(
+                EC.element_to_be_clickable(
+                    self.PLUS_SVG
+                )
+            )
+            btn = btn.find_element(*self.PLUS_BUTTON)
+            btn.click()
+
+        except TimeoutException:
+            raise Exception("아이콘 버튼을 찾을 수 없습니다.")
+        except ElementNotInteractableException:
+            raise Exception("아이콘 버튼이 보이지만 클릭할 수 없는 상태입니다.")
+    
+    def click_menu(self):
+        self.wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//span[text()='이미지 생성']/ancestor::div[1]"))
+        ).click()
