@@ -3,6 +3,15 @@ from selenium.webdriver.support import expected_conditions as EC
 from src.pages.newchat_page import newChatPage
 from src.utils.helpers import login
 
+def run_chat_flow(driver, menu_text: str, message: str):
+    page = newChatPage(driver)
+    login(driver)
+    time.sleep(5)  # 필요 시 명시적 wait로 대체 가능
+    page.click_plus_button()
+    page.click_menu(menu_text)
+    page.enter_message(message)
+    page.click_chat_submit()
+    return page
 
 # 파일 업로드
 
@@ -59,15 +68,7 @@ def test_NEWCHAT_016_file_allow(driver):
 # 이미지 생성
 
 def test_NEWCHAT_018_img_make(driver):
-    page = newChatPage(driver)
-
-    login(driver)
-    time.sleep(5)
-    
-    page.click_plus_button()
-    page.click_menu()
-    page.enter_message("문어가 콜라먹고있는 이미지 생성해줘")
-    page.click_chat_submit()
+    page = run_chat_flow(driver, "이미지 생성", "문어가 콜라먹고있는 이미지 생성해줘")
     response = page.img_make_wait_for_response()
     
     assert response, (
@@ -77,5 +78,15 @@ def test_NEWCHAT_018_img_make(driver):
     "실제결과: 이미지가 생성되지 않음"
 )
     
-    
+# 심층 조사
 
+def test_NEWCHAT_021_deep_research_ui(driver):
+    page = run_chat_flow(driver, "심층 조사", "블록체인 기술의 최신 동향과 미래 전망이 어떻게 변할지 조사해줘")
+    response = page.check_deep_search_response()
+
+    assert response, (
+        "\n[TC-NEWCHAT_021] "
+        "오류: AI 답변이 표시되지 않음.\n"
+        "예상결과: AI 답변에 '사용됨 Deep Research'문구와 '심층 조사 CARD'가 표시되어야 함.\n"
+        "실제결과: 표시되지 않음."
+    )

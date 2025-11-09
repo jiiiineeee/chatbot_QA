@@ -18,11 +18,70 @@ class newChatPage:
     PLUS_BUTTON = By.XPATH, "./ancestor::button[1]"
     IMG_TEXT_CHECK = By.XPATH, "//p[@id='step-Advanced Image Generation']"
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
+    DEEP_RESEARCH_CARD  = (By.XPATH, "//*[contains(@class,'tracking-tight')][contains(normalize-space(.), '심층 조사')]")
+    DEEP_RESEARCH_USING = (By.XPATH,"//button[contains(., 'Deep Research')]")
     
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
+    
+    # 공통
+    
+    def click_plus_button(self):
+        try:
+            btn = self.wait.until(
+                EC.element_to_be_clickable(
+                    self.PLUS_SVG
+                )
+            )
+            btn = btn.find_element(*self.PLUS_BUTTON)
+            btn.click()
+
+        except TimeoutException:
+            raise Exception("아이콘 버튼을 찾을 수 없습니다.")
+        except ElementNotInteractableException:
+            raise Exception("아이콘 버튼이 보이지만 클릭할 수 없는 상태입니다.")
         
+    def click_menu(self, menu):
+        xpath = f"//span[text()='{menu}']/ancestor::div[1]"
+        self.wait.until(
+            EC.element_to_be_clickable((By.XPATH, xpath))
+        ).click()
+        
+    def enter_message(self,text):
+        message_input = self.wait.until(
+        EC.element_to_be_clickable(self.MESSAGE_INPUT))
+        message_input.click()
+        message_input.send_keys(text)
+        
+    def click_chat_submit(self):
+        button = self.wait.until(EC.element_to_be_clickable(self.CHAT_SUBMIT_BUTTON))
+        button.click()
+        
+    def get_modal_text(self):
+        modal_message = self.wait.until(
+        EC.element_to_be_clickable(self.MODAL_TEXT))
+        return modal_message.text.strip()
+    
+    def wait_for_response(self, timeout: int = 120):
+        try:
+            # 답변이 생길 때까지 대기
+            WebDriverWait(self.driver, timeout).until(
+                EC.visibility_of_element_located(self.ANSWER)
+            )
+
+            # 답변 여러개면 최신(마지막)만 사용
+            answer_elements = self.driver.find_elements(*self.ANSWER)
+            answer = answer_elements[-1].text.strip() if answer_elements else ""
+            print("answer: ", answer)
+            return answer
+
+        except Exception:
+            raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
+        
+        
+    # 파일 업로드
+    
     def upload_file(self,filename):
         # 항상 루트 기준으로 파일 경로를 계산하도록 안전하게 작성
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66,31 +125,7 @@ class newChatPage:
         # 여러 파일을 한 번에 업로드
         file_input.send_keys("\n".join(valid_files))
         
-    def enter_message(self,text):
-        message_input = self.wait.until(
-        EC.element_to_be_clickable(self.MESSAGE_INPUT))
-        message_input.click()
-        message_input.send_keys(text)
-        
-    def click_chat_submit(self):
-        button = self.wait.until(EC.element_to_be_clickable(self.CHAT_SUBMIT_BUTTON))
-        button.click()
-        
-    def wait_for_response(self, timeout: int = 120):
-        try:
-            # 답변이 생길 때까지 대기
-            WebDriverWait(self.driver, timeout).until(
-                EC.visibility_of_element_located(self.ANSWER)
-            )
-
-            # 답변 여러개면 최신(마지막)만 사용
-            answer_elements = self.driver.find_elements(*self.ANSWER)
-            answer = answer_elements[-1].text.strip() if answer_elements else ""
-            print("answer: ", answer)
-            return answer
-
-        except Exception:
-            raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
+    # 이미지 생성
         
     def img_make_wait_for_response(self, timeout: int = 120):
         try:
@@ -100,27 +135,16 @@ class newChatPage:
         except TimeoutException:
             return False
         
-    def get_modal_text(self):
-        modal_message = self.wait.until(
-        EC.element_to_be_clickable(self.MODAL_TEXT))
-        return modal_message.text.strip()
-    
-    def click_plus_button(self):
+    # 심층 조사
+     
+    def check_deep_search_response(self):
         try:
-            btn = self.wait.until(
-                EC.element_to_be_clickable(
-                    self.PLUS_SVG
-                )
-            )
-            btn = btn.find_element(*self.PLUS_BUTTON)
-            btn.click()
+            using = self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_USING))
+            print("✅ USING:", using.text)
 
+            card = self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_CARD))
+            print("✅ CARD:", card.text)
+
+            return True
         except TimeoutException:
-            raise Exception("아이콘 버튼을 찾을 수 없습니다.")
-        except ElementNotInteractableException:
-            raise Exception("아이콘 버튼이 보이지만 클릭할 수 없는 상태입니다.")
-    
-    def click_menu(self):
-        self.wait.until(
-            EC.element_to_be_clickable((By.XPATH, "//span[text()='이미지 생성']/ancestor::div[1]"))
-        ).click()
+            return False
