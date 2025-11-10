@@ -26,6 +26,8 @@ class newChatPage:
     DEEP_RESEARCH_BUTTON = (By.XPATH, "//button[span[text()='시작']]")
     DEEP_RESEARCH_RUNNING = (By.XPATH, "//div[contains(@class,'items-center gap-2')]//span[text()='실행 중']")
     
+    GOOGLE_SEARCH_USING = (By.XPATH,"//button[contains(., 'Google Search')]")
+    
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
@@ -167,6 +169,16 @@ class newChatPage:
                     (self.DEEP_RESEARCH_RUNNING)
                 )
             )
+            return True
+        except TimeoutException:
+            return False
+        
+    # 구글 검색
+    
+    def check_google_search_using(self):
+        try:
+            self.wait.until(EC.visibility_of_element_located(self.GOOGLE_SEARCH_USING))
+
             return True
         except TimeoutException:
             return False

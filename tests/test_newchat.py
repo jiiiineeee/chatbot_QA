@@ -96,10 +96,10 @@ def test_NEWCHAT_021_deep_research_ui(driver):
     response = page.check_deep_search_response()
 
     assert response, (
-        "\n[TC-NEWCHAT_021] "
-        "오류: AI 답변이 표시되지 않음.\n"
-        "예상결과: AI 답변에 '사용됨 Deep Research'문구와 '심층 조사 CARD'가 표시되어야 함.\n"
-        "실제결과: 표시되지 않음."
+    "\n[TC-NEWCHAT_021] "
+    "오류: AI 답변이 표시되지 않음.\n"
+    "예상결과: AI 답변에 '사용됨 Deep Research'문구와 '심층 조사 CARD'가 표시되어야 함.\n"
+    "실제결과: 표시되지 않음."
     )
     
 def test_NEWCHAT_021_02_deep_research_start(driver):
@@ -107,9 +107,22 @@ def test_NEWCHAT_021_02_deep_research_start(driver):
     page.check_deep_search_response()
 
     assert page.check_deep_search_running(), (
-        
-        "\n[TC-NEWCHAT_021_02] "
-        "오류: 심층 조사 시작이 되지 않음.\n"
-        "예상결과: 심층 조사 상태가 초기화 중... -> 실행 중으로 변경되어야 함.\n"
-        "실제결과: 변경되지 않음."
+    "\n[TC-NEWCHAT_021_02] "
+    "오류: 심층 조사 시작이 되지 않음.\n"
+    "예상결과: 심층 조사 상태가 초기화 중... -> 실행 중으로 변경되어야 함.\n"
+    "실제결과: 변경되지 않음."
     )
+
+# 구글 검색
+
+def test_NEWCHAT_023_google_search(driver):
+    page = run_chat_flow(driver, "구글 검색", "AI tool중에 몇가지 소개해줘")
+    page.check_google_search_using()
+    response = page.wait_for_response()
+
+    assert len(response) > 0, (
+    "\n[TC-NEWCHAT_023] "
+    "오류: AI 답변이 표시되지 않음.\n"
+    "예상결과: AI가 구글 검색 결과룰 출력해야 함.\n"
+    "실제결과: 답변을 출력하지 않음"
+)
