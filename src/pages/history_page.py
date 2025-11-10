@@ -28,6 +28,7 @@ class ChatHistoryPage:
                     EC.visibility_of_element_located(self.WELCOME_TEXT)
                 )
             )
+            print("Helpy Chat  페이지 로드 완료")
         except TimeoutException:
             print("Helpy Chat 메인 페이지 로드 실패: 요소 미확인")
 
@@ -47,6 +48,7 @@ class ChatHistoryPage:
                 EC.element_to_be_clickable(self.NEW_CHAT_BUTTON)
             )
             self.driver.execute_script("arguments[0].click();", new_chat_btn)
+            print("[STEP] 새 대화 버튼 클릭 완료")
             time.sleep(2)
         except TimeoutException:
             print("[ERROR] 새 대화 버튼을 찾지 못했습니다.")

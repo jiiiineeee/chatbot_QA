@@ -36,4 +36,29 @@ def test_history_001_create_new_chat(driver):
         f"{count_before + 1}개",
         f"{count_after}개"
     )
+    
+# TC-HISTORY-002(최상단 히스토리 클릭 시 대화내용 열리는지 검증)
+def test_history_002_open_existing_chat(driver):
 
+    tc_id = "TC-HISTORY-002"
+    page = ChatHistoryPage(driver)
+    page.load()
+
+    histories = page.get_all_histories()
+    count = len(histories)
+    print(f"현재 존재하는 히스토리 개수: {count}")
+    assert count > 0, format_error(tc_id, "히스토리 존재 확인", ">0", count)
+
+    target = histories[0]
+    history_name = target.text.strip() or "(이름 없음)"
+    target.click()
+    print(f"히스토리 클릭 완료: {history_name}")
+
+    from selenium.webdriver.support import expected_conditions as EC
+    from selenium.webdriver.common.by import By
+    from selenium.common.exceptions import TimeoutException
+    try:
+        page.wait.until(EC.visibility_of_element_located(page.CHAT_INPUT))
+        print(f"히스토리 클릭 후 대화창 로드 완료: {history_name}")
+    except TimeoutException:
+        raise AssertionError(format_error(tc_id, "히스토리 클릭 후 대화창 미표시", "표시됨", "표시 안됨"))
