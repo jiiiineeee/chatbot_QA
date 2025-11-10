@@ -93,13 +93,12 @@ def test_NEWCHAT_019_img_make_filter(driver):
 
 def test_NEWCHAT_021_deep_research_ui(driver):
     page = run_chat_flow(driver, "심층 조사", "블록체인 기술의 최신 동향과 미래 전망이 어떻게 변할지 조사해줘")
-    response = page.check_deep_search_response()
-
-    assert response, (
+    
+    assert page.check_deep_search_response(), (
     "\n[TC-NEWCHAT_021] "
     "오류: AI 답변이 표시되지 않음.\n"
-    "예상결과: AI 답변에 '사용됨 Deep Research'문구와 '심층 조사 CARD'가 표시되어야 함.\n"
-    "실제결과: 표시되지 않음."
+    "예상결과: 심층 조사 CARD에 주제와 지시사항이 표시되어야 함.\n"
+    "실제결과: 주제, 지시사항이 표시되지 않음"
     )
     
 def test_NEWCHAT_021_02_deep_research_start(driver):
@@ -128,6 +127,7 @@ def test_NEWCHAT_023_google_search(driver):
 )
     
 # 채팅 기본 기능
+
 def test_NEWCHAT_029_chat_edit(driver):
     page = newChatPage(driver)
 

@@ -22,10 +22,10 @@ class newChatPage:
     IMG_TEXT_CHECK = By.XPATH, "//p[@id='step-Advanced Image Generation']"
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
     
-    DEEP_RESEARCH_CARD  = (By.XPATH, "//*[contains(@class,'tracking-tight')][contains(normalize-space(.), '심층 조사')]")
-    DEEP_RESEARCH_USING = (By.XPATH,"//button[contains(., 'Deep Research')]")
     DEEP_RESEARCH_BUTTON = (By.XPATH, "//button[span[text()='시작']]")
     DEEP_RESEARCH_RUNNING = (By.XPATH, "//div[contains(@class,'items-center gap-2')]//span[text()='실행 중']")
+    DEEP_RESEARCH_SUBJECT = (By.CSS_SELECTOR, 'input[placeholder="주제를 입력하세요"]')
+    DEEP_RESEARCH_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="지시사항을 입력하세요"]')
     
     GOOGLE_SEARCH_USING = (By.XPATH,"//button[contains(., 'Google Search')]")
     
@@ -156,13 +156,18 @@ class newChatPage:
             return True
         
     # 심층 조사
-     
+        
     def check_deep_search_response(self):
         try:
-            self.wait.until(EC.visibility_of_element_located(self.DEEP_RESEARCH_USING))
-            self.wait.until(EC.visibility_of_element_located(self.DEEP_RESEARCH_CARD))
-
-            return True
+            subject_input = self.wait.until(
+                EC.visibility_of_element_located(self.DEEP_RESEARCH_SUBJECT)
+            )
+            subject_value = subject_input.get_attribute("value").strip()
+            content_input = self.wait.until(
+                EC.visibility_of_element_located(self.DEEP_RESEARCH_CONTENT)
+            )
+            content_value = content_input.get_attribute("value").strip()
+            return subject_value and content_value
         except TimeoutException:
             return False
         
