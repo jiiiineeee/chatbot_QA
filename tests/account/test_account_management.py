@@ -43,7 +43,7 @@ def test_account_002_info_display(driver):
     ("TC-ACCOUNT-003", "엘리스"),                
     ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),                
     ("TC-ACCOUNT-005", "!!!!!"),                
-    ("TC-ACCOUNT-006", "나의이름은금세연입니다"),  
+    ("TC-ACCOUNT-006", "나의이름은테스터입니다"),  
     ("TC-ACCOUNT-007", " "),                    
 ])
 def test_account_003_to_007_edit_name(driver, case_name, new_name):
