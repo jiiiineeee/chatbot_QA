@@ -1,7 +1,7 @@
 import pytest
 from selenium import webdriver
 from src.pages.account_page import AccountPage
-from tests.test_login import login
+from src.utils.helpers import login
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
@@ -55,6 +55,11 @@ def test_account_017_phone(driver):
     time.sleep(5)
 
     try:
+        iframe_locator = (By.CSS_SELECTOR, "iframe.imp-frame-danal-certification")
+        WebDriverWait(driver, 15).until(
+            EC.frame_to_be_available_and_switch_to_it(iframe_locator)
+        )
+                
         Cellphone = WebDriverWait(driver, 15).until(
             EC.presence_of_element_located((By.XPATH, "//button[@id='btnPass']"))
         )
@@ -64,7 +69,9 @@ def test_account_017_phone(driver):
         driver.save_screenshot("./screenshots/TC_ACCOUNT_17.png")
         print("[TC-ACCOUNT-017] 휴대폰 인증 페이지 표시 확인 실패. 스크린샷 확인")
         raise
-    
+    finally:
+        driver.switch_to.default_content()   
+         
 #TC-ACCOUNT-018 본인확인정보(공동인증서)
 def test_account_018_nice(driver):
     
@@ -226,13 +233,13 @@ def test_account_019_8_microsoft(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
 
-    # (웨일스페이스)연결하기 버튼 확인
+    # (마이크로소프트)연결하기 버튼 확인
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='마이크로소프트']/ancestor::li//button[text()='연결하기']"))
-    ).click() #(웨일스페이스)연결하기 버튼 클릭
+    ).click() #(마이크로소프트)연결하기 버튼 클릭
     time.sleep(5)
     
-    # (웨일스페이스)연결하기 창 생성
+    # (마이크로소프트)연결하기 창 생성
     page.new_page()
 
     microsoft = WebDriverWait(driver, 15).until(
