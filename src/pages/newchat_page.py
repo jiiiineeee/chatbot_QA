@@ -17,10 +17,14 @@ class newChatPage:
     MODAL_TEXT = (By.CSS_SELECTOR, "[data-title]")
     PLUS_SVG = (By.CSS_SELECTOR, "button.MuiIconButton-root svg[data-icon='plus']")
     PLUS_BUTTON = By.XPATH, "./ancestor::button[1]"
+    
     IMG_TEXT_CHECK = By.XPATH, "//p[@id='step-Advanced Image Generation']"
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
+    
     DEEP_RESEARCH_CARD  = (By.XPATH, "//*[contains(@class,'tracking-tight')][contains(normalize-space(.), '심층 조사')]")
     DEEP_RESEARCH_USING = (By.XPATH,"//button[contains(., 'Deep Research')]")
+    DEEP_RESEARCH_BUTTON = (By.XPATH, "//button[span[text()='시작']]")
+    DEEP_RESEARCH_RUNNING = (By.XPATH, "//div[contains(@class,'items-center gap-2')]//span[text()='실행 중']")
     
     def __init__(self, driver):
         self.driver = driver
@@ -136,7 +140,7 @@ class newChatPage:
         except TimeoutException:
             return False
         
-    def img_make_filter_wait_for_response(self, timeout: int = 1):
+    def img_make_filter_wait_for_response(self):
         try:
             self.wait.until(EC.presence_of_element_located(self.IMG_CHECK))
             return False
@@ -147,9 +151,22 @@ class newChatPage:
      
     def check_deep_search_response(self):
         try:
-            self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_USING))
-            self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_CARD))
+            self.wait.until(EC.visibility_of_element_located(self.DEEP_RESEARCH_USING))
+            self.wait.until(EC.visibility_of_element_located(self.DEEP_RESEARCH_CARD))
 
+            return True
+        except TimeoutException:
+            return False
+        
+    def check_deep_search_running(self):
+        self.wait.until(EC.visibility_of_element_located(self.DEEP_RESEARCH_BUTTON)).click()
+            
+        try:
+            self.wait.until(
+                EC.visibility_of_element_located(
+                    (self.DEEP_RESEARCH_RUNNING)
+                )
+            )
             return True
         except TimeoutException:
             return False
