@@ -62,3 +62,20 @@ def test_history_002_open_existing_chat(driver):
         print(f"히스토리 클릭 후 대화창 로드 완료: {history_name}")
     except TimeoutException:
         raise AssertionError(format_error(tc_id, "히스토리 클릭 후 대화창 미표시", "표시됨", "표시 안됨"))
+
+#TC-HISTORY-003
+def test_history_003_display_existing_histories(driver):
+    tc_id = "TC-HISTORY-003"
+    page = ChatHistoryPage(driver)
+    page.load()
+
+    histories = page.get_all_histories()
+    count = len(histories)
+    print(f"현재 표시된 히스토리 개수: {count}")
+
+    assert count > 0, format_error(tc_id, "히스토리 존재 여부", ">0", count)
+
+    empty_names = [h for h in histories if not h.text.strip()]
+    assert not empty_names, format_error(tc_id, "히스토리 이름 표시", "모두 표시됨", f"{len(empty_names)}개 비어 있음")
+
+    print("기존 히스토리 목록이 정상적으로 표시됨")
