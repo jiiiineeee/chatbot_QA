@@ -2,43 +2,6 @@ import time
 from selenium.webdriver.support import expected_conditions as EC
 from src.pages.newchat_page import newChatPage
 from src.utils.helpers import login
-#***
-import pytest
-from selenium import webdriver
-from src.pages.newchat_page import NewchatPage
-from src.utils.helpers import login
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
-from selenium.common.exceptions import TimeoutException
-import time
-@pytest.fixture
-def driver():
-    options = webdriver.ChromeOptions()
-    options.add_argument("--start-maximized")
-    driver = webdriver.Chrome(options=options)
-    yield driver
-    driver.quit()
-    
-# 챗봇페이지 접근 함수
-def go_to_newchat_page(driver):
-    login(driver)
-    page = NewchatPage(driver)
-    time.sleep(3)
-    return page
-
-#TC-NEWCHAT-002
-def test_newchat_001(driver):
-    go_to_newchat_page(driver)
-    page = NewchatPage(driver)
-    page.open_chat_menu()
-    time.sleep(3)
-    page.quiz_create()
-    time.sleep(3)
-#***
-
-
-
 
 def run_chat_flow(driver, menu_text: str, message: str):
     page = newChatPage(driver)
@@ -49,6 +12,35 @@ def run_chat_flow(driver, menu_text: str, message: str):
     page.enter_message(message)
     page.click_chat_submit()
     return page
+
+
+#TC-NEWCHAT-002
+def test_newchat_002_quiz(driver):
+    page = run_chat_flow(driver,"퀴즈 생성", "난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")
+    response = page.wait_for_response()
+    
+    assert len(response) > 0, (
+    "\n[TC-NEWCHAT-002] "
+    "오류: 퀴즈가 표시되지 않음.\n"
+    "예상결과: 퀴즈를 출력해야 함.\n"
+    f"실제결과: '{response}'"
+)
+
+#TC-NEWCHAT-004
+def test_newchat_004_ppt(driver):
+    page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
+    answer = page.create_ppt_response()
+    response = answer
+    assert "🎉 프레젠테이션 생성이 완료되었습니다!" in response , (
+    "\n[TC-NEWCHAT-004] "
+    "오류: PPT가 생성되지 않음.\n"
+    "예상결과: PPT를 생성해야 함.\n"
+    f"실제결과: '{response}'"
+)
+
+
+
+
 
 # 파일 업로드
 

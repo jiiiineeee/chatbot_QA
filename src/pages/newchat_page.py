@@ -20,40 +20,13 @@ class newChatPage:
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
     DEEP_RESEARCH_CARD  = (By.XPATH, "//*[contains(@class,'tracking-tight')][contains(normalize-space(.), '심층 조사')]")
     DEEP_RESEARCH_USING = (By.XPATH,"//button[contains(., 'Deep Research')]")
-    #****
-    PLUS_BUTTON = (By.CSS_SELECTOR, "button svg[data-testid='plusIcon']")
-    CHAT_OPTION = (By.CSS_SELECTOR, "div.MuiPopover-paper.MuiMenu-paper")
-    QUIZ_CREATE = (By.XPATH,"//div[@role='button' and .//span[text()='퀴즈 생성']]")
-    TEXT_AREA = (By.CSS_SELECTOR, "div.MuiInputBase-root textarea.MuiInputBase-input")
-
+    PPT_CREATE = (By.XPATH, "//button[.//span//*[name()='svg' and contains(@class,'lucide-play')]]")
+    
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
     
-    # 공통
-    #*****
-        def open_chat_menu(self):
-        """+버튼 클릭해 chatbot option 열기"""
-        WebDriverWait(self.driver, 10).until(
-            EC.element_to_be_clickable(self.PLUS_BUTTON)
-        ).click()
-        # chatbot option 열릴 때까지 기다림
-        WebDriverWait(self.driver, 10).until(
-            EC.presence_of_element_located(self.CHAT_OPTION)
-        )
-    
-    def quiz_create(self):
-        # 퀴즈생성 클릭
-        WebDriverWait(self.driver, 10).until(
-            EC.element_to_be_clickable(self.QUIZ_CREATE)
-        ).click()
-        
-        textarea = WebDriverWait(self.driver, 10).until(
-        EC.visibility_of_element_located(self.TEXT_AREA))
-        textarea.clear()  # 기존 내용 지우기
-        textarea.send_keys("난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")            
-    
-   #******
+ 
     def click_plus_button(self):
         try:
             btn = self.wait.until(
@@ -175,3 +148,26 @@ class newChatPage:
             return True
         except TimeoutException:
             return False
+           
+    def create_ppt_response(self, timeout: int = 350):
+        try:
+        # 버튼이 DOM에 생길 때까지 대기
+            ppt_create = WebDriverWait(self.driver, 20).until(
+            EC.presence_of_element_located(self.PPT_CREATE)
+        )
+
+        # 스크롤 후 JS 클릭
+            self.driver.execute_script("arguments[0].scrollIntoView(true);", ppt_create)
+            self.driver.execute_script("arguments[0].click();", ppt_create)
+
+        # 완료 문구 확인
+            answer = WebDriverWait(self.driver, timeout).until(
+            EC.visibility_of_element_located(
+                (By.XPATH, "//p[contains(text(), '프레젠테이션 생성이 완료되었습니다')]")
+            )
+        )
+            print("answer: ", answer.text)
+            return answer.text
+
+        except Exception:
+            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.") 

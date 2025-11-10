@@ -2,7 +2,7 @@
 from selenium.webdriver.common.by import By
 
 class LoginPage:
-    URL = "https://accounts.elice.io/accounts/signin/me?continue_to=https%3A%2F%2Fqatrack.elice.io%2Fai-helpy-chat&lang=en-US&org=qatrack"
+    URL = "https://accounts.elice.io/accounts/signin/me?continue_to=https%3A%2F%2Fqaproject.elice.io%2Fai-helpy-chat&lang=en-US&org=qaproject"
 
     USERNAME_INPUT = (By.NAME, 'loginId')
     PASSWORD_INPUT = (By.NAME, 'password')
