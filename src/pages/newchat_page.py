@@ -27,7 +27,7 @@ class newChatPage:
     DEEP_RESEARCH_SUBJECT = (By.CSS_SELECTOR, 'input[placeholder="주제를 입력하세요"]')
     DEEP_RESEARCH_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="지시사항을 입력하세요"]')
     
-    GOOGLE_SEARCH_USING = (By.XPATH,"//button[contains(., 'Google Search')]")
+    GOOGLE_SEARCH_USING = (By.CSS_SELECTOR, 'p.loading-shimmer')
     
     CHAT_HISTORY = (By.CSS_SELECTOR, "a[data-index='0']")
     EDIT_BUTTON = (By.CSS_SELECTOR, "button.edit-message")
@@ -188,7 +188,7 @@ class newChatPage:
     
     def check_google_search_using(self):
         try:
-            self.wait.until(EC.visibility_of_element_located(self.GOOGLE_SEARCH_USING))
+            self.wait.until(EC.visibility_of_element_located(self.GOOGLE_SEARCH_USING)).text.strip()
             return True
         except TimeoutException:
             return False
