@@ -51,7 +51,7 @@ class ChatHistoryPage:
             print("[STEP] 새 대화 버튼 클릭 완료")
             time.sleep(2)
         except TimeoutException:
-            print("[ERROR] 새 대화 버튼을 찾지 못했습니다.")
+            print("[ERROR] 새 대화 버튼을 찾지 못했지만, 메시지 전송으로 히스토리 자동 생성 가능")
 
     def send_message(self, text: str):
         try:
