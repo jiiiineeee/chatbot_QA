@@ -2,6 +2,7 @@ import os,time
 from tests.conftest import driver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import ElementNotInteractableException,TimeoutException
@@ -27,6 +28,11 @@ class newChatPage:
     DEEP_RESEARCH_RUNNING = (By.XPATH, "//div[contains(@class,'items-center gap-2')]//span[text()='실행 중']")
     
     GOOGLE_SEARCH_USING = (By.XPATH,"//button[contains(., 'Google Search')]")
+    
+    CHAT_HISTORY = (By.CSS_SELECTOR, "a[data-index='0']")
+    EDIT_BUTTON = (By.CSS_SELECTOR, "button.edit-message")
+    EDIT_QUESTION = (By.ID, "edit-chat-input")
+    EDIT_CONFIRM_BUTTON = (By.CSS_SELECTOR, "button.confirm-edit")
     
     def __init__(self, driver):
         self.driver = driver
@@ -178,7 +184,43 @@ class newChatPage:
     def check_google_search_using(self):
         try:
             self.wait.until(EC.visibility_of_element_located(self.GOOGLE_SEARCH_USING))
+            return True
+        except TimeoutException:
+            return False
+        
+    # 채팅 기본 기능
+    
+    def check_chat_history(self):
+        try:
+            self.wait.until(EC.element_to_be_clickable(self.CHAT_HISTORY)).click()
+            return True
+        except TimeoutException:
+            return False
+        
+    def click_edit_button(self):
+        try:
+            # 상위 group div 먼저 hover
+            group_div = self.wait.until(
+                EC.presence_of_element_located(self.EDIT_BUTTON)
+            )
+            ActionChains(self.driver).move_to_element(group_div).perform()
 
+            # hover 시 visible 되는 버튼 클릭
+            button = self.wait.until(
+                EC.element_to_be_clickable(self.EDIT_BUTTON)
+            )
+            button.click()
+            return True
+        except TimeoutException:
+            return False
+        
+    def edit_question(self):
+        try:
+            edit_textarea = self.wait.until(EC.visibility_of_element_located(self.EDIT_QUESTION))
+            edit_textarea.clear()
+            edit_textarea.send_keys("MBTI가 유행하게 된 이유 설명해줘")
+            
+            self.wait.until(EC.visibility_of_element_located(self.EDIT_CONFIRM_BUTTON)).click()
             return True
         except TimeoutException:
             return False

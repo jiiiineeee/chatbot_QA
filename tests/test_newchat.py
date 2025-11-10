@@ -123,6 +123,27 @@ def test_NEWCHAT_023_google_search(driver):
     assert len(response) > 0, (
     "\n[TC-NEWCHAT_023] "
     "오류: AI 답변이 표시되지 않음.\n"
-    "예상결과: AI가 구글 검색 결과룰 출력해야 함.\n"
+    "예상결과: AI가 구글 검색 결과를 출력해야 함.\n"
     "실제결과: 답변을 출력하지 않음"
+)
+    
+# 채팅 기본 기능
+def test_NEWCHAT_029_chat_edit(driver):
+    page = newChatPage(driver)
+
+    login(driver)
+    time.sleep(5)
+    
+    if(page.check_chat_history()): True
+    else:
+        run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
+        
+    page.click_edit_button()
+    page.edit_question()
+
+    assert page.wait_for_response(), (
+    "\n[TC-NEWCHAT_029] "
+    "오류: 수정 필드를 찾지 못했거나 질문이 수정되지 않음.\n"
+    "예상결과: 질문이 수정됨.\n"
+    "실제결과: 질문이 수정되지 않음"
 )
