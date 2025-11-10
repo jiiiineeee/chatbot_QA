@@ -30,9 +30,16 @@ class newChatPage:
     GOOGLE_SEARCH_USING = (By.CSS_SELECTOR, 'p.loading-shimmer')
     
     CHAT_HISTORY = (By.CSS_SELECTOR, "a[data-index='0']")
+    
     EDIT_BUTTON = (By.CSS_SELECTOR, "button.edit-message")
     EDIT_QUESTION = (By.ID, "edit-chat-input")
     EDIT_CONFIRM_BUTTON = (By.CSS_SELECTOR, "button.confirm-edit")
+    EDIT_CANCLE_BUTTON = (By.XPATH, "//button[span[text()='취소']]")
+    
+    QUESTION_TEXT = (
+        By.XPATH,
+        "//*[@role='article' and ancestor::div[contains(@class,'message-content')]]"
+    )
     
     def __init__(self, driver):
         self.driver = driver
@@ -202,6 +209,9 @@ class newChatPage:
         except TimeoutException:
             return False
         
+    def question_text(self):
+        return self.wait.until(EC.visibility_of_element_located(self.QUESTION_TEXT)).text.strip()
+        
     def click_edit_button(self):
         try:
             # 상위 group div 먼저 hover
@@ -227,5 +237,16 @@ class newChatPage:
             
             self.wait.until(EC.visibility_of_element_located(self.EDIT_CONFIRM_BUTTON)).click()
             return True
+        except TimeoutException:
+            return False
+        
+    def edit_cancle_question(self):
+        try:
+            edit_textarea = self.wait.until(EC.visibility_of_element_located(self.EDIT_QUESTION))
+            edit_textarea.clear()
+            edit_textarea.send_keys("MBTI가 유행하게 된 이유 설명해줘")
+            
+            self.wait.until(EC.visibility_of_element_located(self.EDIT_CANCLE_BUTTON)).click()
+            return self.question_text()
         except TimeoutException:
             return False

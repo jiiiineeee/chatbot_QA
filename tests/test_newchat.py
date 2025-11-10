@@ -134,9 +134,8 @@ def test_NEWCHAT_029_chat_edit(driver):
     login(driver)
     time.sleep(5)
     
-    if(page.check_chat_history()): True
-    else:
-        run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
+    if not page.check_chat_history():
+        page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
         
     page.click_edit_button()
     page.edit_question()
@@ -146,4 +145,23 @@ def test_NEWCHAT_029_chat_edit(driver):
     "오류: 수정 필드를 찾지 못했거나 질문이 수정되지 않음.\n"
     "예상결과: 질문이 수정됨.\n"
     "실제결과: 질문이 수정되지 않음"
+)
+    
+def test_NEWCHAT_029_01_chat_edit_cancel(driver):
+    page = newChatPage(driver)
+
+    login(driver)
+    time.sleep(5)
+    
+    if not page.check_chat_history():
+        page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
+        
+    text = page.question_text()
+    page.click_edit_button()
+    
+    assert text == page.edit_cancle_question(), (
+    "\n[TC-NEWCHAT_029_01] "
+    "오류: 수정 취소 버튼 클릭 후 원래 메세지 내용이 뜨지 않음.\n"
+    "예상결과: 수정 취소 후 원래 메세지 내용 노출\n"
+    "실제결과: 원래 메세지 내용이 노출되지 않음"
 )
