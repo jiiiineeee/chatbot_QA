@@ -1,9 +1,10 @@
-import os
+import os,time
+from tests.conftest import driver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import ElementNotInteractableException,TimeoutException
-from tests.conftest import driver
 
 class newChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
@@ -135,15 +136,19 @@ class newChatPage:
         except TimeoutException:
             return False
         
+    def img_make_filter_wait_for_response(self, timeout: int = 1):
+        try:
+            self.wait.until(EC.presence_of_element_located(self.IMG_CHECK))
+            return False
+        except TimeoutException:
+            return True
+        
     # 심층 조사
      
     def check_deep_search_response(self):
         try:
-            using = self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_USING))
-            print("✅ USING:", using.text)
-
-            card = self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_CARD))
-            print("✅ CARD:", card.text)
+            self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_USING))
+            self.wait.until(EC.presence_of_element_located(self.DEEP_RESEARCH_CARD))
 
             return True
         except TimeoutException:
