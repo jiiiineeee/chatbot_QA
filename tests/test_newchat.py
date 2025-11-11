@@ -147,7 +147,8 @@ def feedback_setting(driver):
     
     page.enter_message("안녕")
     page.click_chat_submit()
-    page.positive_feedback()
+    page.positive_feedback_click()
+    page.feedback_text_submit("건전 피드백")
     return page
 
 def test_NEWCHAT_025_feedback(driver):
@@ -164,7 +165,8 @@ def test_NEWCHAT_025_feedback(driver):
 def test_NEWCHAT_026_feedback_change(driver):
     page = feedback_setting(driver)
     time.sleep(3)
-    page.feedback_change()
+    page.negative_feedback_click()
+    page.feedback_text_submit("건전 피드백")
     text = page.get_modal_text()
     
     assert len(text) > 0, (
@@ -172,6 +174,17 @@ def test_NEWCHAT_026_feedback_change(driver):
     "오류: 피드백 변경 후 UI에 변화 없음.\n"
     "예상결과: 피드백 변경 후 반영 메세지가 떠야함\n"
     "실제결과: 메세지 안뜸"
+)
+
+def test_NEWCHAT_027_feedback_massage_change(driver):
+    page = feedback_setting(driver)
+    time.sleep(3)
+    
+    assert page.feedback_text_change("비판적 피드백"), (
+    "\n[TC-NEWCHAT_027] "
+    "오류: 피드백 메세지 변경 전, 후 메세지가 동일함.\n"
+    "예상결과: 메세지 내용이 달라져야함\n"
+    "실제결과: 내용이 달라지지 않음"
 )
     
 def test_NEWCHAT_028_feedback_cancle(driver):

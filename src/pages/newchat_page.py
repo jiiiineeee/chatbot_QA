@@ -49,6 +49,7 @@ class newChatPage:
     
     POSITIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'positive-feedback')]")
     NEGATIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'negative-feedback')]")
+    FEEDBACK_MESSAGE_BUTTON = (By.XPATH, "//button[contains(@class,'negative-feedback')]/following-sibling::button")
     SUBMIT_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button#submit-feedback")
     FEEDBACK_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="Your feedback..."]')
     
@@ -257,19 +258,53 @@ class newChatPage:
             return True
         except TimeoutException:
             return False
-        
-    def positive_feedback(self):
+    
+    def feedback_message_click(self):
         try: 
-            self.positive_feedback_click()
-            
+            self.wait.until(EC.element_to_be_clickable(self.FEEDBACK_MESSAGE_BUTTON)).click()
+            return True
+        except TimeoutException:
+            return False
+        
+    def feedback_text_submit(self,text):
+        try: 
             feedback_textarea = self.wait.until(EC.visibility_of_element_located(self.FEEDBACK_CONTENT))
-            feedback_textarea.send_keys("건전 피드백")
+            feedback_textarea.clear()
+            feedback_textarea.send_keys(text)
             
             self.wait.until(
                 EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
             ).click()
             return True
         except TimeoutException:
+            return False
+        
+    def feedback_text_change(self,text):
+        try: 
+            self.feedback_message_click()
+            feedback_textarea = self.wait.until(
+                EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
+            )
+            current_text = feedback_textarea.get_attribute("value")
+            feedback_textarea.clear()
+            feedback_textarea.send_keys(text)
+            self.wait.until(
+                EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
+            ).click()
+            
+            time.sleep(1.5)
+            
+            # 변경 후 원래 메세지와 내용이 다른지 확인
+            self.feedback_message_click()
+            feedback_textarea = self.wait.until(
+                EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
+            )
+            change_text = feedback_textarea.get_attribute("value")
+            print("🔥",current_text != change_text)
+            return current_text != change_text
+        
+        except Exception as e:
+            print("feedback_text_change 실패:", repr(e))
             return False
         
     def feedback_change(self):
