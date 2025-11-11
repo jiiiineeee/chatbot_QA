@@ -1,3 +1,5 @@
+from datetime import datetime
+import getpass  # 현재 사용자 이름 가져오기
 import time
 import uuid
 import pytest
@@ -31,7 +33,9 @@ def test_history_001_create_new_chat(driver):
     print(f"대화 전 히스토리 개수: {count_before}")
 
     page.click_new_chat()
-    unique_message = f"히스토리_{uuid.uuid4().hex[:5]}"
+    user = getpass.getuser()  # 예: seyeon
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
     page.send_message(unique_message)
 
     after_histories = page.get_all_histories()
@@ -214,3 +218,5 @@ def test_history_009_2_cancel_delete(driver):
 
     after = len(page.get_all_histories())
     assert after == before, format_error(tc_id, "삭제 취소 시 히스토리 유지", before, after)
+
+#TC-HISTORY-010
