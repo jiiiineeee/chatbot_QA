@@ -28,9 +28,10 @@ class MyAgentPage:
     CARD_DELETE_BUTTON = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='trash']")
 
     DELETE_MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container[role='presentation']")
-    DELETE_MODAL_TITLE = (By.XPATH, "//h2[text()='에이전트 삭제']")
-    DELETE_MODAL_DELETE_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='삭제']")
-    DELETE_MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
+    DELETE_MODAL_TITLE = (By.CSS_SELECTOR, "div[role='dialog'] h2.MuiDialogTitle-root")
+    DELETE_MODAL_BODY = (By.CSS_SELECTOR, "div.MuiDialogContent-root")
+    DELETE_MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]/button[1]")
+    DELETE_MODAL_DELETE_BUTTON = (By.CSS_SELECTOR, "div.MuiDialogActions-root button.MuiButton-containedError")
 
     def __init__(self, driver):
         self.driver = driver
@@ -225,5 +226,42 @@ class MyAgentPage:
         try:
             element = self.wait.until(EC.visibility_of_element_located(self.CREATE_AGENT_BUTTON))
             return element.text
+        except TimeoutException:
+            return None
+
+    def open_delete_modal_by_title(self, agent_title):
+        index_str = self._find_agent_index_by_title(agent_title)
+        try:
+            card_link = self._get_card_link_by_index(index_str)
+            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
+
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
+            self.wait.until(EC.element_to_be_clickable(delete_button)).click()
+
+            self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE))
+        except (NoSuchElementException, TimeoutException):
+            raise Exception(f"'{agent_title}' (index {index_str}) 에이전트의 '삭제' 버튼을 클릭하거나 모달을 열 수 없습니다.")
+
+    def get_delete_modal_title_text(self):
+        try:
+            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE)).text
+        except TimeoutException:
+            return None
+
+    def get_delete_modal_body_text(self):
+        try:
+            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_BODY)).text
+        except TimeoutException:
+            return None
+
+    def get_delete_modal_cancel_text(self):
+        try:
+            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_CANCEL_BUTTON)).text
+        except TimeoutException:
+            return None
+
+    def get_delete_modal_delete_text(self):
+        try:
+            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_DELETE_BUTTON)).text
         except TimeoutException:
             return None

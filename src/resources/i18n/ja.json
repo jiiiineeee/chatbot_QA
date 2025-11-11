@@ -18,5 +18,10 @@
   "builder_starter_placeholder": "このエージェントの開始会話を入力してください",
   "builder_knowledge_title": "ナレッジ",
   "builder_features_title": "機能",
-  "builder_create_button": "作成"
+  "builder_create_button": "作成",
+
+  "delete_modal_title": "エージェントを削除",
+  "delete_modal_body": "このエージェントを削除しますか？このエージェントでの新しいチャットができなくなり、削除後は元に戻せません。",
+  "delete_modal_cancel": "キャンセル",
+  "delete_modal_delete": "削除"
 }

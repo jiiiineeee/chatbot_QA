@@ -20,5 +20,10 @@
   "builder_starter_placeholder": "Enter the starting conversation for this agent.",
   "builder_knowledge_title": "Knowledge",
   "builder_features_title": "Features",
-  "builder_create_button": "Create"
+  "builder_create_button": "Create",
+
+  "delete_modal_title": "Delete My Agent",
+  "delete_modal_body": "Are you sure you want to delete this agent? This action cannot be undone.",
+  "delete_modal_cancel": "Cancel",
+  "delete_modal_delete": "Delete Chatbot"
 }

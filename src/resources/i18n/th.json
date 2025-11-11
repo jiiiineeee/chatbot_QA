@@ -18,5 +18,10 @@
   "builder_starter_placeholder": "ป้อนการสนทนาเริ่มต้นสำหรับเอเจนต์นี้",
   "builder_knowledge_title": "ความรู้",
   "builder_features_title": "คุณสมบัติ",
-  "builder_create_button": "สร้าง"
+  "builder_create_button": "สร้าง",
+
+  "delete_modal_title": "ลบเอเจนต์",
+  "delete_modal_body": "คุณต้องการลบเอเจนต์นี้หรือไม่? จะไม่สามารถแชทใหม่กับเอเจนต์นี้ได้อีกและไม่สามารถย้อนกลับได้หลังจากลบ",
+  "delete_modal_cancel": "ยกเลิก",
+  "delete_modal_delete": "ลบ"
 }

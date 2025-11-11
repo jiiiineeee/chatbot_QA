@@ -7,6 +7,7 @@ from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error, LanguageSwitcher
+from tests.test_my_agent_page import _create_agent_with_all_features
 
 
 def TCID(num):
@@ -180,3 +181,55 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
     assert agent_builder_page.get_features_title_text() == lang_pack["builder_features_title"], \
         format_error(tcid, "Features 타이틀 텍스트 불일치", lang_pack["builder_features_title"],
                      agent_builder_page.get_features_title_text())
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
+        (16, "en"),
+        (17, "ja"),
+        (18, "th"),
+    ]
+)
+def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+    agent_name = f"TC-016-018 Delete Test {int(time.time())}"
+
+    login(driver)
+    time.sleep(0.5)
+    switcher = LanguageSwitcher(driver)
+    time.sleep(0.5)
+    switcher.change_language(lang_code)
+    time.sleep(0.5)
+    _create_agent_with_all_features(driver, agent_name)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    my_agent_page.click_delete_agent_by_title(agent_name)
+
+
+
+    lang_pack = _get_lang_pack(lang_code)
+
+
+
+    title_text = my_agent_page.get_delete_modal_title_text()
+    assert title_text == lang_pack["delete_modal_title"], \
+        format_error(tcid, f"삭제 모달 제목({lang_code}) 불일치",
+                     lang_pack["delete_modal_title"], title_text)
+
+    body_text = my_agent_page.get_delete_modal_body_text()
+    assert body_text == lang_pack["delete_modal_body"], \
+        format_error(tcid, f"삭제 모달 본문({lang_code}) 불일치",
+                     lang_pack["delete_modal_body"], body_text)
+
+    cancel_text = my_agent_page.get_delete_modal_cancel_text()
+    assert cancel_text == lang_pack["delete_modal_cancel"], \
+        format_error(tcid, f"삭제 모달 취소버튼({lang_code}) 불일치",
+                     lang_pack["delete_modal_cancel"], cancel_text)
+
+    delete_text = my_agent_page.get_delete_modal_delete_text()
+    assert delete_text == lang_pack["delete_modal_delete"], \
+        format_error(tcid, f"삭제 모달 삭제버튼({lang_code}) 불일치",
+                     lang_pack["delete_modal_delete"], delete_text)

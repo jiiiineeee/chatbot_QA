@@ -7,13 +7,13 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 
 
 class AgentBuilderPage:
-    DRAFT_BADGE = (By.XPATH, "//span[text()='초안']")
+    DRAFT_BADGE = (By.XPATH, "//span[contains(@class, 'MuiChip-labelSmall')]")
 
     CHAT_TAB = (By.CSS_SELECTOR, "button[value='chat']")
     SETTINGS_TAB = (By.CSS_SELECTOR, "button[value='form']")
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
-    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    CREATE_BUTTON = (By.XPATH, "//button[contains(@class, 'MuiButton-containedPrimary')]")
     UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
     MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
 
@@ -38,10 +38,7 @@ class AgentBuilderPage:
     IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
     CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
-    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
-    UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
 
-    MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
     MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
     MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
     MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
