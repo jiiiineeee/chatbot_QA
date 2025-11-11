@@ -35,5 +35,12 @@
 
 
   "builder_preview_title": "ดูตัวอย่าง",
-  "builder_preview_placeholder": "ป้อนข้อความ"
+  "builder_preview_placeholder": "ป้อนข้อความ",
+
+  "profile_account": "การจัดการบัญชี",
+  "profile_payment": "ประวัติการชำระเงิน",
+  "profile_language": "การตั้งค่าภาษา",
+  "profile_extra": "เพิ่มเติม",
+  "profile_support": "ศูนย์บริการลูกค้า",
+  "profile_logout": "ออกจากระบบ"
 }

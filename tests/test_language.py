@@ -29,6 +29,46 @@ def _get_lang_pack(lang_code):
 @pytest.mark.parametrize(
     "tcid_num, lang_code",
     [
+        (4, "en"),
+        (5, "ja"),
+        (6, "th"),
+    ]
+)
+def test_lang_004_005_006_profile_modal_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+
+    login(driver)
+    time.sleep(0.5)
+
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language(lang_code)
+
+    lang_pack = _get_lang_pack(lang_code)
+    time.sleep(0.5)
+    switcher.open_profile_modal()
+
+    assert switcher.get_account_management_text() == lang_pack["profile_account"], \
+        format_error(tcid, "프로필 모달 '계정 관리' 불일치", lang_pack["profile_account"], switcher.get_account_management_text())
+
+    assert switcher.get_payment_history_text() == lang_pack["profile_payment"], \
+        format_error(tcid, "프로필 모달 '결제 내역' 불일치", lang_pack["profile_payment"], switcher.get_payment_history_text())
+
+    assert switcher.get_language_settings_text() == lang_pack["profile_language"], \
+        format_error(tcid, "프로필 모달 '언어 설정' 불일치", lang_pack["profile_language"], switcher.get_language_settings_text())
+
+    assert switcher.get_extra_text() == lang_pack["profile_extra"], \
+        format_error(tcid, "프로필 모달 '기타' 불일치", lang_pack["profile_extra"], switcher.get_extra_text())
+
+    assert switcher.get_customer_center_text() == lang_pack["profile_support"], \
+        format_error(tcid, "프로필 모달 '고객센터' 불일치", lang_pack["profile_support"], switcher.get_customer_center_text())
+
+    assert switcher.get_logout_text() == lang_pack["profile_logout"], \
+        format_error(tcid, "프로필 모달 '로그아웃' 불일치", lang_pack["profile_logout"], switcher.get_logout_text())
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
         (10, "en"),
         (11, "ja"),
         (12, "th"),

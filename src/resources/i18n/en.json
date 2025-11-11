@@ -36,5 +36,12 @@
   "builder_chat_placeholder": "Ask anything",
 
   "builder_preview_title": "Preview",
-  "builder_preview_placeholder": "Ask anything"
+  "builder_preview_placeholder": "Ask anything",
+
+  "profile_account": "Account Management",
+  "profile_payment": "Payment History",
+  "profile_language": "Language Settings",
+  "profile_extra": "Extra",
+  "profile_support": "Customer Center",
+  "profile_logout": "Logout"
 }

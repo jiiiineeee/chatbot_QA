@@ -34,5 +34,11 @@
   "builder_chat_placeholder": "何でも聞いてください",
 
   "builder_preview_title": "プレビュー",
-  "builder_preview_placeholder": "メッセージを入力してください"
+  "builder_preview_placeholder": "メッセージを入力してください",
+  "profile_account": "アカウント管理",
+  "profile_payment": "決済履歴",
+  "profile_language": "言語設定",
+  "profile_extra": "その他",
+  "profile_support": "カスタマーセンター",
+  "profile_logout": "ログアウト"
 }
