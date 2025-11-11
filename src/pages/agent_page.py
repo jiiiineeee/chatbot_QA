@@ -11,9 +11,10 @@ from src.pages.agent_chat_page import AgentChatPage
 
 class AgentPage:
     URL = "https://qatrack.elice.io/ai-helpy-chat/agent"
-    PAGE_HEADER = (By.XPATH, "//h2[text()='에이전트 탐색']")
-
-    SEARCH_INPUT = (By.CSS_SELECTOR, "input[placeholder='AI 에이전트 검색']")
+    PAGE_HEADER = (By.XPATH,
+                   "//a[@href='/ai-helpy-chat/agent/mine']/ancestor::div[contains(@class, 'MuiStack-root')]/preceding-sibling::h2")
+    PAGE_TITLE = (By.XPATH, "//h6[contains(@class, 'MuiTypography-h6')]")
+    SEARCH_INPUT = (By.XPATH, "//input[contains(@class, 'MuiInputBase-input')]")
 
     AGENT_CARD_WRAPPERS = (By.CSS_SELECTOR, "div.virtuoso-grid-item[data-index]")
 
@@ -224,3 +225,41 @@ class AgentPage:
             time.sleep(1)  # 검색 결과가 반영될 시간 대기
         except TimeoutException:
             raise Exception("에이전트 검색창을 찾을 수 없습니다.")
+
+    def get_page_title(self):
+        try:
+            self.driver.save_screenshot("hi.png")
+            element = self.wait.until(EC.visibility_of_element_located(self.PAGE_TITLE))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_page_header(self):
+        try:
+            element = self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_my_agents_tab_text(self):
+        try:
+            element = self.wait.until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "a[href='/ai-helpy-chat/agent/mine']")))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_create_tab_text(self):
+        try:
+            element = self.wait.until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "a[href='/ai-helpy-chat/agent/builder']")))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_search_placeholder_text(self):
+        try:
+            element = self.wait.until(EC.visibility_of_element_located(self.SEARCH_INPUT))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
