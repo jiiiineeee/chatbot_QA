@@ -9,8 +9,8 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 class AgentBuilderPage:
     DRAFT_BADGE = (By.XPATH, "//span[text()='초안']")
 
-    CHAT_TAB = (By.XPATH, "//button[@value='chat' and text()='대화로 만들기']")
-    SETTINGS_TAB = (By.XPATH, "//button[@value='form' and text()='설정']")
+    CHAT_TAB = (By.CSS_SELECTOR, "button[value='chat']")
+    SETTINGS_TAB = (By.CSS_SELECTOR, "button[value='form']")
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
     CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
@@ -22,16 +22,17 @@ class AgentBuilderPage:
     IMAGE_INPUT = (By.CSS_SELECTOR, "input[type='file'][accept='image/*']")
     UPLOADED_IMAGE_IMG = (By.CSS_SELECTOR, "img.MuiAvatar-img")
 
-    NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
-    DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
-    RULES_TEXTAREA = (By.NAME, "systemPrompt")
+    NAME_INPUT = (By.XPATH, "//input[@name='name']")
+    DESCRIPTION_INPUT = (By.XPATH, "//input[@name='description']")
+    RULES_TEXTAREA = (By.XPATH, "//textarea[@name='systemPrompt']")
+    STARTER_INPUT_0 = (By.XPATH, "//input[@name='conversationStarters.0.value']")
 
-    STARTER_INPUT_0 = (By.NAME, "conversationStarters.0.value")
     STARTER_INPUTS_ALL = (By.XPATH, "//input[starts-with(@name, 'conversationStarters')]")
     STARTER_DELETE_BUTTON = (By.XPATH, ".//button[.//svg[@data-testid='xmarkIcon']]")
+    KNOWLEDGE_FILE = (By.XPATH, "//input[@type='file']/ancestor::div[contains(@class, 'MuiFormControl-root')]//p[1]")
     KNOWLEDGE_FILE_INPUT = (By.XPATH, "//label[contains(., '파일 업로드')]/input[@type='file']")
 
-    FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
+    FEATURES_FIELDSET = (By.XPATH, "//fieldset[.//input[@name='toolIds']]")
     WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
     WEB_BROWSING_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_browsing']")
     IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
@@ -408,3 +409,131 @@ class AgentBuilderPage:
             return True
         except TimeoutException:
             return False
+
+    def get_chat_tab_text(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_settings_tab_text(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.SETTINGS_TAB))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def _get_label_text(self, input_name):
+        try:
+            locator = (
+            By.XPATH, f"//input[@name='{input_name}']/ancestor::div[contains(@class, 'MuiFormControl-root')]//label")
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def _get_placeholder_text(self, locator):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
+
+    def get_name_label_text(self):
+        return self._get_label_text("name")
+
+    def get_name_placeholder_text(self):
+        return self._get_placeholder_text(self.NAME_INPUT)
+
+    def get_description_label_text(self):
+        return self._get_label_text("description")
+
+    def get_description_placeholder_text(self):
+        return self._get_placeholder_text(self.DESCRIPTION_INPUT)
+
+    def get_rules_label_text(self):
+        try:
+            locator = (
+            By.XPATH, f"//textarea[@name='systemPrompt']/ancestor::div[contains(@class, 'MuiFormControl-root')]//label")
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_rules_placeholder_text(self):
+        try:
+            locator = (By.NAME, "systemPrompt")
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
+
+    def get_starter_label_text(self):
+        return self._get_label_text("conversationStarters.0.value")
+
+    def get_starter_placeholder_text(self):
+        return self._get_placeholder_text(self.STARTER_INPUT_0)
+
+    def get_knowledge_title_text(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.KNOWLEDGE_TITLE))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_features_title_text(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.FEATURES_FIELDSET))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            legend = element.find_element(By.TAG_NAME, "legend")
+            return legend.text
+        except TimeoutException:
+            return None
+
+    def get_create_button_text(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.CREATE_BUTTON))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_name_input_value(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.NAME_INPUT)
+            )
+            return element.get_attribute("value")
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
+
+    def get_preview_name(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_NAME)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_preview_description(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_DESCRIPTION)
+            )
+            return element.text
+        except TimeoutException:
+            return None

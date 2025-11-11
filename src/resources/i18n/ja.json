@@ -4,7 +4,19 @@
   "my_agents_tab": "マイエージェント",
   "create_tab": "作成",
   "search_placeholder": "AIエージェントを検索",
-
   "my_agents_title": "マイエージェント",
-  "create_button": "作成"
+  "create_button": "作成",
+  "builder_chat_tab": "チャットで作成",
+  "builder_settings_tab": "設定",
+  "builder_name_label": "名前",
+  "builder_name_placeholder": "エージェントの名前を入力してください",
+  "builder_desc_label": "説明",
+  "builder_desc_placeholder": "エージェントの短い説明を入力してください",
+  "builder_rules_label": "ルール",
+  "builder_rules_placeholder": "このエージェントの用途、動作方法、および制限事項を入力してください",
+  "builder_starter_label": "開始会話",
+  "builder_starter_placeholder": "このエージェントの開始会話を入力してください",
+  "builder_knowledge_title": "ナレッジ",
+  "builder_features_title": "機能",
+  "builder_create_button": "作成"
 }

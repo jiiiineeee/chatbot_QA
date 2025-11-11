@@ -4,7 +4,19 @@
   "my_agents_tab": "เอเจนต์ของฉัน",
   "create_tab": "สร้าง",
   "search_placeholder": "ค้นหาเอเจนต์ AI",
-
   "my_agents_title": "เอเจนต์ของฉัน",
-  "create_button": "สร้าง"
+  "create_button": "สร้าง",
+  "builder_chat_tab": "สร้างด้วยการแชท",
+  "builder_settings_tab": "การตั้งค่า",
+  "builder_name_label": "ชื่อ",
+  "builder_name_placeholder": "ป้อนชื่อของเอเจนต์",
+  "builder_desc_label": "คำอธิบาย",
+  "builder_desc_placeholder": "ป้อนคำอธิบายสั้นๆ ของเอเจนต์",
+  "builder_rules_label": "กฎ",
+  "builder_rules_placeholder": "ป้อนวัตถุประสงค์ วิธีการทำงาน และข้อจำกัดของเอเจนต์นี้",
+  "builder_starter_label": "การสนทนาเริ่มต้น",
+  "builder_starter_placeholder": "ป้อนการสนทนาเริ่มต้นสำหรับเอเจนต์นี้",
+  "builder_knowledge_title": "ความรู้",
+  "builder_features_title": "คุณสมบัติ",
+  "builder_create_button": "สร้าง"
 }

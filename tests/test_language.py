@@ -2,6 +2,8 @@ import time
 import pytest
 import os
 import json
+
+from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error, LanguageSwitcher
@@ -110,3 +112,71 @@ def test_lang_013_014_015_my_agent_ui(driver, tcid_num, lang_code):
     assert button_text == expected_button, \
         format_error(tcid, f"생성 버튼 텍스트({lang_code}) 불일치",
                      expected_button, button_text)
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
+        (19, "en"),
+        (20, "ja"),
+        (21, "th"),
+    ],
+)
+def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+
+    login(driver)
+    time.sleep(0.5)
+
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language(lang_code)
+    lang_pack = _get_lang_pack(lang_code)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    assert agent_builder_page.get_chat_tab_text() == lang_pack["builder_chat_tab"], \
+        format_error(tcid, "Chat 탭 텍스트 불일치", lang_pack["builder_chat_tab"], agent_builder_page.get_chat_tab_text())
+
+    assert agent_builder_page.get_settings_tab_text() == lang_pack["builder_settings_tab"], \
+        format_error(tcid, "Settings 탭 텍스트 불일치", lang_pack["builder_settings_tab"],
+                     agent_builder_page.get_settings_tab_text())
+
+    assert agent_builder_page.get_name_label_text() == lang_pack["builder_name_label"], \
+        format_error(tcid, "Name 레이블 텍스트 불일치", lang_pack["builder_name_label"],
+                     agent_builder_page.get_name_label_text())
+
+    assert agent_builder_page.get_description_label_text() == lang_pack["builder_desc_label"], \
+        format_error(tcid, "Description 레이블 텍스트 불일치", lang_pack["builder_desc_label"],
+                     agent_builder_page.get_description_label_text())
+
+    assert agent_builder_page.get_rules_label_text() == lang_pack["builder_rules_label"], \
+        format_error(tcid, "Rules 레이블 텍스트 불일치", lang_pack["builder_rules_label"],
+                     agent_builder_page.get_rules_label_text())
+
+    assert agent_builder_page.get_starter_label_text() == lang_pack["builder_starter_label"], \
+        format_error(tcid, "Starter 레이블 텍스트 불일치", lang_pack["builder_starter_label"],
+                     agent_builder_page.get_starter_label_text())
+
+    assert agent_builder_page.get_name_placeholder_text() == lang_pack["builder_name_placeholder"], \
+        format_error(tcid, "Name 플레이스홀더 텍스트 불일치", lang_pack["builder_name_placeholder"],
+                     agent_builder_page.get_name_placeholder_text())
+
+    assert agent_builder_page.get_description_placeholder_text() == lang_pack["builder_desc_placeholder"], \
+        format_error(tcid, "Description 플레이스홀더 텍스트 불일치", lang_pack["builder_desc_placeholder"],
+                     agent_builder_page.get_description_placeholder_text())
+
+    assert agent_builder_page.get_rules_placeholder_text() == lang_pack["builder_rules_placeholder"], \
+        format_error(tcid, "Rules 플레이스홀더 텍스트 불일치", lang_pack["builder_rules_placeholder"],
+                     agent_builder_page.get_rules_placeholder_text())
+
+    assert agent_builder_page.get_starter_placeholder_text() == lang_pack["builder_starter_placeholder"], \
+        format_error(tcid, "Starter 플레이스홀더 텍스트 불일치", lang_pack["builder_starter_placeholder"],
+                     agent_builder_page.get_starter_placeholder_text())
+
+    assert agent_builder_page.get_features_title_text() == lang_pack["builder_features_title"], \
+        format_error(tcid, "Features 타이틀 텍스트 불일치", lang_pack["builder_features_title"],
+                     agent_builder_page.get_features_title_text())

@@ -1,10 +1,24 @@
 {
+  "my_agents_title": "My Agents",
+  "create_button": "Create",
+  "agent_explorer_title": "Agent Explorer",
   "page_title": "Chat with custom AI agents\nthat match your purpose to boost productivity.",
   "tab_header": "Agent Explorer",
   "my_agents_tab": "My Agents",
   "create_tab": "Create",
   "search_placeholder": "Search AI agents",
 
-  "my_agents_title": "My Agents",
-  "create_button": "Create"
+  "builder_chat_tab": "Create with chat",
+  "builder_settings_tab": "Settings",
+  "builder_name_label": "Name",
+  "builder_name_placeholder": "Enter the name of this agent.",
+  "builder_desc_label": "Description",
+  "builder_desc_placeholder": "Enter a short description of this agent.",
+  "builder_rules_label": "Rules",
+  "builder_rules_placeholder": "Enter the purpose, operation, and limitations of this agent.",
+  "builder_starter_label": "Starting conversation",
+  "builder_starter_placeholder": "Enter the starting conversation for this agent.",
+  "builder_knowledge_title": "Knowledge",
+  "builder_features_title": "Features",
+  "builder_create_button": "Create"
 }
