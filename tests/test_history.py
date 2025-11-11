@@ -158,3 +158,36 @@ def test_history_008_edit_name_blank(driver):
     except Exception:
         print(f"[INFO] {tc_id} | 입력창 닫힘으로 저장 불가 상태 정상 동작")
     
+# TC-HISTORY-009
+def test_history_009_delete_history(driver):
+    tc_id = "TC-HISTORY-009"
+    page = ChatHistoryPage(driver)
+    page.load()
+
+    before_histories = page.get_all_histories()
+    count_before = len(before_histories)
+
+    page.click_ellipsis_on_first_history()
+
+    try:
+        delete_menu = page.wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//li[contains(., '삭제')]"))
+        )
+        delete_menu.click()
+
+        confirm_delete = page.wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='삭제']"))
+        )
+        confirm_delete.click()
+
+        time.sleep(3)
+        after_histories = page.get_all_histories()
+        count_after = len(after_histories)
+        print(f"삭제 후 히스토리 개수: {count_after}")
+
+        assert count_after == count_before - 1, format_error(
+            tc_id, "히스토리 삭제 실패", f"{count_before - 1}개", f"{count_after}개"
+        )
+        
+    except TimeoutException:
+        raise AssertionError(format_error(tc_id, "삭제 메뉴 또는 확인 버튼", "표시됨", "표시 안됨"))
