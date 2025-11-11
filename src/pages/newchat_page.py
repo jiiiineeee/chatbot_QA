@@ -20,6 +20,8 @@ class newChatPage:
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
     DEEP_RESEARCH_CARD  = (By.XPATH, "//*[contains(@class,'tracking-tight')][contains(normalize-space(.), '심층 조사')]")
     DEEP_RESEARCH_USING = (By.XPATH,"//button[contains(., 'Deep Research')]")
+    QUIZ_CREATE = (By.XPATH,"//div[contains(@class, 'text-lg') and contains(., '퀴즈 생성')]")
+    QUIZ_GENERATION = (By.XPATH,"//button[contains(., 'Quiz Generation')]")
     PPT_CREATE = (By.XPATH, "//button[.//span//*[name()='svg' and contains(@class,'lucide-play')]]")
     
     def __init__(self, driver):
@@ -148,6 +150,33 @@ class newChatPage:
             return True
         except TimeoutException:
             return False
+    
+    #퀴즈생성
+           
+    def create_quiz_response(self, timeout: int = 120):
+        try:
+            # Quiz Generation 버튼이 나타날 때까지 대기
+            quiz_btn = WebDriverWait(self.driver, timeout).until(
+                EC.element_to_be_clickable(self.QUIZ_GENERATION)
+            )
+
+            # 스크롤 후 클릭 (JS 클릭은 동적 요소에서 더 안정적)
+            self.driver.execute_script("arguments[0].scrollIntoView(true);", quiz_btn)
+            self.driver.execute_script("arguments[0].click();", quiz_btn)
+            print("▶️ 'Quiz Generation' 버튼 클릭 완료")
+
+            
+            # 요소가 DOM에 생길 때까지 대기
+            WebDriverWait(self.driver, timeout).until(
+            EC.presence_of_element_located(self.QUIZ_CREATE)
+        )
+            print("✅ 퀴즈 생성 완료 요소 감지됨")
+            return True
+        except Exception:
+            raise Exception("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
+
+        
+    #PPT생성
            
     def create_ppt_response(self, timeout: int = 350):
         try:
@@ -170,4 +199,4 @@ class newChatPage:
             return answer.text
 
         except Exception:
-            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.") 
+            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.")         

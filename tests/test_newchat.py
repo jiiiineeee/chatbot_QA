@@ -17,9 +17,9 @@ def run_chat_flow(driver, menu_text: str, message: str):
 #TC-NEWCHAT-002
 def test_newchat_002_quiz(driver):
     page = run_chat_flow(driver,"퀴즈 생성", "난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")
-    response = page.wait_for_response()
+    response = page.create_quiz_response()
     
-    assert len(response) > 0, (
+    assert response is True, (
     "\n[TC-NEWCHAT-002] "
     "오류: 퀴즈가 표시되지 않음.\n"
     "예상결과: 퀴즈를 출력해야 함.\n"
@@ -37,10 +37,6 @@ def test_newchat_004_ppt(driver):
     "예상결과: PPT를 생성해야 함.\n"
     f"실제결과: '{response}'"
 )
-
-
-
-
 
 # 파일 업로드
 
