@@ -75,3 +75,38 @@ def test_lang_010_011_012_agent_explorer_ui(driver, tcid_num, lang_code):
     assert placeholder == expected_placeholder, \
         format_error(tcid, f"검색창 플레이스홀더({lang_code}) 불일치",
                      expected_placeholder, placeholder)
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
+        (13, "en"),
+        (14, "ja"),
+        (15, "th"),
+    ]
+)
+def test_lang_013_014_015_my_agent_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+
+    login(driver)
+    time.sleep(0.5)
+
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language(lang_code)
+
+    lang_pack = _get_lang_pack(lang_code)
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    header_text = my_agent_page.get_header_text()
+    expected_header = lang_pack["my_agents_title"]
+    assert header_text == expected_header, \
+        format_error(tcid, f"페이지 타이틀({lang_code}) 불일치",
+                     expected_header, header_text)
+
+    button_text = my_agent_page.get_create_button_text()
+    expected_button = lang_pack["create_button"]
+    assert button_text == expected_button, \
+        format_error(tcid, f"생성 버튼 텍스트({lang_code}) 불일치",
+                     expected_button, button_text)

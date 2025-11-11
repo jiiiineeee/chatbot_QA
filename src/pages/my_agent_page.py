@@ -13,7 +13,7 @@ from src.pages.agent_chat_page import AgentChatPage
 class MyAgentPage:
     URL = "https://qatrack.elice.io/ai-helpy-chat/agent/mine"
 
-    PAGE_HEADER = (By.XPATH, "//h6[text()='내 에이전트']")
+    PAGE_HEADER = (By.XPATH, "//h6[contains(@class, 'MuiTypography-h6')]")
     CREATE_AGENT_BUTTON = (By.CSS_SELECTOR, "a[href='/ai-helpy-chat/agent/builder']")
 
     AGENT_LIST_CONTAINER = (By.CSS_SELECTOR, "div[data-testid='virtuoso-item-list']")
@@ -213,3 +213,17 @@ class MyAgentPage:
             return True
         except TimeoutException:
             return False
+
+    def get_header_text(self):
+        try:
+            element = self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_create_button_text(self):
+        try:
+            element = self.wait.until(EC.visibility_of_element_located(self.CREATE_AGENT_BUTTON))
+            return element.text
+        except TimeoutException:
+            return None
