@@ -7,13 +7,13 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 
 
 class AgentBuilderPage:
-    DRAFT_BADGE = (By.XPATH, "//span[text()='초안']")
+    DRAFT_BADGE = (By.XPATH, "//span[contains(@class, 'MuiChip-labelSmall')]")
 
-    CHAT_TAB = (By.XPATH, "//button[@value='chat' and text()='대화로 만들기']")
-    SETTINGS_TAB = (By.XPATH, "//button[@value='form' and text()='설정']")
+    CHAT_TAB = (By.CSS_SELECTOR, "button[value='chat']")
+    SETTINGS_TAB = (By.CSS_SELECTOR, "button[value='form']")
     SETTINGS_TAB_SELECTED = (By.CSS_SELECTOR, "button[value='form'][aria-pressed='true']")
 
-    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
+    CREATE_BUTTON = (By.XPATH, "//button[contains(@class, 'MuiButton-containedPrimary')]")
     UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
     MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
 
@@ -22,28 +22,36 @@ class AgentBuilderPage:
     IMAGE_INPUT = (By.CSS_SELECTOR, "input[type='file'][accept='image/*']")
     UPLOADED_IMAGE_IMG = (By.CSS_SELECTOR, "img.MuiAvatar-img")
 
-    NAME_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 이름을 입력하세요']")
-    DESCRIPTION_INPUT = (By.CSS_SELECTOR, "input[placeholder='에이전트의 짧은 설명을 입력해보세요']")
-    RULES_TEXTAREA = (By.NAME, "systemPrompt")
+    NAME_INPUT = (By.XPATH, "//input[@name='name']")
+    DESCRIPTION_INPUT = (By.XPATH, "//input[@name='description']")
+    RULES_TEXTAREA = (By.XPATH, "//textarea[@name='systemPrompt']")
+    STARTER_INPUT_0 = (By.XPATH, "//input[@name='conversationStarters.0.value']")
 
-    STARTER_INPUT_0 = (By.NAME, "conversationStarters.0.value")
     STARTER_INPUTS_ALL = (By.XPATH, "//input[starts-with(@name, 'conversationStarters')]")
     STARTER_DELETE_BUTTON = (By.XPATH, ".//button[.//svg[@data-testid='xmarkIcon']]")
+    KNOWLEDGE_FILE = (By.XPATH, "//input[@type='file']/ancestor::div[contains(@class, 'MuiFormControl-root')]//p[1]")
     KNOWLEDGE_FILE_INPUT = (By.XPATH, "//label[contains(., '파일 업로드')]/input[@type='file']")
 
-    FEATURES_FIELDSET = (By.XPATH, "//fieldset[legend[text()='기능']]")
+    FEATURES_FIELDSET = (By.XPATH, "//fieldset[.//input[@name='toolIds']]")
     WEB_SEARCH_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_search']")
     WEB_BROWSING_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='web_browsing']")
     IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
     CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
-    CREATE_BUTTON = (By.XPATH, "//button[text()='만들기']")
-    UPDATE_BUTTON = (By.XPATH, "//button[text()='업데이트']")
-
-    MODAL_CONTAINER = (By.CSS_SELECTOR, "div.MuiDialog-container")
     MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
     MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
     MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
+
+    PREVIEW_NAME = (By.XPATH, "//div[contains(@class, 'MuiAvatar-root')]/following-sibling::div//h6")
+    PREVIEW_DESCRIPTION = (
+    By.XPATH, "//div[contains(@class, 'MuiAvatar-root')]/following-sibling::div//h6/following-sibling::div/p")
+    PREVIEW_STARTERS_ALL = (By.XPATH, "//div[contains(@class, 'MuiPaper-root') and @type='button']//p")
+
+    CHAT_TAB_WELCOME_MESSAGE = (By.XPATH, "//div[contains(@class, 'eglo0y10')]//div[@data-status='complete']/p[1]")
+    CHAT_TAB_INPUT = (By.XPATH, "//form[contains(@class, 'e1826rbt1')]//textarea[@name='input']")
+
+    PREVIEW_TITLE_TEXT = (By.CSS_SELECTOR, "div.css-16ypwk4 p.css-hfhr95")
+    PREVIEW_CHAT_INPUT = (By.XPATH, "//div[contains(@class, 'ekpvx900')]//form//textarea[@name='input']")
 
     def __init__(self, driver):
         self.driver = driver
@@ -77,9 +85,9 @@ class AgentBuilderPage:
 
     def wait_for_form_to_load(self):
         try:
-            self.wait_10s.until(EC.visibility_of_element_located(self.IMAGE_PLUS_BUTTON))
+            self.wait_10s.until(EC.visibility_of_element_located(self.SETTINGS_TAB))
         except TimeoutException:
-            raise Exception("AgentBuilderPage의 Settings 폼(Image Button)이 로드되지 않았습니다.")
+            raise Exception("AgentBuilderPage의 Settings 폼이 로드되지 않았습니다.")
 
     def is_image_button_displayed(self):
         return self._scroll_to_and_check_visibility(self.IMAGE_PLUS_BUTTON)
@@ -364,3 +372,231 @@ class AgentBuilderPage:
         except TimeoutException:
             self.driver.save_screenshot(f"upload_failure_{filename}.png")
             return False
+
+    def get_conversation_starter_element(self, index):
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            if self._scroll_to_and_check_visibility(locator):
+                return self.wait_10s.until(EC.visibility_of_element_located(locator))
+            else:
+                return None
+        except TimeoutException:
+            return None
+
+    def get_preview_name(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_NAME)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_preview_description(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_DESCRIPTION)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def is_preview_starter_displayed(self, starter_text):
+        try:
+            locator = (
+            By.XPATH, f"//div[contains(@class, 'MuiPaper-root') and @type='button']//p[text()='{starter_text}']")
+            self.wait_10s.until(
+                EC.visibility_of_element_located(locator)
+            )
+            return True
+        except TimeoutException:
+            return False
+
+    def get_chat_tab_text(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_settings_tab_text(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.SETTINGS_TAB))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def _get_label_text(self, input_name):
+        try:
+            locator = (
+            By.XPATH, f"//input[@name='{input_name}']/ancestor::div[contains(@class, 'MuiFormControl-root')]//label")
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def _get_placeholder_text(self, locator):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
+
+    def get_name_label_text(self):
+        return self._get_label_text("name")
+
+    def get_name_placeholder_text(self):
+        return self._get_placeholder_text(self.NAME_INPUT)
+
+    def get_description_label_text(self):
+        return self._get_label_text("description")
+
+    def get_description_placeholder_text(self):
+        return self._get_placeholder_text(self.DESCRIPTION_INPUT)
+
+    def get_rules_label_text(self):
+        try:
+            locator = (
+            By.XPATH, f"//textarea[@name='systemPrompt']/ancestor::div[contains(@class, 'MuiFormControl-root')]//label")
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_rules_placeholder_text(self):
+        try:
+            locator = (By.NAME, "systemPrompt")
+            element = self.wait_10s.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
+
+    def get_starter_label_text(self):
+        return self._get_label_text("conversationStarters.0.value")
+
+    def get_starter_placeholder_text(self):
+        return self._get_placeholder_text(self.STARTER_INPUT_0)
+
+    def get_knowledge_title_text(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.KNOWLEDGE_TITLE))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_features_title_text(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.FEATURES_FIELDSET))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            legend = element.find_element(By.TAG_NAME, "legend")
+            return legend.text
+        except TimeoutException:
+            return None
+
+    def get_create_button_text(self):
+        try:
+            element = self.wait_10s.until(EC.presence_of_element_located(self.CREATE_BUTTON))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait_1s.until(EC.visibility_of(element))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_name_input_value(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.NAME_INPUT)
+            )
+            return element.get_attribute("value")
+        except TimeoutException:
+            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
+
+    def get_preview_name(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_NAME)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_preview_description(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_DESCRIPTION)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def _get_toggle_label_text_by_value(self, value_name):
+        try:
+            locator = (By.XPATH,
+                       f"//label[.//input[@name='toolIds' and @value='{value_name}']]//span[contains(@class, 'MuiFormControlLabel-label')]")
+            element = self.wait_10s.until(EC.visibility_of_element_located(locator))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_web_search_label_text(self):
+        return self._get_toggle_label_text_by_value("web_search")
+
+    def get_web_browsing_label_text(self):
+        return self._get_toggle_label_text_by_value("web_browsing")
+
+    def get_image_generation_label_text(self):
+        return self._get_toggle_label_text_by_value("image_generation")
+
+    def get_code_execution_label_text(self):
+        return self._get_toggle_label_text_by_value("code_execution")
+
+    def click_chat_tab(self):
+        try:
+            self.wait_10s.until(EC.element_to_be_clickable(self.CHAT_TAB)).click()
+            # 탭 클릭 후 챗 UI가 로드될 때까지 대기 (입력창 기준)
+            self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_INPUT))
+        except TimeoutException:
+            raise Exception("'Create with chat' 탭을 클릭하거나 로드할 수 없습니다.")
+
+    def get_chat_welcome_message(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_WELCOME_MESSAGE))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_chat_placeholder_text(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_INPUT))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
+
+    def get_preview_title_text(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_TITLE_TEXT)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_preview_placeholder_text(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_CHAT_INPUT)
+            )
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None

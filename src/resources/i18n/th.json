@@ -1,0 +1,46 @@
+{
+  "page_title": "แชทกับเอเจนต์ AI แบบกำหนดเอง\nที่ตรงกับวัตถุประสงค์ของคุณเพื่อเพิ่มประสิทธิภาพการทำงาน",
+  "tab_header": "สำรวจเอเจนต์",
+  "my_agents_tab": "เอเจนต์ของฉัน",
+  "create_tab": "สร้าง",
+  "search_placeholder": "ค้นหาเอเจนต์ AI",
+  "my_agents_title": "เอเจนต์ของฉัน",
+  "create_button": "สร้าง",
+  "builder_chat_tab": "สร้างด้วยการแชท",
+  "builder_settings_tab": "การตั้งค่า",
+  "builder_name_label": "ชื่อ",
+  "builder_name_placeholder": "ป้อนชื่อของเอเจนต์",
+  "builder_desc_label": "คำอธิบาย",
+  "builder_desc_placeholder": "ป้อนคำอธิบายสั้นๆ ของเอเจนต์",
+  "builder_rules_label": "กฎ",
+  "builder_rules_placeholder": "ป้อนวัตถุประสงค์ วิธีการทำงาน และข้อจำกัดของเอเจนต์นี้",
+  "builder_starter_label": "การสนทนาเริ่มต้น",
+  "builder_starter_placeholder": "ป้อนการสนทนาเริ่มต้นสำหรับเอเจนต์นี้",
+  "builder_knowledge_title": "ความรู้",
+  "builder_features_title": "คุณสมบัติ",
+  "builder_create_button": "สร้าง",
+
+  "delete_modal_title": "ลบเอเจนต์",
+  "delete_modal_body": "คุณต้องการลบเอเจนต์นี้หรือไม่? จะไม่สามารถแชทใหม่กับเอเจนต์นี้ได้อีกและไม่สามารถย้อนกลับได้หลังจากลบ",
+  "delete_modal_cancel": "ยกเลิก",
+  "delete_modal_delete": "ลบ",
+
+  "builder_tool_web_search": "ค้นหาเว็บ",
+  "builder_tool_web_browsing": "เรียกดูเว็บ",
+  "builder_tool_image_generation": "สร้างภาพ",
+  "builder_tool_code_execution": "การรันโค้ดและวิเคราะห์ข้อมูล",
+
+  "builder_chat_welcome_1": "สวัสดี! ฉันจะช่วยคุณสร้างเอเจนต์ใหม่",
+  "builder_chat_placeholder": "ถามอะไรก็ได้",
+
+
+  "builder_preview_title": "ดูตัวอย่าง",
+  "builder_preview_placeholder": "ป้อนข้อความ",
+
+  "profile_account": "การจัดการบัญชี",
+  "profile_payment": "ประวัติการชำระเงิน",
+  "profile_language": "การตั้งค่าภาษา",
+  "profile_extra": "เพิ่มเติม",
+  "profile_support": "ศูนย์บริการลูกค้า",
+  "profile_logout": "ออกจากระบบ"
+}
