@@ -161,6 +161,19 @@ def test_NEWCHAT_025_feedback(driver):
     "실제결과: 메세지 안뜸"
 )
     
+def test_NEWCHAT_026_feedback_change(driver):
+    page = feedback_setting(driver)
+    time.sleep(3)
+    page.feedback_change()
+    text = page.get_modal_text()
+    
+    assert len(text) > 0, (
+    "\n[TC-NEWCHAT_026] "
+    "오류: 피드백 변경 후 UI에 변화 없음.\n"
+    "예상결과: 피드백 변경 후 반영 메세지가 떠야함\n"
+    "실제결과: 메세지 안뜸"
+)
+    
 def test_NEWCHAT_028_feedback_cancle(driver):
     page = feedback_setting(driver)
     time.sleep(3)

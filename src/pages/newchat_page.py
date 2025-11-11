@@ -251,6 +251,13 @@ class newChatPage:
         except TimeoutException:
             return False
         
+    def negative_feedback_click(self):
+        try: 
+            self.wait.until(EC.element_to_be_clickable(self.NEGATIVE_FEEDBACK_BUTTON)).click()
+            return True
+        except TimeoutException:
+            return False
+        
     def positive_feedback(self):
         try: 
             self.positive_feedback_click()
@@ -267,14 +274,12 @@ class newChatPage:
         
     def feedback_change(self):
         try: 
-            self.positive_feedback_click()
-            
-            feedback_textarea = self.wait.until(EC.visibility_of_element_located(self.FEEDBACK_CONTENT))
-            feedback_textarea.send_keys("건전 피드백")
+            self.negative_feedback_click()
             
             self.wait.until(
                 EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
             ).click()
+            
             return True
         except TimeoutException:
             return False
