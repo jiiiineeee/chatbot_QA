@@ -23,5 +23,10 @@
   "delete_modal_title": "ลบเอเจนต์",
   "delete_modal_body": "คุณต้องการลบเอเจนต์นี้หรือไม่? จะไม่สามารถแชทใหม่กับเอเจนต์นี้ได้อีกและไม่สามารถย้อนกลับได้หลังจากลบ",
   "delete_modal_cancel": "ยกเลิก",
-  "delete_modal_delete": "ลบ"
+  "delete_modal_delete": "ลบ",
+
+  "builder_tool_web_search": "ค้นหาเว็บ",
+  "builder_tool_web_browsing": "เรียกดูเว็บ",
+  "builder_tool_image_generation": "สร้างภาพ",
+  "builder_tool_code_execution": "การรันโค้ดและวิเคราะห์ข้อมูล"
 }

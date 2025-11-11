@@ -23,5 +23,10 @@
   "delete_modal_title": "エージェントを削除",
   "delete_modal_body": "このエージェントを削除しますか？このエージェントでの新しいチャットができなくなり、削除後は元に戻せません。",
   "delete_modal_cancel": "キャンセル",
-  "delete_modal_delete": "削除"
+  "delete_modal_delete": "削除",
+
+  "builder_tool_web_search": "Web検索",
+  "builder_tool_web_browsing": "Webブラウジング",
+  "builder_tool_image_generation": "画像生成",
+  "builder_tool_code_execution": "コード実行とデータ分析"
 }

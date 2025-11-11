@@ -534,3 +534,24 @@ class AgentBuilderPage:
             return element.text
         except TimeoutException:
             return None
+
+    def _get_toggle_label_text_by_value(self, value_name):
+        try:
+            locator = (By.XPATH,
+                       f"//label[.//input[@name='toolIds' and @value='{value_name}']]//span[contains(@class, 'MuiFormControlLabel-label')]")
+            element = self.wait_10s.until(EC.visibility_of_element_located(locator))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_web_search_label_text(self):
+        return self._get_toggle_label_text_by_value("web_search")
+
+    def get_web_browsing_label_text(self):
+        return self._get_toggle_label_text_by_value("web_browsing")
+
+    def get_image_generation_label_text(self):
+        return self._get_toggle_label_text_by_value("image_generation")
+
+    def get_code_execution_label_text(self):
+        return self._get_toggle_label_text_by_value("code_execution")

@@ -233,3 +233,54 @@ def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code):
     assert delete_text == lang_pack["delete_modal_delete"], \
         format_error(tcid, f"삭제 모달 삭제버튼({lang_code}) 불일치",
                      lang_pack["delete_modal_delete"], delete_text)
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
+        (22, "en"),
+        (23, "ja"),
+        (24, "th"),
+    ]
+)
+def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+
+    login(driver)
+    time.sleep(0.5)
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language(lang_code)
+    time.sleep(0.5)
+
+    lang_pack = _get_lang_pack(lang_code)
+
+    my_agent_page = MyAgentPage(driver)
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    time.sleep(0.5)
+
+    expected_web_search = lang_pack["builder_tool_web_search"]
+    expected_web_browsing = lang_pack["builder_tool_web_browsing"]
+    expected_image_gen = lang_pack["builder_tool_image_generation"]
+    expected_code_exec = lang_pack["builder_tool_code_execution"]
+
+    web_search_text = agent_builder_page.get_web_search_label_text()
+    assert web_search_text == expected_web_search, \
+        format_error(tcid, f"Web Search 레이블({lang_code}) 불일치",
+                     expected_web_search, web_search_text)
+
+    web_browsing_text = agent_builder_page.get_web_browsing_label_text()
+    assert web_browsing_text == expected_web_browsing, \
+        format_error(tcid, f"Web Browsing 레이블({lang_code}) 불일치",
+                     expected_web_browsing, web_browsing_text)
+
+    image_gen_text = agent_builder_page.get_image_generation_label_text()
+    assert image_gen_text == expected_image_gen, \
+        format_error(tcid, f"Image Generation 레이블({lang_code}) 불일치",
+                     expected_image_gen, image_gen_text)
+
+    code_exec_text = agent_builder_page.get_code_execution_label_text()
+    assert code_exec_text == expected_code_exec, \
+        format_error(tcid, f"Code Execution 레이블({lang_code}) 불일치",
+                     expected_code_exec, code_exec_text)
