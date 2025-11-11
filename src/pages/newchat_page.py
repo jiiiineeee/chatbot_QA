@@ -23,7 +23,9 @@ class newChatPage:
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
     
     DEEP_RESEARCH_BUTTON = (By.XPATH, "//button[span[text()='시작']]")
+    DEEP_RESTART_CANCLE_BUTTON = (By.XPATH, "//button[normalize-space(text())='취소']")
     DEEP_RESEARCH_RUNNING = (By.XPATH, "//div[contains(@class,'items-center gap-2')]//span[text()='실행 중']")
+    CANCELLED_RUNNING = (By.XPATH, "//div[contains(@class,'items-center gap-2')]//span[text()='취소됨']")
     DEEP_RESEARCH_SUBJECT = (By.CSS_SELECTOR, 'input[placeholder="주제를 입력하세요"]')
     DEEP_RESEARCH_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="지시사항을 입력하세요"]')
     
@@ -40,6 +42,7 @@ class newChatPage:
         By.XPATH,
         "//*[@role='article' and ancestor::div[contains(@class,'message-content')]]"
     )
+    
     
     def __init__(self, driver):
         self.driver = driver
@@ -185,6 +188,19 @@ class newChatPage:
             self.wait.until(
                 EC.visibility_of_element_located(
                     (self.DEEP_RESEARCH_RUNNING)
+                )
+            )
+            return True
+        except TimeoutException:
+            return False
+        
+    def check_deep_search_cancle_running(self):
+        self.wait.until(EC.visibility_of_element_located(self.DEEP_RESTART_CANCLE_BUTTON)).click()
+            
+        try:
+            self.wait.until(
+                EC.visibility_of_element_located(
+                    (self.CANCELLED_RUNNING)
                 )
             )
             return True

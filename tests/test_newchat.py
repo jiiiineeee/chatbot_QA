@@ -111,7 +111,18 @@ def test_NEWCHAT_021_02_deep_research_start(driver):
     "예상결과: 심층 조사 상태가 초기화 중... -> 실행 중으로 변경되어야 함.\n"
     "실제결과: 변경되지 않음."
     )
+    
+def test_NEWCHAT_021_03_deep_research_cancle(driver):
+    page = run_chat_flow(driver, "심층 조사", "블록체인 기술의 최신 동향과 미래 전망이 어떻게 변할지 조사해줘")
+    page.check_deep_search_response()
 
+    assert page.check_deep_search_cancle_running(), (
+    "\n[TC-NEWCHAT_021_03] "
+    "오류: 심층 조사가 취소 상태가 아님.\n"
+    "예상결과: 심층 조사 상태가 초기화 중... -> 취소됨 으로 변경되어야 함.\n"
+    "실제결과: 변경되지 않음."
+    )
+    
 # 구글 검색
 
 def test_NEWCHAT_023_google_search(driver):
