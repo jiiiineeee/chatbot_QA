@@ -99,61 +99,16 @@
 // }
 
 
-pipeline {
-    agent any
-    options { timestamps() }
-
-    stages {
-
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('Install') {
-            steps {
-                bat '''
-                    @echo on
-                    rem ✅ Python 설치 경로 확인 후 수정하세요!
-                    set PY= C:\\Python314\\python.exe
-
-                    rem ✅ Python 버전 출력
-                    %PY% --version
-
-                    rem ✅ 가상환경 생성 및 활성화
-                    %PY% -m venv .venv
-                    call .venv\\Scripts\\activate
-
-                    rem ✅ pip 최신화 및 한국 PyPI 미러 사용 (속도 향상)
-                    python -m pip install --upgrade pip -i https://mirror.kakao.com/pypi/simple
-
-                    rem ✅ 프로젝트 의존성 설치
-                    pip install -r requirements.txt pytest-html -i https://mirror.kakao.com/pypi/simple
-
-                    rem ✅ 리포트 폴더 생성 (없으면)
-                    if not exist reports mkdir reports
-                '''
-            }
-        }
-
-        // stage('Test') {
-        //     steps {
-        //         bat '''
-        //             @echo on
-        //             call .venv\\Scripts\\activate
-
-        //             rem ✅ pytest 실행 및 HTML 리포트 생성
-        //             pytest --html=reports\\report.html --self-contained-html || exit /b 0
-        //         '''
-        //     }
-        // }
-
-        stage('Report') {
-            steps {
-                echo 'Publishing artifacts...'
-                archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
-            }
-        }
+stage('Install') {
+    steps {
+        bat '''
+            @echo on
+            echo === Python Path Test ===
+            where python
+            python --version
+            echo === Venv Test ===
+            python -m venv .venv
+            echo === DONE ===
+        '''
     }
 }
