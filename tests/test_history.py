@@ -21,6 +21,17 @@ def driver():
     yield driver
     driver.quit()
 
+#TC-HISTORY-001, TC-HISTORY-010~012 시작 전 새 대화 생성 공통
+@pytest.fixture(scope="session")
+def created_history(driver):
+    page = ChatHistoryPage(driver)
+    page.load()
+    unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
+    page.click_new_chat()
+    page.send_message(unique_message)
+    page.wait_for_history_update(unique_message)
+    print(f"[INFO] created_history fixture 생성 완료 → {unique_message}")
+    return unique_message
 
 # TC-HISTORY-001
 def test_history_001_create_new_chat(driver):
@@ -28,23 +39,20 @@ def test_history_001_create_new_chat(driver):
     page = ChatHistoryPage(driver)
     page.load()
 
-    before_histories = page.get_all_histories()
-    count_before = len(before_histories)
+    count_before = len(page.get_all_histories())
     print(f"대화 전 히스토리 개수: {count_before}")
 
     page.click_new_chat()
-    user = getpass.getuser()  # 예: seyeon
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
     page.send_message(unique_message)
 
-    after_histories = page.get_all_histories()
-    count_after = len(after_histories)
+    count_after = len(page.get_all_histories())
     print(f"대화 후 히스토리 개수: {count_after}")
 
     assert count_after == count_before + 1, format_error(
         tc_id, "히스토리 자동 생성 실패", f"{count_before + 1}개", f"{count_after}개"
     )
+
 
 
 # TC-HISTORY-002
