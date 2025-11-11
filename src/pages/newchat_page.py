@@ -48,6 +48,7 @@ class newChatPage:
     )
     
     POSITIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'positive-feedback')]")
+    NEGATIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'negative-feedback')]")
     SUBMIT_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button#submit-feedback")
     FEEDBACK_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="Your feedback..."]')
     
@@ -243,11 +244,30 @@ class newChatPage:
         except TimeoutException:
             return False
         
+    def positive_feedback_click(self):
+        try: 
+            self.wait.until(EC.element_to_be_clickable(self.POSITIVE_FEEDBACK_BUTTON)).click()
+            return True
+        except TimeoutException:
+            return False
+        
     def positive_feedback(self):
         try: 
+            self.positive_feedback_click()
+            
+            feedback_textarea = self.wait.until(EC.visibility_of_element_located(self.FEEDBACK_CONTENT))
+            feedback_textarea.send_keys("건전 피드백")
+            
             self.wait.until(
-                EC.element_to_be_clickable(self.POSITIVE_FEEDBACK_BUTTON)
+                EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
             ).click()
+            return True
+        except TimeoutException:
+            return False
+        
+    def feedback_change(self):
+        try: 
+            self.positive_feedback_click()
             
             feedback_textarea = self.wait.until(EC.visibility_of_element_located(self.FEEDBACK_CONTENT))
             feedback_textarea.send_keys("건전 피드백")

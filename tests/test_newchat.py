@@ -139,7 +139,7 @@ def test_NEWCHAT_023_google_search(driver):
     
 # 채팅 기본 기능
 
-def test_NEWCHAT_025_feedback(driver):
+def feedback_setting(driver):
     page = newChatPage(driver)
 
     login(driver)
@@ -148,13 +148,30 @@ def test_NEWCHAT_025_feedback(driver):
     page.enter_message("안녕")
     page.click_chat_submit()
     page.positive_feedback()
+    return page
+
+def test_NEWCHAT_025_feedback(driver):
+    page = feedback_setting(driver)
     text = page.get_modal_text()
     
     assert len(text) > 0, (
     "\n[TC-NEWCHAT_025] "
     "오류: 피드백 후 UI에 변화 없음.\n"
-    "예상결과: 피드백 제출 후 modal창\n"
-    "실제결과: 색상이 변경되지 않음"
+    "예상결과: 피드백 제출 후 제출 메세지가 떠야함\n"
+    "실제결과: 메세지 안뜸"
+)
+    
+def test_NEWCHAT_028_feedback_cancle(driver):
+    page = feedback_setting(driver)
+    time.sleep(3)
+    page.positive_feedback_click()
+    text = page.get_modal_text()
+
+    assert len(text) > 0, (
+    "\n[TC-NEWCHAT_028] "
+    "오류: 피드백 취소 후 UI에 변화 없음.\n"
+    "예상결과: 피드백 취소 후 반영 메세지가 떠야함\n"
+    "실제결과: 메세지 안뜸"
 )
     
 def test_NEWCHAT_029_chat_edit(driver):
