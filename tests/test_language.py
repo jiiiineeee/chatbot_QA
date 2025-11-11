@@ -284,3 +284,41 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
     assert code_exec_text == expected_code_exec, \
         format_error(tcid, f"Code Execution 레이블({lang_code}) 불일치",
                      expected_code_exec, code_exec_text)
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
+        (25, "en"),
+        (26, "ja"),
+        (27, "th"),
+    ],
+)
+def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+
+    login(driver)
+    time.sleep(0.5)
+
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language(lang_code)
+
+    lang_pack = _get_lang_pack(lang_code)
+
+    my_agent_page = MyAgentPage(driver)
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.click_chat_tab()
+
+    welcome_text = agent_builder_page.get_chat_welcome_message()
+    expected_welcome = lang_pack["builder_chat_welcome_1"]
+    assert welcome_text == expected_welcome, \
+        format_error(tcid, f"'Chat' 탭 환영 메시지({lang_code}) 불일치",
+                     expected_welcome, welcome_text)
+
+    placeholder = agent_builder_page.get_chat_placeholder_text()
+    expected_placeholder = lang_pack["builder_chat_placeholder"]
+    assert placeholder == expected_placeholder, \
+        format_error(tcid, f"'Chat' 탭 플레이스홀더({lang_code}) 불일치",
+                     expected_placeholder, placeholder)

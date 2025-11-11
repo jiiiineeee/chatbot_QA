@@ -38,7 +38,6 @@ class AgentBuilderPage:
     IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
     CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
-
     MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
     MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
     MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
@@ -47,6 +46,9 @@ class AgentBuilderPage:
     PREVIEW_DESCRIPTION = (
     By.XPATH, "//div[contains(@class, 'MuiAvatar-root')]/following-sibling::div//h6/following-sibling::div/p")
     PREVIEW_STARTERS_ALL = (By.XPATH, "//div[contains(@class, 'MuiPaper-root') and @type='button']//p")
+
+    CHAT_TAB_WELCOME_MESSAGE = (By.XPATH, "//div[contains(@class, 'eglo0y10')]//div[@data-status='complete']/p[1]")
+    CHAT_TAB_INPUT = (By.XPATH, "//form[contains(@class, 'e1826rbt1')]//textarea[@name='input']")
 
     def __init__(self, driver):
         self.driver = driver
@@ -555,3 +557,25 @@ class AgentBuilderPage:
 
     def get_code_execution_label_text(self):
         return self._get_toggle_label_text_by_value("code_execution")
+
+    def click_chat_tab(self):
+        try:
+            self.wait_10s.until(EC.element_to_be_clickable(self.CHAT_TAB)).click()
+            # 탭 클릭 후 챗 UI가 로드될 때까지 대기 (입력창 기준)
+            self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_INPUT))
+        except TimeoutException:
+            raise Exception("'Create with chat' 탭을 클릭하거나 로드할 수 없습니다.")
+
+    def get_chat_welcome_message(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_WELCOME_MESSAGE))
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_chat_placeholder_text(self):
+        try:
+            element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_INPUT))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
