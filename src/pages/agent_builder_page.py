@@ -50,6 +50,9 @@ class AgentBuilderPage:
     CHAT_TAB_WELCOME_MESSAGE = (By.XPATH, "//div[contains(@class, 'eglo0y10')]//div[@data-status='complete']/p[1]")
     CHAT_TAB_INPUT = (By.XPATH, "//form[contains(@class, 'e1826rbt1')]//textarea[@name='input']")
 
+    PREVIEW_TITLE_TEXT = (By.CSS_SELECTOR, "div.css-16ypwk4 p.css-hfhr95")
+    PREVIEW_CHAT_INPUT = (By.XPATH, "//div[contains(@class, 'ekpvx900')]//form//textarea[@name='input']")
+
     def __init__(self, driver):
         self.driver = driver
         self.wait_10s = WebDriverWait(self.driver, 10)
@@ -576,6 +579,24 @@ class AgentBuilderPage:
     def get_chat_placeholder_text(self):
         try:
             element = self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_TAB_INPUT))
+            return element.get_attribute("placeholder")
+        except TimeoutException:
+            return None
+
+    def get_preview_title_text(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_TITLE_TEXT)
+            )
+            return element.text
+        except TimeoutException:
+            return None
+
+    def get_preview_placeholder_text(self):
+        try:
+            element = self.wait_10s.until(
+                EC.visibility_of_element_located(self.PREVIEW_CHAT_INPUT)
+            )
             return element.get_attribute("placeholder")
         except TimeoutException:
             return None

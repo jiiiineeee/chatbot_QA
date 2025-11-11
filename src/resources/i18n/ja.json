@@ -31,5 +31,8 @@
   "builder_tool_code_execution": "コード実行とデータ分析",
 
   "builder_chat_welcome_1": "こんにちは！新しいエージェントの作成をお手伝いします。",
-  "builder_chat_placeholder": "何でも聞いてください"
+  "builder_chat_placeholder": "何でも聞いてください",
+
+  "builder_preview_title": "プレビュー",
+  "builder_preview_placeholder": "メッセージを入力してください"
 }

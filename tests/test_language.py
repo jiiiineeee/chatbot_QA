@@ -322,3 +322,39 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
     assert placeholder == expected_placeholder, \
         format_error(tcid, f"'Chat' 탭 플레이스홀더({lang_code}) 불일치",
                      expected_placeholder, placeholder)
+
+
+@pytest.mark.parametrize(
+    "tcid_num, lang_code",
+    [
+        (28, "en"),
+        (29, "ja"),
+        (30, "th"),
+    ],
+)
+def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
+    tcid = TCID(tcid_num)
+
+    login(driver)
+    time.sleep(0.5)
+
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language(lang_code)
+
+    lang_pack = _get_lang_pack(lang_code)
+
+    my_agent_page = MyAgentPage(driver)
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    title_text = agent_builder_page.get_preview_title_text()
+    expected_title = lang_pack["builder_preview_title"]
+    assert title_text == expected_title, \
+        format_error(tcid, f"'Preview' 타이틀({lang_code}) 불일치",
+                     expected_title, title_text)
+
+    placeholder = agent_builder_page.get_preview_placeholder_text()
+    expected_placeholder = lang_pack["builder_preview_placeholder"]
+    assert placeholder == expected_placeholder, \
+        format_error(tcid, f"'Preview' 플레이스홀더({lang_code}) 불일치",
+                     expected_placeholder, placeholder)
