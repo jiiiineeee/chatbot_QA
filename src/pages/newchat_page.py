@@ -18,6 +18,10 @@ class newChatPage:
     MODAL_TEXT = (By.CSS_SELECTOR, "[data-title]")
     PLUS_SVG = (By.CSS_SELECTOR, "button.MuiIconButton-root svg[data-icon='plus']")
     PLUS_BUTTON = By.XPATH, "./ancestor::button[1]"
+    SCROLL_DOWN_BUTTON = (
+    By.XPATH,
+    "//button[.//*[local-name()='svg' and (contains(@class,'arrow') or contains(@class,'chevron'))]]"
+)
     
     IMG_TEXT_CHECK = By.XPATH, "//p[@id='step-Advanced Image Generation']"
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
@@ -43,6 +47,9 @@ class newChatPage:
         "//*[@role='article' and ancestor::div[contains(@class,'message-content')]]"
     )
     
+    POSITIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'positive-feedback')]")
+    SUBMIT_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button#submit-feedback")
+    FEEDBACK_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="Your feedback..."]')
     
     def __init__(self, driver):
         self.driver = driver
@@ -102,7 +109,18 @@ class newChatPage:
         except Exception:
             raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
         
-        
+    def scroll_down_if_exist(self):
+        # 화면에 스크롤 버튼이 있으면 클릭해서 아래로 내림
+        try:
+            scroll_btn = self.wait.until(
+                EC.element_to_be_clickable(self.SCROLL_DOWN_BUTTON)
+            )
+            scroll_btn.click()
+            time.sleep(3)
+            print("스크롤 버튼 클릭됨")
+        except TimeoutException:
+            print("스크롤 버튼 없음")
+            
     # 파일 업로드
     
     def upload_file(self,filename):
@@ -221,6 +239,22 @@ class newChatPage:
     def check_chat_history(self):
         try:
             self.wait.until(EC.element_to_be_clickable(self.CHAT_HISTORY)).click()
+            return True
+        except TimeoutException:
+            return False
+        
+    def positive_feedback(self):
+        try: 
+            self.wait.until(
+                EC.element_to_be_clickable(self.POSITIVE_FEEDBACK_BUTTON)
+            ).click()
+            
+            feedback_textarea = self.wait.until(EC.visibility_of_element_located(self.FEEDBACK_CONTENT))
+            feedback_textarea.send_keys("건전 피드백")
+            
+            self.wait.until(
+                EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
+            ).click()
             return True
         except TimeoutException:
             return False
