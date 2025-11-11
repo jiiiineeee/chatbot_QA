@@ -27,6 +27,7 @@ pipeline {
                     } else {
                         // Windows
                         bat '''
+                            @echo on
                             set PY=C:\\Python314\\python.exe
                             %PY% -m venv .venv
                             call .venv\\Scripts\\activate
@@ -49,6 +50,7 @@ pipeline {
                         '''
                     } else {
                         bat '''
+                            @echo on
                             call .venv\\Scripts\\activate
                             pytest --html=reports\\report.html --self-contained-html || exit /b 0
                         '''
