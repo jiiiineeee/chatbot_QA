@@ -10,7 +10,7 @@ class AccountPage:
     PROFILE_ICON = (By.CSS_SELECTOR, "button.MuiAvatar-root.MuiAvatar-circular.MuiAvatar-colorDefault")
     ACCOUNT_MANAGE_MENU = (By.XPATH, "//span[contains(text(), 'Account Management') or contains(text(), '계정 관리')]")
     BASIC_INFO_HEADER = (By.XPATH, "//h2[normalize-space(.)='기본 정보']")
-    PROFILE_IMG = (By.XPATH, "//img[contains(@src, 'account_8848231_profile')]")
+    PROFILE_IMG = (By.XPATH, "//a[contains(., '크레딧')]/following-sibling::button")
     ACCOUNT_BUTTON = (By.CSS_SELECTOR, 'a[href="https://accounts.elice.io"] span.MuiListItemText-primary')
     
     def __init__(self, driver):
