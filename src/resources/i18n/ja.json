@@ -28,5 +28,8 @@
   "builder_tool_web_search": "Web検索",
   "builder_tool_web_browsing": "Webブラウジング",
   "builder_tool_image_generation": "画像生成",
-  "builder_tool_code_execution": "コード実行とデータ分析"
+  "builder_tool_code_execution": "コード実行とデータ分析",
+
+  "builder_chat_welcome_1": "こんにちは！新しいエージェントの作成をお手伝いします。",
+  "builder_chat_placeholder": "何でも聞いてください"
 }

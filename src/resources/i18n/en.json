@@ -30,5 +30,8 @@
   "builder_tool_web_search": "Web search",
   "builder_tool_web_browsing": "Web browsing",
   "builder_tool_image_generation": "Image generation",
-  "builder_tool_code_execution": "Code execution and data analysis"
+  "builder_tool_code_execution": "Code execution and data analysis",
+
+  "builder_chat_welcome_1": "Hello! I'll help you create a new agent.",
+  "builder_chat_placeholder": "Ask anything"
 }

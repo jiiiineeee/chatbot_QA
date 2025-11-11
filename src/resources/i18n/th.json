@@ -28,5 +28,8 @@
   "builder_tool_web_search": "ค้นหาเว็บ",
   "builder_tool_web_browsing": "เรียกดูเว็บ",
   "builder_tool_image_generation": "สร้างภาพ",
-  "builder_tool_code_execution": "การรันโค้ดและวิเคราะห์ข้อมูล"
+  "builder_tool_code_execution": "การรันโค้ดและวิเคราะห์ข้อมูล",
+
+  "builder_chat_welcome_1": "สวัสดี! ฉันจะช่วยคุณสร้างเอเจนต์ใหม่",
+  "builder_chat_placeholder": "ถามอะไรก็ได้"
 }
