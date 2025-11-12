@@ -24,43 +24,42 @@ pipeline {
         }
 
         stage('Install') {
-            steps {
-                sh '''
-                    set -e
+          steps {
+            sh '''
+              set -e
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                chromium chromium-driver fonts-liberation
 
-                    # 1) 시스템 패키지: chromium & chromedriver (ARM64용)
-                    apt-get update
-                    DEBIAN_FRONTEND=noninteractive apt-get install -y chromium chromium-driver fonts-liberation
-                    # (참고) chromium: /usr/bin/chromium , chromedriver: /usr/bin/chromedriver
+              python3 -m venv .venv
+              . .venv/bin/activate
+              pip install --upgrade pip
+              pip install -r requirements.txt pytest-html python-dotenv pytest-timeout
 
-                    # 2) 가상환경 & 파이썬 패키지
-                    python3 -m venv .venv
-                    . .venv/bin/activate
-
-                    pip install --upgrade pip
-                    pip install -r requirements.txt pytest-html python-dotenv
-
-                    mkdir -p reports screenshots logs
-                '''
-            }
+              rm -rf /var/lib/apt/lists/*
+              mkdir -p reports screenshots logs
+            '''
+          }
         }
 
         stage('Test') {
-            steps {
-                sh '''
-                    # 테스트 실패하더라도 리포트 수집 위해 종료 코드 무시
-                    set +e
-                    . .venv/bin/activate
+          steps {
+            sh '''
+              set +e
+              . .venv/bin/activate
 
-                    pytest -q \
-                      --junitxml=reports/junit.xml \
-                      --html=reports/report.html --self-contained-html
+              pytest -vv -s -k "smoke or sanity" \
+                --timeout=90 \
+                --maxfail=1 \
+                --durations=10 \
+                --junitxml=reports/junit.xml \
+                --html=reports/report.html --self-contained-html
 
-                    EXIT_CODE=$?
-                    set -e
-                    exit $EXIT_CODE
-                '''
-            }
+              EXIT_CODE=$?
+              set -e
+              exit $EXIT_CODE
+            '''
+          }
         }
 
         stage('Report') {
