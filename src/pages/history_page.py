@@ -168,7 +168,6 @@ class ChatHistoryPage:
     def clear_search_input(self, element):
         driver = self.driver
         try:
-            #기본 clear() 수행
             element.clear()
             time.sleep(0.3)
             print("[INFO] clear() 실행 완료")

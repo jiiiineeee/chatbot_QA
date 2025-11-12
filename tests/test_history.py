@@ -263,7 +263,6 @@ def test_history_011_search_clear_shows_all(driver, created_history):
     time.sleep(2)
     page.click_search_sidebar()
 
-    #검색어 입력
     search_keyword = "hi"
     print(f"[STEP] 검색어 입력: {search_keyword}")
     search_input = WebDriverWait(driver, 5).until(
@@ -275,11 +274,9 @@ def test_history_011_search_clear_shows_all(driver, created_history):
     )
     print(f"[PASS] 검색어 '{search_keyword}' 입력 후 결과 표시 확인")
 
-    #검색어 제거 (React 인식용 이벤트 포함)
     page.clear_search_input(search_input)
     time.sleep(3)
 
-    #전체 목록 복원 확인
     all_histories = driver.find_elements(By.CSS_SELECTOR, "a[data-index]")
     count_after_clear = len(all_histories)
     print(f"[INFO] 검색어 제거 후 히스토리 개수: {count_after_clear}")
@@ -287,3 +284,32 @@ def test_history_011_search_clear_shows_all(driver, created_history):
     assert count_after_clear > 0, f"[FAIL] {tc_id} | 검색어 제거 후 전체 목록이 표시되지 않음"
     print(f"[PASS] {tc_id} | 검색어 제거 시 전체 히스토리 목록 복원 확인 완료")
     time.sleep(3)
+    
+# TC-HISTORY-012
+def test_history_012_search_no_results(driver, created_history):
+    tc_id = "TC-HISTORY-012"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+
+    page.click_search_sidebar()
+
+    search_keyword = "테토녀" 
+    print(f"존재하지 않는 검색어 입력: {search_keyword}")
+
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.clear()
+    search_input.send_keys(search_keyword)
+    print(f"'{search_keyword}' 입력 완료")
+
+    try:
+        no_result_msg = WebDriverWait(driver, 5).until(
+            EC.visibility_of_element_located((By.XPATH, "//*[contains(text(), '대화 내역이 없습니다')]"))
+        )
+        assert no_result_msg.is_displayed(), format_error(tc_id, "결과 없음 문구 표시", "표시됨", "표시 안됨")
+        print(f"[PASS] {tc_id} | '{search_keyword}' 검색 시 '대화 내역이 없습니다' 문구 정상 표시")
+    except TimeoutException:
+        raise AssertionError(format_error(tc_id, "결과 없음 문구", "표시됨", "표시 안됨"))
+
+    time.sleep(2)
