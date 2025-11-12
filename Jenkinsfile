@@ -48,27 +48,30 @@ pipeline {
           string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
         ]) {
           withEnv([
-            // ✅ 로그인 함수가 os.getenv로 읽을 수 있게 환경변수 주입
             'QATRACK_USERNAME=${QUSER}',
             'QATRACK_PASSWORD=${QPASS}',
-            // ✅ src 임포트 실패 방지
-            "PYTHONPATH=${WORKSPACE}"
+            "PYTHONPATH=${WORKSPACE}",
+            'CHROME_BIN=/usr/bin/chromium',
+            'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
+            // pytest 기본 옵션 주입(원하면)
+            'PYTEST_ADDOPTS=--timeout=120 --maxfail=1 --durations=10 -vv -s'
           ]) {
             sh '''
               set +e
               . .venv/bin/activate
 
-              # 디버깅용으로 값 존재 여부만 체크(값 자체는 출력 안 함)
+              # 1) .env를 실제 export (dotenv 안 써도 env로 다 읽힘)
+              set -a
+              [ -f .env ] && . ./.env
+              set +a
+
+              # 2) 디버그: 값 존재 여부만 확인 (값 자체는 출력 X)
               [ -z "$QATRACK_USERNAME" ] && echo "[ERR] QATRACK_USERNAME missing" && exit 2 || echo "[OK] QATRACK_USERNAME set"
               [ -z "$QATRACK_PASSWORD" ] && echo "[ERR] QATRACK_PASSWORD missing" && exit 2 || echo "[OK] QATRACK_PASSWORD set"
 
-              # 크로미움/드라이버 경로 지정 (Selenium Manager 우회)
-              export CHROME_BIN=/usr/bin/chromium
-              export WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver
-
-              # 테스트 실행 옵션: 로그 노출, 타임아웃, 리포트
-              pytest -vv -s \
-                --timeout=90 --maxfail=1 --durations=10 \
+              # 3) xvfb로 GUI 세션 제공 (OAuth/팝업 안정화)
+              command -v xvfb-run >/dev/null 2>&1 || apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xvfb
+              xvfb-run -a pytest \
                 --junitxml=reports/junit.xml \
                 --html=reports/report.html --self-contained-html
 
