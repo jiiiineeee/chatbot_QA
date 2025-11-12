@@ -26,59 +26,62 @@ pipeline {
       }
     }
 
-    stage('Test') {
-      steps {
-        withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
-        ]) {
-          withEnv([
-            // 크리덴셜 여러 키로 주입 (코드 어떤 변수명을 쓰든 대비)
-            'QATRACK_USERNAME=${QUSER}',
-            'QATRACK_PASSWORD=${QPASS}',
-            'EMAIL=${QUSER}',
-            'USERNAME=${QUSER}',
-            'USER=${QUSER}',
-            'PASSWORD=${QPASS}',
-
-            // 드라이버/임포트
-            "PYTHONPATH=${WORKSPACE}",
-            'CHROME_BIN=/usr/bin/chromium',
-            'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
-
-            // Pytest 공통 옵션(로그 자세히, 타임아웃)
-            'PYTEST_ADDOPTS=--timeout=120 --maxfail=1 --durations=10 -vv -s --full-trace --capture=tee-sys',
-
-            // 서비스 URL 필요 시 수정
-            'BASE_URL=https://qaproject.elice.io/ai-helpy-chat'
+      stage('Test') {
+        steps {
+          withCredentials([
+            string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+            string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
           ]) {
-            sh '''
-              set +e
-              . .venv/bin/activate
+            withEnv([
+              'QATRACK_USERNAME=${QUSER}',
+              'QATRACK_PASSWORD=${QPASS}',
+              'EMAIL=${QUSER}',
+              'PASSWORD=${QPASS}',
+              "PYTHONPATH=${WORKSPACE}",
+              'CHROME_BIN=/usr/bin/chromium',
+              'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
+              'BASE_URL=https://qaproject.elice.io/ai-helpy-chat'
+            ]) {
+              sh '''
+                set +e
+                . .venv/bin/activate
+                mkdir -p screenshots reports
 
-              # .env 있으면 환경변수로 올리기
-              set -a; [ -f .env ] && . ./.env; set +a
-              [ -z "$QATRACK_USERNAME" ] && echo "[ERR] QATRACK_USERNAME missing" && exit 2 || echo "[OK] QATRACK_USERNAME set"
-              [ -z "$QATRACK_PASSWORD" ] && echo "[ERR] QATRACK_PASSWORD missing" && exit 2 || echo "[OK] QATRACK_PASSWORD set"
+                # ✅ 로그인 확인만 먼저 (스크린샷 저장)
+                xvfb-run -a python - <<'PY'
+      import os, time, sys
+      from selenium import webdriver
+      from selenium.webdriver.chrome.service import Service
+      opts = webdriver.ChromeOptions()
+      opts.add_argument("--no-sandbox")
+      opts.add_argument("--disable-dev-shm-usage")
+      opts.add_argument("--window-size=1920,1080")
+      opts.binary_location = "/usr/bin/chromium"
+      drv = webdriver.Chrome(service=Service("/usr/bin/chromedriver"), options=opts)
+      base = os.getenv("BASE_URL")
+      print("[INFO] Base URL:", base)
+      drv.get(base)
+      time.sleep(2)
+      drv.save_screenshot("screenshots/01_home.png")
+      print("[INFO] URL after open:", drv.current_url)
+      drv.quit()
+      PY
 
-              # 서비스 접근 체크(빠른 실패)
-              echo "[CHECK] curl -I $BASE_URL"
-              curl -I -L --max-redirs 5 --retry 3 --retry-delay 2 "$BASE_URL" || { echo "[ERR] app not reachable"; exit 2; }
+                # ✅ 실제 테스트 실행
+                xvfb-run -a -s "-screen 0 1920x1080x24" \
+                  pytest -vv -s \
+                    --junitxml=reports/junit.xml \
+                    --html=reports/report.html --self-contained-html
 
-              # 테스트 실행 (가상 디스플레이)
-              xvfb-run -a -s "-screen 0 1920x1080x24" \
-                pytest \
-                  --junitxml=reports/junit.xml \
-                  --html=reports/report.html --self-contained-html
-
-              EXIT_CODE=$?
-              set -e
-              exit $EXIT_CODE
-            '''
+                EXIT_CODE=$?
+                set -e
+                exit $EXIT_CODE
+              '''
+            }
           }
         }
       }
-    }
+
   }
 
   post {
