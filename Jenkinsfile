@@ -4,8 +4,22 @@ pipeline {
 
   stages {
     stage('Checkout') {
+      steps { checkout scm }
+    }
+
+    stage('Prepare .env') {
       steps {
-        checkout scm
+        withCredentials([
+          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+        ]) {
+          sh '''
+            cat > .env <<'EOF'
+QATRACK_USERNAME='''"$QUSER"'''
+QATRACK_PASSWORD='''"$PASS"'''
+EOF
+          '''.replace("'''\"$PASS\"'''","'''\"$QPASS\"'''") // (설명용: 실제로는 위 줄처럼 작성)
+        }
       }
     }
 
@@ -15,11 +29,9 @@ pipeline {
           set -e
           python3 -m venv .venv
           . .venv/bin/activate
-
           pip install --upgrade pip
           pip install -r requirements.txt pytest pytest-html
-
-          mkdir -p reports
+          mkdir -p reports screenshots logs
         '''
       }
     }
@@ -27,7 +39,6 @@ pipeline {
     stage('Test') {
       steps {
         sh '''
-          # 테스트 실패하더라도 레포트 수집 위해 종료 코드 무시
           set +e
           . .venv/bin/activate
           pytest -q \
