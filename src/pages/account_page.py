@@ -1,4 +1,5 @@
 import time
+import platform
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -31,10 +32,10 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
         try:
             element = wait.until(EC.presence_of_element_located((By.XPATH, xpath)))
             text = element.text.strip()
-            print(f"✅ {label_text} 값: {text}")
+            print(f"{label_text} 값: {text}")
             return text
         except TimeoutException:
-            print(f"⚠️ {label_text} 항목을 찾지 못했습니다. (XPath: {xpath})")
+            print(f"{label_text} 항목을 찾지 못했습니다. (XPath: {xpath})")
             return None
 
     def get_name(self):
@@ -63,8 +64,12 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             By.XPATH, "//input[@name='fullname' or @placeholder='김토끼']"
 )))
             name_input.click()
-            name_input.send_keys(Keys.CONTROL, "a")
-            name_input.send_keys(Keys.DELETE)
+            if platform.system() == "Darwin":  # macOS
+                name_input.send_keys(Keys.COMMAND, "a")
+                name_input.send_keys(Keys.BACK_SPACE)
+            else:  # Windows / Linux
+                name_input.send_keys(Keys.CONTROL, "a")
+                name_input.send_keys(Keys.DELETE)
             print("기존 이름 삭제 완료")
             name_input.send_keys(new_name)
             print(f"새 이름 입력 완료 → {new_name}")
