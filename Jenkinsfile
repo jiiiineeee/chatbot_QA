@@ -3,21 +3,20 @@ pipeline {
 
   options {
     timestamps()
-    skipDefaultCheckout(true)   // A안: 기본 체크아웃 끄고 아래 stage에서 명시적으로 체크아웃
   }
 
   stages {
 
-    stage('Checkout') {
-      steps {
-        // 프로젝트 SCM과 같은 저장소라면 이 한 줄이면 충분
-        checkout scm
-      }
-    }
+    // stage('Checkout') {
+    //   steps {
+    //     // 프로젝트 SCM과 같은 저장소라면 이 한 줄이면 충분
+    //     checkout scm
+    //   }
+    // }
 
     stage('Install') {
       steps {
-        ansiColor('xterm') {
+        {
           sh '''
             set -e
             PY=/opt/homebrew/bin/python3.14
