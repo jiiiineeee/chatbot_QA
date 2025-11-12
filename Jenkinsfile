@@ -47,27 +47,16 @@ pipeline {
                 . .venv/bin/activate
                 mkdir -p screenshots reports
 
-                # ✅ 로그인 확인만 먼저 (스크린샷 저장)
-                xvfb-run -a python - <<'PY'
-      import os, time, sys
-      from selenium import webdriver
-      from selenium.webdriver.chrome.service import Service
-      opts = webdriver.ChromeOptions()
-      opts.add_argument("--no-sandbox")
-      opts.add_argument("--disable-dev-shm-usage")
-      opts.add_argument("--window-size=1920,1080")
-      opts.binary_location = "/usr/bin/chromium"
-      drv = webdriver.Chrome(service=Service("/usr/bin/chromedriver"), options=opts)
-      base = os.getenv("BASE_URL")
-      print("[INFO] Base URL:", base)
-      drv.get(base)
-      time.sleep(2)
-      drv.save_screenshot("screenshots/01_home.png")
-      print("[INFO] URL after open:", drv.current_url)
-      drv.quit()
-      PY
+                # (A) 접속/리다이렉트 상태만 먼저 찍어두기
+                echo "[CHECK] reachability:"
+                curl -s -L -o /dev/null -w "HTTP=%{http_code} URL=%{url_effective}\n" "$BASE_URL" || true
 
-                # ✅ 실제 테스트 실행
+                # (B) 브라우저 없이 페이지 캡처(무조건 파일 남김)
+                chromium --headless=new --no-sandbox --disable-dev-shm-usage \
+                  --window-size=1920,1080 \
+                  --screenshot=screenshots/01_home.png "$BASE_URL" || true
+
+                # (C) 실제 테스트 실행
                 xvfb-run -a -s "-screen 0 1920x1080x24" \
                   pytest -vv -s \
                     --junitxml=reports/junit.xml \
@@ -81,6 +70,7 @@ pipeline {
           }
         }
       }
+
 
   }
 
