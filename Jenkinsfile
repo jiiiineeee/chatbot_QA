@@ -47,6 +47,7 @@ pipeline {
     stage('Test') {
       steps {
         sh '''
+          export WDM_ARCH=arm64
           set -e
           . .venv/bin/activate
 
