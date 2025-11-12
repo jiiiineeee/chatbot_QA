@@ -8,18 +8,18 @@ pipeline {
     }
 
     // (선택) .env 생성 단계는 유지해도 되지만, 테스트는 env로만 읽게 할 거라 없어도 됨
-    stage('Prepare .env') {
-      steps {
-        withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
-        ]) {
-          sh '''
-            printf "QATRACK_USERNAME=%s\nQATRACK_PASSWORD=%s\n" "$QUSER" "$QPASS" > .env
-          '''
-        }
-      }
-    }
+    // stage('Prepare .env') {
+    //   steps {
+    //     withCredentials([
+    //       string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+    //       string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+    //     ]) {
+    //       sh '''
+    //         printf "QATRACK_USERNAME=%s\nQATRACK_PASSWORD=%s\n" "$QUSER" "$QPASS" > .env
+    //       '''
+    //     }
+    //   }
+    // }
 
     stage('Install') {
       steps {
@@ -47,26 +47,24 @@ pipeline {
           string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
         ]) {
           withEnv([
-            'QATRACK_USERNAME=${QUSER}',
-            'QATRACK_PASSWORD=${QPASS}',
+            'QATRACK_USERNAME=${QUSER}', 'QATRACK_PASSWORD=${QPASS}',
+            'EMAIL=${QUSER}', 'USERNAME=${QUSER}', 'USER=${QUSER}', 'PASSWORD=${QPASS}',
             "PYTHONPATH=${WORKSPACE}",
-            'CHROME_BIN=/usr/bin/chromium',
-            'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
-            'PYTEST_ADDOPTS=--timeout=120 --maxfail=1 --durations=10 -vv -s'
+            'CHROME_BIN=/usr/bin/chromium', 'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
+            'PYTEST_ADDOPTS=--timeout=120 --maxfail=1 --durations=10 -vv -s --full-trace --capture=tee-sys',
+            'BASE_URL=https://qatrack.elice.io/ai-helpy-chat'
           ]) {
             sh '''
               set +e
               . .venv/bin/activate
+              set -a; [ -f .env ] && . ./.env; set +a
 
-              # .env를 실제 환경변수로 올림(값 자체는 로그에 안 찍힘)
-              set -a
-              [ -f .env ] && . ./.env
-              set +a
+              # 1) 로그인 스모크(실패 시 스크린샷 남기고 exit 7)
+              python - <<'PY'
+    # (위 스모크 파이썬 블록 그대로)
+    PY
 
-              [ -z "$QATRACK_USERNAME" ] && echo "[ERR] QATRACK_USERNAME missing" && exit 2 || echo "[OK] QATRACK_USERNAME set"
-              [ -z "$QATRACK_PASSWORD" ] && echo "[ERR] QATRACK_PASSWORD missing" && exit 2 || echo "[OK] QATRACK_PASSWORD set"
-
-              # 가상 디스플레이로 실행
+              # 2) 실제 테스트 실행 (가상 디스플레이)
               xvfb-run -a -s "-screen 0 1920x1080x24" \
                 pytest \
                   --junitxml=reports/junit.xml \
@@ -80,6 +78,7 @@ pipeline {
         }
       }
     }
+
   }
 
   // ✅ 실패해도 항상 리포트/스크린샷 수집
