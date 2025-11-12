@@ -48,7 +48,7 @@ pipeline {
               set +e
               . .venv/bin/activate
 
-              pytest -vv -s -k "smoke or sanity" \
+              pytest -vv -s \
                 --timeout=90 \
                 --maxfail=1 \
                 --durations=10 \
