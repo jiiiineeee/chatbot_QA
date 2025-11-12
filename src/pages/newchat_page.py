@@ -98,7 +98,7 @@ class newChatPage:
         EC.element_to_be_clickable(self.MODAL_TEXT))
         return modal_message.text.strip()
     
-    def wait_for_response(self, timeout: int = 120):
+    def wait_for_response(self, timeout: int = 150):
         try:
             # 답변이 생길 때까지 대기
             WebDriverWait(self.driver, timeout).until(
