@@ -27,6 +27,13 @@ pipeline {
             steps {
                 sh '''
                     set -e
+
+                    # 1) 시스템 패키지: chromium & chromedriver (ARM64용)
+                    apt-get update
+                    DEBIAN_FRONTEND=noninteractive apt-get install -y chromium chromium-driver fonts-liberation
+                    # (참고) chromium: /usr/bin/chromium , chromedriver: /usr/bin/chromedriver
+
+                    # 2) 가상환경 & 파이썬 패키지
                     python3 -m venv .venv
                     . .venv/bin/activate
 
