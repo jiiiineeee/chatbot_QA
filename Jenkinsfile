@@ -99,16 +99,43 @@
 // }
 
 
-stage('Install') {
-    steps {
-        bat '''
-            @echo on
-            echo === Python Path Test ===
-            where python
-            python --version
-            echo === Venv Test ===
-            python -m venv .venv
-            echo === DONE ===
-        '''
+
+pipeline {
+    agent any
+    options { timestamps() }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install') {
+            steps {
+                bat '''
+                    REM ==== Python 가상환경 생성 ====
+                    python -m venv .venv
+
+                    REM ==== 가상환경 활성화 ====
+                    call .venv\\Scripts\\activate
+
+                    REM ==== pip 업그레이드 및 패키지 설치 ====
+                    pip install --upgrade pip
+                    pip install -r requirements.txt pytest-html
+
+                    REM ==== 리포트 폴더 생성 ====
+                    if not exist reports mkdir reports
+                '''
+            }
+        }
+
+        stage('Report') {
+            steps {
+                echo 'No tests executed — skipping JUnit publishing.'
+                archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
+            }
+        }
     }
 }
+
