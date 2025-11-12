@@ -4,7 +4,9 @@ pipeline {
 
     stages {
         stage('Checkout') {
-            steps { checkout scm }
+            steps {
+                checkout scm
+            }
         }
 
         stage('Prepare .env') {
@@ -14,7 +16,8 @@ pipeline {
                     string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
                 ]) {
                     script {
-                        writeFile file: '.env', text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
+                        writeFile file: '.env',
+                                  text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
                     }
                 }
             }
@@ -22,20 +25,43 @@ pipeline {
 
         stage('Install') {
             steps {
-                sh 'set -e; python3 -m venv .venv; . .venv/bin/activate; pip install --upgrade pip; pip install -r requirements.txt pytest pytest-html python-dotenv; mkdir -p reports screenshots logs'
+                sh '''
+                    set -e
+                    python3 -m venv .venv
+                    . .venv/bin/activate
+
+                    pip install --upgrade pip
+                    pip install -r requirements.txt pytest-html python-dotenv
+
+                    mkdir -p reports screenshots logs
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                sh 'set +e; . .venv/bin/activate; pytest -q --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html; EXIT_CODE=$?; set -e; exit $EXIT_CODE'
+                sh '''
+                    # 테스트 실패하더라도 리포트 수집 위해 종료 코드 무시
+                    set +e
+                    . .venv/bin/activate
+
+                    pytest -q \
+                      --junitxml=reports/junit.xml \
+                      --html=reports/report.html --self-contained-html
+
+                    EXIT_CODE=$?
+                    set -e
+                    exit $EXIT_CODE
+                '''
             }
         }
 
         stage('Report') {
             steps {
+                echo 'Publishing reports (if any)'
                 junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-                archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
+                archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                                  fingerprint: true, allowEmptyArchive: true
             }
         }
     }
