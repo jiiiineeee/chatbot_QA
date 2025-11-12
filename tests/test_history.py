@@ -313,3 +313,34 @@ def test_history_012_search_no_results(driver, created_history):
         raise AssertionError(format_error(tc_id, "결과 없음 문구", "표시됨", "표시 안됨"))
 
     time.sleep(2)
+    
+#TC-HISTORY-013
+def test_history_013_search_case_insensitive(driver, created_history):
+    tc_id = "TC-HISTORY-013"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+    page.click_search_sidebar()
+
+    search_keyword = "test"
+    print(f"[STEP] 검색어 입력: {search_keyword}")
+
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.clear()
+    search_input.send_keys(search_keyword)
+
+    try:
+        results = WebDriverWait(driver, 5).until(
+            EC.presence_of_all_elements_located((By.XPATH, "//*[contains(text(), 'TEST_')]"))
+        )
+        assert any("TEST_" in r.text for r in results), format_error(
+            tc_id, "대소문자 구분 없는 검색", "TEST_ 결과 표시", "표시 안됨"
+        )
+        print(f"[PASS] {tc_id} | '{search_keyword}' 검색 시 대소문자 구분 없이 결과 표시 확인")
+    except TimeoutException:
+        raise AssertionError(format_error(tc_id, "검색 결과", "TEST_ 포함 결과", "표시 안됨"))
+
+    time.sleep(2)
+
+
