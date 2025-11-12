@@ -1,7 +1,6 @@
 from datetime import datetime
 import getpass  # 현재 사용자 이름 가져오기
 import time
-import uuid
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -22,14 +21,23 @@ def driver():
     driver.quit()
 
 #TC-HISTORY-001, TC-HISTORY-010~012 시작 전 새 대화 생성 공통
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def created_history(driver):
     page = ChatHistoryPage(driver)
     page.load()
     unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
-    page.click_new_chat()
     page.send_message(unique_message)
-    page.wait_for_history_update(unique_message)
+
+    try:
+        page.wait_for_history_update(unique_message)
+    except AttributeError:
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located(
+                (By.XPATH, f"//*[contains(text(), '{unique_message}')]")
+            )
+        )
+        print(f"[INFO] 임시 wait_for_history_update 대체 동작 완료 → {unique_message}")
+
     print(f"[INFO] created_history fixture 생성 완료 → {unique_message}")
     return unique_message
 
@@ -42,7 +50,6 @@ def test_history_001_create_new_chat(driver):
     count_before = len(page.get_all_histories())
     print(f"대화 전 히스토리 개수: {count_before}")
 
-    page.click_new_chat()
     unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
     page.send_message(unique_message)
 
@@ -204,7 +211,7 @@ def test_history_009_1_delete_history(driver):
     except TimeoutException:
         raise AssertionError(format_error(tc_id, "삭제 메뉴 또는 확인 버튼", "표시됨", "표시 안됨"))
 
-#TC-HISTORY-009-2
+# TC-HISTORY-009-2
 def test_history_009_2_cancel_delete(driver):
     tc_id = "TC-HISTORY-010"
     page = ChatHistoryPage(driver)
@@ -226,5 +233,57 @@ def test_history_009_2_cancel_delete(driver):
 
     after = len(page.get_all_histories())
     assert after == before, format_error(tc_id, "삭제 취소 시 히스토리 유지", before, after)
+    
+# TC-HISTORY-010
+def test_history_010_search_by_keyword(driver, created_history):
+    tc_id = "TC-HISTORY-010"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+    page.click_search_sidebar()
 
-#TC-HISTORY-010
+    search_keyword = "TEST"
+    print(f"[STEP] 검색어 입력 예정: {search_keyword}")
+
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.send_keys(search_keyword)
+    print(f"[STEP] 검색어 '{search_keyword}' 입력 완료")
+
+    WebDriverWait(driver, 5).until(
+        EC.presence_of_element_located((By.XPATH, f"//*[contains(text(), '{search_keyword}')]"))
+    )
+    print(f"[PASS] 검색 결과 '{search_keyword}' 포함 항목 확인 완료")
+    time.sleep(3)
+
+# TC-HISTORY-011
+def test_history_011_search_clear_shows_all(driver, created_history):
+    tc_id = "TC-HISTORY-011"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+    page.click_search_sidebar()
+
+    #검색어 입력
+    search_keyword = "hi"
+    print(f"[STEP] 검색어 입력: {search_keyword}")
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.send_keys(search_keyword)
+    WebDriverWait(driver, 5).until(
+        EC.presence_of_element_located((By.XPATH, f"//*[contains(text(), '{search_keyword}')]"))
+    )
+    print(f"[PASS] 검색어 '{search_keyword}' 입력 후 결과 표시 확인")
+
+    #검색어 제거 (React 인식용 이벤트 포함)
+    page.clear_search_input(search_input)
+    time.sleep(3)
+
+    #전체 목록 복원 확인
+    all_histories = driver.find_elements(By.CSS_SELECTOR, "a[data-index]")
+    count_after_clear = len(all_histories)
+    print(f"[INFO] 검색어 제거 후 히스토리 개수: {count_after_clear}")
+
+    assert count_after_clear > 0, f"[FAIL] {tc_id} | 검색어 제거 후 전체 목록이 표시되지 않음"
+    print(f"[PASS] {tc_id} | 검색어 제거 시 전체 히스토리 목록 복원 확인 완료")
+    time.sleep(3)
