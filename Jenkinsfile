@@ -14,11 +14,11 @@ pipeline {
           string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
         ]) {
           sh '''
-            cat > .env <<'EOF'
+cat > .env <<'EOF'
 QATRACK_USERNAME='''"$QUSER"'''
-QATRACK_PASSWORD='''"$PASS"'''
+QATRACK_PASSWORD='''"$QPASS"'''
 EOF
-          '''.replace("'''\"$PASS\"'''","'''\"$QPASS\"'''") // (설명용: 실제로는 위 줄처럼 작성)
+'''
         }
       }
     }
@@ -26,28 +26,29 @@ EOF
     stage('Install') {
       steps {
         sh '''
-          set -e
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install --upgrade pip
-          pip install -r requirements.txt pytest pytest-html
-          mkdir -p reports screenshots logs
-        '''
+set -e
+python3 -m venv .venv
+. .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt pytest pytest-html python-dotenv
+mkdir -p reports screenshots logs
+'''
       }
     }
 
     stage('Test') {
       steps {
         sh '''
-          set +e
-          . .venv/bin/activate
-          pytest -q \
-            --junitxml=reports/junit.xml \
-            --html=reports/report.html --self-contained-html
-          EXIT_CODE=$?
-          set -e
-          exit $EXIT_CODE
-        '''
+# 실패해도 리포트 수집
+set +e
+. .venv/bin/activate
+pytest -q \
+  --junitxml=reports/junit.xml \
+  --html=reports/report.html --self-contained-html
+EXIT_CODE=$?
+set -e
+exit $EXIT_CODE
+'''
       }
     }
 
@@ -60,7 +61,8 @@ EOF
             echo 'No tests executed — skipping JUnit publishing.'
           }
         }
-        archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
+        archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                          fingerprint: true, allowEmptyArchive: true
       }
     }
   }
