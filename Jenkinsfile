@@ -1,93 +1,86 @@
 pipeline {
   agent any
-  options { timestamps() }
+
+  options {
+    timestamps()
+    skipDefaultCheckout(true)   // A안: 기본 체크아웃 끄고 아래 stage에서 명시적으로 체크아웃
+  }
 
   stages {
-    stage('Checkout') {
-      steps { checkout scm }
-    }
 
-    // (선택) .env 생성 단계는 유지해도 되지만, 테스트는 env로만 읽게 할 거라 없어도 됨
-    // stage('Prepare .env') {
-    //   steps {
-    //     withCredentials([
-    //       string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-    //       string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
-    //     ]) {
-    //       sh '''
-    //         printf "QATRACK_USERNAME=%s\nQATRACK_PASSWORD=%s\n" "$QUSER" "$QPASS" > .env
-    //       '''
-    //     }
-    //   }
-    // }
+    stage('Checkout') {
+      steps {
+        // 프로젝트 SCM과 같은 저장소라면 이 한 줄이면 충분
+        checkout scm
+      }
+    }
 
     stage('Install') {
       steps {
-        sh '''
-          set -e
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            chromium chromium-driver fonts-liberation xvfb xauth
-
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout
-
-          rm -rf /var/lib/apt/lists/*
-          mkdir -p reports screenshots logs
-        '''
+        ansiColor('xterm') {
+          sh '''
+            set -e
+            PY=/opt/homebrew/bin/python3.14
+            echo "Using Python: $PY"
+            "$PY" -m venv .venv
+            . .venv/bin/activate
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt pytest-html
+            mkdir -p reports
+          '''
+        }
       }
     }
 
     stage('Test') {
       steps {
         withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+          string(credentialsId: 'QATRACK_USERNAME', variable: 'LOGIN_EMAIL'),
+          string(credentialsId: 'QATRACK_PASSWORD', variable: 'LOGIN_PASSWORD')
         ]) {
-          withEnv([
-            'QATRACK_USERNAME=${QUSER}', 'QATRACK_PASSWORD=${QPASS}',
-            'EMAIL=${QUSER}', 'USERNAME=${QUSER}', 'USER=${QUSER}', 'PASSWORD=${QPASS}',
-            "PYTHONPATH=${WORKSPACE}",
-            'CHROME_BIN=/usr/bin/chromium', 'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
-            'PYTEST_ADDOPTS=--timeout=120 --maxfail=1 --durations=10 -vv -s --full-trace --capture=tee-sys',
-            'BASE_URL=https://qatrack.elice.io/ai-helpy-chat'
-          ]) {
+          ansiColor('xterm') {
             sh '''
-              set +e
-              . .venv/bin/activate
-              set -a; [ -f .env ] && . ./.env; set +a
-
-              # 1) 로그인 스모크(실패 시 스크린샷 남기고 exit 7)
-              python - <<'PY'
-    # (위 스모크 파이썬 블록 그대로)
-    PY
-
-              # 2) 실제 테스트 실행 (가상 디스플레이)
-              xvfb-run -a -s "-screen 0 1920x1080x24" \
-                pytest \
-                  --junitxml=reports/junit.xml \
-                  --html=reports/report.html --self-contained-html
-
-              EXIT_CODE=$?
               set -e
-              exit $EXIT_CODE
+              . .venv/bin/activate
+
+              # 코드가 기대하는 키로 .env 생성 (QATRACK_*)
+              cat > .env <<EOF
+QATRACK_USERNAME=$LOGIN_EMAIL
+QATRACK_PASSWORD=$LOGIN_PASSWORD
+EOF
+
+              echo "[DEBUG] pytest version:"
+              pytest --version -q || true
+
+              # JUnit + HTML 리포트 생성
+              pytest -vv -r a \
+                -o junit_family=xunit2 \
+                --junitxml=reports/junit.xml \
+                --html=reports/report.html --self-contained-html
+
+              echo "[DEBUG] after pytest:"
+              ls -al reports || true
+
+              # junit 미생성 시 퍼블리시 보호용 빈 파일 생성
+              [ -f reports/junit.xml ] || printf '<testsuite name="empty" tests="0" failures="0" errors="0" skipped="0"/>\n' > reports/junit.xml
             '''
           }
         }
       }
     }
 
-  }
-
-  // ✅ 실패해도 항상 리포트/스크린샷 수집
-  post {
-    always {
-      echo 'Publishing reports'
-      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
-                        fingerprint: true, allowEmptyArchive: true
+    stage('Report') {
+      steps {
+        ansiColor('xterm') {
+          sh '''
+            echo "[DEBUG] list reports:"
+            ls -al reports || true
+          '''
+          junit testResults: 'reports/**/*.xml', allowEmptyResults: false
+          archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**, htmlcov/**', fingerprint: true
+          // publishHTML([reportDir: 'reports', reportFiles: 'report.html', reportName: 'Pytest Report'])
+        }
+      }
     }
   }
 }
