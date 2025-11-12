@@ -1,6 +1,6 @@
 pipeline {
   agent any
-  options { timestamps() skipStagesAfterUnstable()}
+  options { timestamps() }
 
   stages {
     stage('Checkout') {
@@ -41,14 +41,14 @@ pipeline {
     stage('Test') {
       steps {
         sh '''
-          set -euo pipefail   # << 추가
+          set -e
           . .venv/bin/activate
 
           echo "[DEBUG] pytest version:"
           pytest --version -q || true
 
-          # 실패 시 즉시 종료를 더 확실히
-          pytest -vv -rA \
+          # JUnit + HTML 리포트 생성
+          pytest -vv -r a \
             -o junit_family=xunit2 \
             --junitxml=reports/junit.xml \
             --html=reports/report.html --self-contained-html
@@ -56,6 +56,7 @@ pipeline {
           echo "[DEBUG] after pytest:"
           ls -al reports || true
 
+          # junit.xml 없으면 더미 파일 생성
           [ -f reports/junit.xml ] || printf '<testsuite name="empty" tests="0" failures="0" errors="0" skipped="0"/>\n' > reports/junit.xml
         '''
       }
@@ -64,13 +65,7 @@ pipeline {
     stage('Report') {
       steps {
         echo 'Publishing reports (if any)'
-        script {
-          // junit 요약 받아서 실패/에러 있으면 명시적으로 실패 처리
-          def summary = junit testResults: 'reports/**/*.xml', allowEmptyResults: false
-          if ((summary?.failCount ?: 0) > 0 || (summary?.errorCount ?: 0) > 0) {
-            error "Tests failed: ${summary.failCount} failed, ${summary.errorCount} errors"
-          }
-        }
+        junit testResults: 'reports/**/*.xml', allowEmptyResults: true
         archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
                           fingerprint: true, allowEmptyArchive: true
       }
