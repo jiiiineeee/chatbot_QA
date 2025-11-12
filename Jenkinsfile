@@ -1,85 +1,92 @@
 pipeline {
   agent any
-
-  options {
-    timestamps()
-  }
+  options { timestamps() }
 
   stages {
-
-    // stage('Checkout') {
-    //   steps {
-    //     // 프로젝트 SCM과 같은 저장소라면 이 한 줄이면 충분
-    //     checkout scm
-    //   }
-    // }
+    stage('Checkout') {
+      steps { checkout scm }
+    }
 
     stage('Install') {
       steps {
-        {
-          sh '''
-            set -e
-            PY=/opt/homebrew/bin/python3.14
-            echo "Using Python: $PY"
-            "$PY" -m venv .venv
-            . .venv/bin/activate
-            python -m pip install --upgrade pip
-            pip install -r requirements.txt pytest-html
-            mkdir -p reports
-          '''
-        }
+        sh '''
+          set -e
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            chromium chromium-driver fonts-liberation xvfb xauth curl
+
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --upgrade pip
+          pip install -r requirements.txt pytest-html pytest-timeout
+
+          rm -rf /var/lib/apt/lists/*
+          mkdir -p reports screenshots logs
+        '''
       }
     }
 
     stage('Test') {
       steps {
         withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'LOGIN_EMAIL'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'LOGIN_PASSWORD')
+          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
         ]) {
-          ansiColor('xterm') {
+          withEnv([
+            // 크리덴셜 여러 키로 주입 (코드 어떤 변수명을 쓰든 대비)
+            'QATRACK_USERNAME=${QUSER}',
+            'QATRACK_PASSWORD=${QPASS}',
+            'EMAIL=${QUSER}',
+            'USERNAME=${QUSER}',
+            'USER=${QUSER}',
+            'PASSWORD=${QPASS}',
+
+            // 드라이버/임포트
+            "PYTHONPATH=${WORKSPACE}",
+            'CHROME_BIN=/usr/bin/chromium',
+            'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
+
+            // Pytest 공통 옵션(로그 자세히, 타임아웃)
+            'PYTEST_ADDOPTS=--timeout=120 --maxfail=1 --durations=10 -vv -s --full-trace --capture=tee-sys',
+
+            // 서비스 URL 필요 시 수정
+            'BASE_URL=https://qaproject.elice.io/ai-helpy-chat'
+          ]) {
             sh '''
-              set -e
+              set +e
               . .venv/bin/activate
 
-              # 코드가 기대하는 키로 .env 생성 (QATRACK_*)
-              cat > .env <<EOF
-QATRACK_USERNAME=$LOGIN_EMAIL
-QATRACK_PASSWORD=$LOGIN_PASSWORD
-EOF
+              # .env 있으면 환경변수로 올리기
+              set -a; [ -f .env ] && . ./.env; set +a
+              [ -z "$QATRACK_USERNAME" ] && echo "[ERR] QATRACK_USERNAME missing" && exit 2 || echo "[OK] QATRACK_USERNAME set"
+              [ -z "$QATRACK_PASSWORD" ] && echo "[ERR] QATRACK_PASSWORD missing" && exit 2 || echo "[OK] QATRACK_PASSWORD set"
 
-              echo "[DEBUG] pytest version:"
-              pytest --version -q || true
+              # 서비스 접근 체크(빠른 실패)
+              echo "[CHECK] curl -I $BASE_URL"
+              curl -I -L --max-redirs 5 --retry 3 --retry-delay 2 "$BASE_URL" || { echo "[ERR] app not reachable"; exit 2; }
 
-              # JUnit + HTML 리포트 생성
-              pytest -vv -r a \
-                -o junit_family=xunit2 \
-                --junitxml=reports/junit.xml \
-                --html=reports/report.html --self-contained-html
+              # 테스트 실행 (가상 디스플레이)
+              xvfb-run -a -s "-screen 0 1920x1080x24" \
+                pytest \
+                  --junitxml=reports/junit.xml \
+                  --html=reports/report.html --self-contained-html
 
-              echo "[DEBUG] after pytest:"
-              ls -al reports || true
-
-              # junit 미생성 시 퍼블리시 보호용 빈 파일 생성
-              [ -f reports/junit.xml ] || printf '<testsuite name="empty" tests="0" failures="0" errors="0" skipped="0"/>\n' > reports/junit.xml
+              EXIT_CODE=$?
+              set -e
+              exit $EXIT_CODE
             '''
           }
         }
       }
     }
+  }
 
-    stage('Report') {
-      steps {
-        ansiColor('xterm') {
-          sh '''
-            echo "[DEBUG] list reports:"
-            ls -al reports || true
-          '''
-          junit testResults: 'reports/**/*.xml', allowEmptyResults: false
-          archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**, htmlcov/**', fingerprint: true
-          // publishHTML([reportDir: 'reports', reportFiles: 'report.html', reportName: 'Pytest Report'])
-        }
-      }
+  post {
+    always {
+      echo 'Publishing reports'
+      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                        fingerprint: true, allowEmptyArchive: true
     }
   }
 }
