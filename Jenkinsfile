@@ -10,29 +10,32 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Install Python & Dependencies') {
             steps {
-                bat """
-                python --version
-                pip --version
+                sh '''
+                    set -e
 
-                python -m venv .venv
-                .venv\\Scripts\\activate
+                    apt-get update
+                    apt-get install -y python3 python3-venv python3-pip
 
-                pip install --upgrade pip
-                pip install -r requirements.txt pytest pytest-html
-                """
+                    python3 -m venv .venv
+                    . .venv/bin/activate
+
+                    pip install --upgrade pip
+                    pip install -r requirements.txt pytest pytest-html
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                bat """
-                .venv\\Scripts\\activate
+                sh '''
+                    set -e
+                    . .venv/bin/activate
 
-                mkdir reports
-                pytest --html=reports/report.html --self-contained-html
-                """
+                    mkdir -p reports
+                    pytest --html=reports/report.html --self-contained-html
+                '''
             }
         }
 
