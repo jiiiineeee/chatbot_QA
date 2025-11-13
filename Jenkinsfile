@@ -50,6 +50,29 @@ pipeline {
       }
     }
 
+    stage('Test') {
+      steps {
+        sh '''
+          set -e
+          . .venv/bin/activate
+          pytest --html=reports/pytest-report.html --self-contained-html
+        '''
+      }
+
+      post {
+        always {
+          publishHTML(target: [
+            reportDir: 'reports',
+            reportFiles: 'pytest-report.html',
+            reportName: 'Pytest HTML Report',
+            allowMissing: false,
+            alwaysLinkToLastBuild: true,
+            keepAll: true
+          ])
+        }
+      }
+    }
+
     stage('Report') {
       steps {
         echo 'No tests executed — skipping JUnit publishing.'
