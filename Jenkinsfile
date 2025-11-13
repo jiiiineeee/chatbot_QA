@@ -113,29 +113,47 @@ pipeline {
 
         stage('Install') {
             steps {
-                bat '''
-                    REM ==== Python 가상환경 생성 ====
+                powershell '''
+                    # 파워셸 에러 시 즉시 중단
+                    $ErrorActionPreference = "Stop"
+
+                    Write-Host "=== Creating virtual environment ==="
                     python -m venv .venv
 
-                    REM ==== 가상환경 활성화 ====
-                    call .venv\\Scripts\\activate
-
-                    REM ==== pip 업그레이드 및 패키지 설치 ====
+                    Write-Host "=== Activating virtual environment and installing ==="
+                    & .\\.venv\\Scripts\\Activate.ps1
                     pip install --upgrade pip
                     pip install -r requirements.txt pytest-html
 
-                    REM ==== 리포트 폴더 생성 ====
-                    if not exist reports mkdir reports
+                    Write-Host "=== Creating reports folder ==="
+                    if (!(Test-Path reports)) { New-Item -ItemType Directory -Path reports | Out-Null }
+
+                    Write-Host "=== Installation complete ==="
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                powershell '''
+                    $ErrorActionPreference = "Stop"
+                    & .\\.venv\\Scripts\\Activate.ps1
+
+                    pytest tests\\test_account.py `
+                           --html=reports\\report.html `
+                           --self-contained-html `
+                           --maxfail=1 --durations=10
                 '''
             }
         }
 
         stage('Report') {
             steps {
-                echo 'No tests executed — skipping JUnit publishing.'
-                archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
+                echo 'Archiving test reports...'
+                archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                                  fingerprint: true,
+                                  allowEmptyArchive: true
             }
         }
     }
 }
-

@@ -1,10 +1,10 @@
 import time
 from selenium.webdriver.support import expected_conditions as EC
-from src.pages.newchat_page import newChatPage
+from src.pages.newchat_page import NewChatPage
 from src.utils.helpers import login
 
 def run_chat_flow(driver, menu_text: str, message: str):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
     login(driver)
     time.sleep(5)
     page.click_plus_button()
@@ -41,7 +41,7 @@ def test_newchat_004_ppt(driver):
 # 파일 업로드
 
 def test_NEWCHAT_014_file_upload(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -60,7 +60,7 @@ def test_NEWCHAT_014_file_upload(driver):
 )
     
 def test_NEWCHAT_015_multi_file_upload(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -76,7 +76,7 @@ def test_NEWCHAT_015_multi_file_upload(driver):
     f"실제결과: '{text}'" )
 
 def test_NEWCHAT_016_file_allow(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
     
     login(driver)
     time.sleep(5)
@@ -165,7 +165,7 @@ def test_NEWCHAT_023_google_search(driver):
 # 채팅 기본 기능
 
 def feedback_setting(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -226,7 +226,7 @@ def test_NEWCHAT_028_feedback_cancle(driver):
 )
     
 def test_NEWCHAT_029_chat_edit(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -245,7 +245,7 @@ def test_NEWCHAT_029_chat_edit(driver):
 )
     
 def test_NEWCHAT_029_01_chat_edit_cancel(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
