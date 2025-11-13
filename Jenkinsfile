@@ -39,6 +39,11 @@ pipeline {
       steps {
         sh '''
           set -e
+          apt-get update
+          apt-get install -y wget unzip fontconfig
+          apt-get install -y chromium-browser
+          apt-get install -y chromium-chromedriver
+
           python3 -m venv .venv
           . .venv/bin/activate
 
