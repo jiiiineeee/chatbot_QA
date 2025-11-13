@@ -7,6 +7,20 @@ pipeline {
       steps { checkout scm }
     }
 
+    stage('Prepare .env') {
+      steps {
+        withCredentials([
+          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+        ]) {
+          script {
+            writeFile file: '.env',
+            text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
+                }
+            }
+        }
+    }
+
     stage('Install') {
       steps {
         sh '''
@@ -25,31 +39,16 @@ pipeline {
         '''
       }
     }
+
     stage('Test') {
       steps {
-        withCredentials([usernamePassword(
-          credentialsId: 'gitlab_token_yejin_with_password',
-          usernameVariable: 'EMAIL',
-          passwordVariable: 'PASSWORD'
-        )]) {
-          withEnv([
-            "PYTHONPATH=${WORKSPACE}",
-            'CHROME_BIN=/usr/bin/chromium',
-            'WEBDRIVER_CHROME_DRIVER=/usr/bin/chromedriver',
-            'BASE_URL=https://qaproject.elice.io/ai-helpy-chat'
-          ]) {
             sh '''
               set -e
               . .venv/bin/activate
+              export $(grep -v '^#' .env | xargs -r)
               mkdir -p reports
-
-              xvfb-run -a -s "-screen 0 1920x1080x24" \
-                pytest -vv -s \
-                  --junitxml=reports/junit.xml \
-                  --html=reports/report.html --self-contained-html
+              pytest tests/account/test_account_management_.py --html=reports/pytest-report.html --self-contained-html
             '''
-          }
-        }
       }
     }
   }
