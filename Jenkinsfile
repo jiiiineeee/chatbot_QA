@@ -10,13 +10,11 @@ pipeline {
             }
         }
 
-        stage('Install Python & Dependencies') {
+        stage('Setup Python Env') {
             steps {
                 sh '''
-                    set -e
-
-                    apt-get update
-                    apt-get install -y python3 python3-venv python3-pip
+                    python3 --version
+                    pip3 --version
 
                     python3 -m venv .venv
                     . .venv/bin/activate
@@ -30,7 +28,6 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''
-                    set -e
                     . .venv/bin/activate
 
                     mkdir -p reports
