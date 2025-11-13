@@ -39,10 +39,16 @@ pipeline {
       steps {
         sh '''
           set -e
+
+          export DEBIAN_FRONTEND=noninteractive
+
           apt-get update
-          apt-get install -y wget unzip fontconfig
-          apt-get install -y chromium-browser
-          apt-get install -y chromium-chromedriver
+          apt-get install -y --no-install-recommends \
+              chromium \
+              chromium-driver \
+              wget \
+              unzip \
+              fontconfig
 
           python3 -m venv .venv
           . .venv/bin/activate
