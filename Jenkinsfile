@@ -47,7 +47,7 @@ pipeline {
           . .venv/bin/activate
 
           pip install --upgrade pip
-          pip install -r requirements.txt pytest-html
+          pip install -r requirements.txt pytest-html pytest-xdist
 
           mkdir -p reports
         '''
@@ -63,7 +63,7 @@ pipeline {
           export QATRACK_USERNAME=$QATRACK_CREDENTIALS_USR
           export QATRACK_PASSWORD=$QATRACK_CREDENTIALS_PSW
 
-          pytest --html=reports/pytest-report.html --self-contained-html
+          pytest -n auto --html=reports/pytest-report.html --self-contained-html
         '''
       }
 
