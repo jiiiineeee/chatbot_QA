@@ -195,25 +195,20 @@ class AgentPage:
         except (NoSuchElementException, StaleElementReferenceException):
             raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
 
-    def is_error_snackbar_visible(self, timeout=5):
+    def wait_for_and_get_error_snackbar_text(self, timeout=10):
         try:
-            short_wait = WebDriverWait(self.driver, timeout)
-            short_wait.until(
+            snackbar = WebDriverWait(self.driver, timeout).until(
                 EC.visibility_of_element_located(self.ERROR_SNACKBAR)
             )
-            return True
-        except TimeoutException:
-            return False
 
-    def get_error_snackbar_text(self, timeout=5):
-        try:
-            short_wait = WebDriverWait(self.driver, timeout)
-            snackbar = short_wait.until(
-                EC.visibility_of_element_located(self.ERROR_SNACKBAR)
+            WebDriverWait(self.driver, timeout).until(
+                lambda driver: snackbar.text.strip() != ""
             )
+
             return snackbar.text
+
         except TimeoutException:
-            return None
+            return ""
 
     def search_agent(self, search_term):
         try:

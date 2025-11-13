@@ -122,13 +122,8 @@ def test_agent_010_delete_default_agent_fails(driver):
 
     agent_page.click_delete_agent_by_title(agent_name_to_delete)
 
-    assert agent_page.is_error_snackbar_visible(), \
-        format_error(tcid,
-                     "기본 에이전트 삭제 시 에러 스낵바가 표시되지 않음",
-                     "에러 스낵바가 화면에 표시되어야 함",
-                     "에러 스낵바가 표시되지 않음")
+    actual_error_message = agent_page.wait_for_and_get_error_snackbar_text()
 
-    actual_error_message = agent_page.get_error_snackbar_text()
     assert expected_error_message in actual_error_message, \
         format_error(tcid,
                      "에러 스낵바의 텍스트가 올바르지 않음",
