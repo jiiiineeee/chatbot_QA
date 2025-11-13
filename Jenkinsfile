@@ -1,5 +1,9 @@
 pipeline {
-    agent any
+    agent {
+        docker {
+            image 'python:3.10'
+        }
+    }
     options { timestamps() }
 
     stages {
@@ -14,11 +18,9 @@ pipeline {
             steps {
                 sh '''
                     set -e
+                    python3 --version
 
-                    PY=$(which python3)
-                    echo "Using Python: $PY"
-
-                    $PY -m venv .venv
+                    python3 -m venv .venv
                     . .venv/bin/activate
 
                     python -m pip install --upgrade pip
@@ -34,7 +36,6 @@ pipeline {
                     . .venv/bin/activate
 
                     mkdir -p reports
-
                     pytest --html=reports/report.html --self-contained-html
                 '''
             }
