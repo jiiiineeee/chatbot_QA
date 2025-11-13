@@ -134,7 +134,7 @@ def test_account_019_3_google(driver):
     page.new_page()
 
     google = WebDriverWait(driver, 15).until(
-        EC.presence_of_element_located((By.XPATH, "//h1[@id='headingText']//span[text()='로그인']"))
+        EC.presence_of_element_located((By.ID, "identifierId"))
     )
     assert google.is_displayed(),"[TC-ACCOUNT-019-3] google 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
@@ -262,6 +262,11 @@ def test_account_021_preferlanguage(driver):
     )
     assert message_element.is_displayed(),"[TC-ACCOINT-21] 메세지 출력 실패, 선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함,메세지가 출력되지 않음 " 
     # 언어설정 초기화(한국어)
+    # 메세지 사라질때까지 대기
+    # 메시지가 사라질 때까지 대기
+    WebDriverWait(driver, 10).until(
+    EC.invisibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
+    )
     language.click()
     korean_option = WebDriverWait(driver, 10).until(
     EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='ko-KR']"))
