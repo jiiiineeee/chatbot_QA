@@ -28,7 +28,7 @@ pipeline {
     stage('Test') {
       steps {
         withCredentials([usernamePassword(
-          credentialsId: 'qaproject_login',
+          credentialsId: 'gitlab_token_yejin_with_password',
           usernameVariable: 'EMAIL',
           passwordVariable: 'PASSWORD'
         )]) {
