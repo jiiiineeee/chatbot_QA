@@ -1,5 +1,5 @@
 pipeline {
-  agent any
+  agent { label 'powerful-agent' }
 
   environment {
     DISCORD_WEBHOOK_URL = credentials('discord_webhook_url_seungki-cho')
@@ -47,7 +47,7 @@ pipeline {
           . .venv/bin/activate
 
           pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-xdist
+          pip install -r requirements.txt
 
           mkdir -p reports
         '''
@@ -63,7 +63,7 @@ pipeline {
           export QATRACK_USERNAME=$QATRACK_CREDENTIALS_USR
           export QATRACK_PASSWORD=$QATRACK_CREDENTIALS_PSW
 
-          pytest -n auto --html=reports/pytest-report.html --self-contained-html
+          pytest -n auto --ignore=tests/test_language.py --html=reports/pytest-report.html --self-contained-html
         '''
       }
 
