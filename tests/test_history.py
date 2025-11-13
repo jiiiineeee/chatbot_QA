@@ -1,5 +1,4 @@
 from datetime import datetime
-import getpass  # 현재 사용자 이름 가져오기
 import time
 import pytest
 from selenium import webdriver
