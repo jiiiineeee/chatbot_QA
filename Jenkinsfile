@@ -3,6 +3,7 @@ pipeline {
 
   environment {
     DISCORD_WEBHOOK_URL = credentials('discord_webhook_url_seungki-cho')
+    QATRACK_CREDENTIALS = credentials('elice_seungki-cho')
   }
 
   options { timestamps() }
@@ -66,6 +67,10 @@ pipeline {
         sh '''
           set -e
           . .venv/bin/activate
+
+          export QATRACK_USERNAME=$QATRACK_CREDENTIALS_USR
+          export QATRACK_PASSWORD=$QATRACK_CREDENTIALS_PSW
+
           pytest --html=reports/pytest-report.html --self-contained-html
         '''
       }
