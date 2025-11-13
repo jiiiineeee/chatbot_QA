@@ -13,15 +13,18 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''
+                    apt-get update
+                    apt-get install -y python3 python3-pip
+
                     python3 --version
                     pip3 --version
 
-                    pip install --upgrade pip
-                    pip install -r requirements.txt
+                    pip3 install --upgrade pip
+                    pip3 install -r requirements.txt
 
                     mkdir -p reports
 
-                    pytest --html=reports/report.html --self-contained-html
+                    python3 -m pytest --html=reports/report.html --self-contained-html
                 '''
             }
         }
