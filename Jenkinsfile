@@ -1,9 +1,5 @@
 pipeline {
-    agent {
-        docker {
-            image 'python:3.10'
-        }
-    }
+    agent any
     options { timestamps() }
 
     stages {
@@ -14,16 +10,18 @@ pipeline {
             }
         }
 
-        stage('Install') {
+        stage('Install Python & Dependencies') {
             steps {
                 sh '''
                     set -e
-                    python3 --version
+
+                    apt-get update
+                    apt-get install -y python3 python3-venv python3-pip
 
                     python3 -m venv .venv
                     . .venv/bin/activate
 
-                    python -m pip install --upgrade pip
+                    pip install --upgrade pip
                     pip install -r requirements.txt pytest pytest-html
                 '''
             }
@@ -43,7 +41,6 @@ pipeline {
 
         stage('Report') {
             steps {
-                echo "Archiving reports..."
                 archiveArtifacts artifacts: 'reports/**', fingerprint: true, allowEmptyArchive: true
             }
         }
