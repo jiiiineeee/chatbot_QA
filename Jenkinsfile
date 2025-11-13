@@ -11,12 +11,6 @@ pipeline {
         }
 
         stage('Test') {
-            agent {
-                docker {
-                    image 'python:3.10'
-                    args '-u root'
-                }
-            }
             steps {
                 sh '''
                     python3 --version
