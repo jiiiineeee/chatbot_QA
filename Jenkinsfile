@@ -1,32 +1,50 @@
 pipeline {
-  agent any
-  options { timestamps() }
+    agent any
+    options { timestamps() }
 
-  stages {
-    stage('Checkout') {
-      steps { checkout scm }
-    }
+    stages {
 
-    stage('Install') {
-      steps {
-        sh '''
-          set -e
-          PY=/opt/homebrew/bin/python3.14
-          "$PY" -m venv .venv
-          . .venv/bin/activate
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt pytest-html
-          mkdir -p reports
-        '''
-      }
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install') {
+            steps {
+                sh '''
+                    set -e
+
+                    PY=$(which python3)
+                    echo "Using Python: $PY"
+
+                    $PY -m venv .venv
+                    . .venv/bin/activate
+
+                    python -m pip install --upgrade pip
+                    pip install -r requirements.txt pytest pytest-html
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''
+                    set -e
+                    . .venv/bin/activate
+
+                    mkdir -p reports
+
+                    pytest --html=reports/report.html --self-contained-html
+                '''
+            }
+        }
+
+        stage('Report') {
+            steps {
+                echo "Archiving reports..."
+                archiveArtifacts artifacts: 'reports/**', fingerprint: true, allowEmptyArchive: true
+            }
+        }
     }
-    
-    stage('Report') {
-      steps {
-        echo 'No tests executed — skipping JUnit publishing.'
-        // 산출물(있으면)만 보관
-        archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
-      }
-    }
-}
 }
