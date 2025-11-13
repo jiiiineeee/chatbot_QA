@@ -1,20 +1,29 @@
-import logging
+import pytest
+from selenium import webdriver
 from src.pages.account_page import AccountPage
 from src.utils.helpers import login
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
+import time
 
-
-logger = logging.getLogger(__name__)
+@pytest.fixture
+def driver():
+    options = webdriver.ChromeOptions()
+    options.add_argument("--start-maximized")
+    driver = webdriver.Chrome(options=options)
+    yield driver
+    driver.quit()
     
 # 계정관리 페이지 접근 함수
 def go_to_account_page(driver):
     login(driver)
     page = AccountPage(driver)
     page.open_profile_menu()
+    time.sleep(3)
     page.click_account()
+    time.sleep(3)
     return page
 
 #TC-ACCOUNT-016 계정보안기능(2단계인증)
@@ -26,6 +35,7 @@ def test_account_016_security(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[text()='2단계 인증 설정']"))
     ).click() #2단계 인증설정 버튼 클릭
+    time.sleep(5)
     
     # QR코드창 생성확인
     QRcode = WebDriverWait(driver, 10).until(
@@ -42,6 +52,7 @@ def test_account_017_phone(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r3:' and text()='휴대폰 인증']"))
     ).click() #휴대폰인증 버튼 클릭
+    time.sleep(5)
 
     try:
         iframe_locator = (By.CSS_SELECTOR, "iframe.imp-frame-danal-certification")
@@ -53,10 +64,10 @@ def test_account_017_phone(driver):
             EC.presence_of_element_located((By.XPATH, "//button[@id='btnPass']"))
         )
         assert Cellphone.is_displayed()
-        logger.info("[TC-ACCOUNT-017] 휴대폰 인증 페이지 표시 확인 성공")
+        print("휴대폰 인증 페이지 확인")
     except (TimeoutException, AssertionError):
         driver.save_screenshot("./screenshots/TC_ACCOUNT_17.png")
-        logger.error("[TC-ACCOUNT-017] 휴대폰 인증 페이지 표시 확인 실패. TC_ACCOUNT_17.png 스크린샷 확인")
+        print("[TC-ACCOUNT-017] 휴대폰 인증 페이지 표시 확인 실패. 스크린샷 확인")
         raise
     finally:
         driver.switch_to.default_content()   
@@ -70,6 +81,7 @@ def test_account_018_nice(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//button[@id=':r4:' and text()='공동인증서 인증']"))
     ).click() #공동인증서 버튼 클릭
+    time.sleep(5)
     #공동인증서인증 창 확인
     page.new_page() 
     try:
@@ -77,10 +89,9 @@ def test_account_018_nice(driver):
             EC.presence_of_element_located((By.XPATH, "//img[@alt='NICE 아이디']"))
         )
         assert nice.is_displayed()
-        logger.info("[TC-ACCOUNT-018] 공동인증서 인증 페이지 표시 확인 성공")
     except (TimeoutException, AssertionError):
         driver.save_screenshot("./screenshots/TC_ACCOUNT_18.png")
-        logger.error("[TC-ACCOUNT-018] 공동인증서 인증 페이지 표시 확인 실패. TC_ACCOUNT_18.png 스크린샷 확인")
+        print("[TC-ACCOUNT-018] 공동인증서 인증 페이지 표시 확인 실패. 스크린샷 확인")
         raise
     
 #TC-ACCOUNT-019-1 (kakao)계정 연결하기
@@ -92,6 +103,7 @@ def test_account_019_1_kakao(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='카카오']/ancestor::li//button[text()='연결하기']"))
     ).click() #(카카오)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (카카오)연결하기 창 생성확인
     page.new_page()
@@ -111,6 +123,7 @@ def test_account_019_2_naver(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='네이버']/ancestor::li//button[text()='연결하기']"))
     ).click() #(네이버)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (네이버)연결하기 창 생성
     page.new_page()
@@ -129,12 +142,13 @@ def test_account_019_3_google(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='구글']/ancestor::li//button[text()='연결하기']"))
     ).click() #(구글)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (구글)연결하기 창 생성
     page.new_page()
 
     google = WebDriverWait(driver, 15).until(
-        EC.presence_of_element_located((By.ID, "identifierId"))
+        EC.presence_of_element_located((By.XPATH, "//h1[@id='headingText']//span[text()='로그인']"))
     )
     assert google.is_displayed(),"[TC-ACCOUNT-019-3] google 연결하기 검증실패, 버튼을 클릭하였으나 새로운 창이 생성되지 않음"
 
@@ -147,6 +161,7 @@ def test_account_019_4_apple(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='애플']/ancestor::li//button[text()='연결하기']"))
     ).click() #(애플)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (애플)연결하기 창 생성
     page.new_page()
@@ -165,6 +180,7 @@ def test_account_019_5_github(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='깃허브']/ancestor::li//button[text()='연결하기']"))
     ).click() #(깃허브)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (깃허브)연결하기 창 생성
     page.new_page()
@@ -183,6 +199,7 @@ def test_account_019_6_facebook(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='페이스북']/ancestor::li//button[text()='연결하기']"))
     ).click() #(페이스북)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (페이스북)연결하기 창 생성
     page.new_page()
@@ -201,6 +218,7 @@ def test_account_019_7_whalespace(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='웨일스페이스']/ancestor::li//button[text()='연결하기']"))
     ).click() #(웨일스페이스)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (웨일스페이스)연결하기 창 생성
     page.new_page()
@@ -219,6 +237,7 @@ def test_account_019_8_microsoft(driver):
     WebDriverWait(driver, 10).until(
         EC.presence_of_element_located((By.XPATH, "//p[text()='마이크로소프트']/ancestor::li//button[text()='연결하기']"))
     ).click() #(마이크로소프트)연결하기 버튼 클릭
+    time.sleep(5)
     
     # (마이크로소프트)연결하기 창 생성
     page.new_page()
@@ -240,6 +259,7 @@ def test_account_020_promonoti(driver):
     message_element = WebDriverWait(driver, 5).until(
     EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
     )
+    time.sleep(3)
     assert message_element.is_displayed(),"[TC-ACCOINT-20] 메세지 출력 실패, 토글클릭 후 설정이 적용되었다는 메세지가 출력되어야 함,메세지가 출력되지 않음 " 
      
 #TC-ACCOUNT-021 선호 언어 선택 기능 검증
@@ -260,15 +280,11 @@ def test_account_021_preferlanguage(driver):
     message_element = WebDriverWait(driver, 5).until(
     EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
     )
+    time.sleep(3)
     assert message_element.is_displayed(),"[TC-ACCOINT-21] 메세지 출력 실패, 선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함,메세지가 출력되지 않음 " 
     # 언어설정 초기화(한국어)
-    # 메세지 사라질때까지 대기
-    # 메시지가 사라질 때까지 대기
-    WebDriverWait(driver, 10).until(
-    EC.invisibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
-    )
     language.click()
     korean_option = WebDriverWait(driver, 10).until(
     EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='ko-KR']"))
     )
-    korean_option.click()                                                                                                               
+    korean_option.click()                                    
