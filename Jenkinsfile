@@ -43,8 +43,8 @@ pipeline {
 
           export DEBIAN_FRONTEND=noninteractive
 
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          apt-get update
+          apt-get install -y --no-install-recommends \
               python3 \
               python3-venv \
               chromium \
