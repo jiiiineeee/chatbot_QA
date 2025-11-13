@@ -10,7 +10,7 @@ from selenium import webdriver
 def driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1920,1080")
-    # options.add_argument("--headless")
+    options.add_argument("--headless")
     driver = webdriver.Chrome(options=options)
     driver.implicitly_wait(5)
     yield driver
