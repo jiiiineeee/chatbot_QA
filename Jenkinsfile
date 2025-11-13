@@ -42,14 +42,14 @@ pipeline {
           set -e
 
           export DEBIAN_FRONTEND=noninteractive
-
-          apt-get update
-          apt-get install -y --no-install-recommends \
-              chromium \
-              chromium-driver \
-              wget \
-              unzip \
-              fontconfig
+//
+//           apt-get update
+//           apt-get install -y --no-install-recommends \
+//               chromium \
+//               chromium-driver \
+//               wget \
+//               unzip \
+//               fontconfig
 
           python3 -m venv .venv
           . .venv/bin/activate
