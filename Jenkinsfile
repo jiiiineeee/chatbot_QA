@@ -1,5 +1,5 @@
 pipeline {
-  agent any
+  agent { label 'powerful-agent' }
   options { timestamps() }
 
   stages {
@@ -25,16 +25,10 @@ pipeline {
       steps {
         sh '''
           set -e
-          apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            chromium chromium-driver fonts-liberation xvfb xauth curl
-
           python3 -m venv .venv
           . .venv/bin/activate
           pip install --upgrade pip
           pip install -r requirements.txt pytest-html pytest-timeout
-
-          rm -rf /var/lib/apt/lists/*
           mkdir -p reports screenshots logs
         '''
       }
