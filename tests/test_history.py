@@ -11,14 +11,6 @@ from src.pages.history_page import ChatHistoryPage
 from src.utils.helpers import format_error
 
 
-@pytest.fixture
-def driver():
-    options = webdriver.ChromeOptions()
-    options.add_argument("--start-maximized")
-    driver = webdriver.Chrome(options=options)
-    yield driver
-    driver.quit()
-
 #TC-HISTORY-001, TC-HISTORY-010~012 시작 전 새 대화 생성 공통
 @pytest.fixture(scope="function")
 def created_history(driver):
