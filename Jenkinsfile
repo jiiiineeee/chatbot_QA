@@ -10,27 +10,23 @@ pipeline {
             }
         }
 
-        stage('Setup Python Env') {
+        stage('Test') {
+            agent {
+                docker {
+                    image 'python:3.10'
+                    args '-u root'
+                }
+            }
             steps {
                 sh '''
                     python3 --version
                     pip3 --version
 
-                    python3 -m venv .venv
-                    . .venv/bin/activate
-
                     pip install --upgrade pip
-                    pip install -r requirements.txt pytest pytest-html
-                '''
-            }
-        }
-
-        stage('Test') {
-            steps {
-                sh '''
-                    . .venv/bin/activate
+                    pip install -r requirements.txt
 
                     mkdir -p reports
+
                     pytest --html=reports/report.html --self-contained-html
                 '''
             }
@@ -38,7 +34,7 @@ pipeline {
 
         stage('Report') {
             steps {
-                archiveArtifacts artifacts: 'reports/**', fingerprint: true, allowEmptyArchive: true
+                archiveArtifacts artifacts: 'reports/**', fingerprint: true
             }
         }
     }
