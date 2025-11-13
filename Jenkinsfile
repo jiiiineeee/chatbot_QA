@@ -41,7 +41,7 @@ pipeline {
               . .venv/bin/activate
               export $(grep -v '^#' .env | xargs -r)
               mkdir -p reports
-              pytest tests/account/test_account_management_.py --html=reports/pytest-report.html --self-contained-html
+              pytest tests/account/test_account_management.py --html=reports/pytest-report.html --self-contained-html
             '''
       }
     }
