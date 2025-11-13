@@ -63,7 +63,7 @@ pipeline {
           export QATRACK_USERNAME=$QATRACK_CREDENTIALS_USR
           export QATRACK_PASSWORD=$QATRACK_CREDENTIALS_PSW
 
-          pytest tests/test_agent_page.py --html=reports/pytest-report.html --self-contained-html
+          pytest --html=reports/pytest-report.html --self-contained-html
         '''
       }
 
