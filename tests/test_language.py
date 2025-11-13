@@ -38,7 +38,6 @@ def test_lang_004_005_006_profile_modal_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -78,7 +77,6 @@ def test_lang_010_011_012_agent_explorer_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -132,7 +130,6 @@ def test_lang_013_014_015_my_agent_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -167,7 +164,6 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -236,7 +232,6 @@ def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code):
     agent_name = f"TC-016-018 Delete Test {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     switcher = LanguageSwitcher(driver)
     time.sleep(0.5)
     switcher.change_language(lang_code)
@@ -287,7 +282,6 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
     time.sleep(0.5)
@@ -338,7 +332,6 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -376,7 +369,6 @@ def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)

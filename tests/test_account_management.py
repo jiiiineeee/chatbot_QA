@@ -14,7 +14,6 @@ from src.utils.helpers import login, format_error
 # TC-ACCOUNT-002
 def test_account_002_info_display(driver):
     login(driver)
-    time.sleep(1)
     account_page = AccountPage(driver)
     account_page.load()
 
@@ -48,7 +47,6 @@ def test_account_002_info_display(driver):
 ])
 def test_account_003_to_007_edit_name(driver, case_name, new_name):
     login(driver)
-    time.sleep(1)
     account_page = AccountPage(driver)
     account_page.load()
 
@@ -120,7 +118,6 @@ def test_account_003_to_007_edit_name(driver, case_name, new_name):
 def test_account_008_invalid_email(driver, invalid_email):
     #TC-ACCOUNT-008: 잘못된 이메일 형식 시 인증메일 발송 버튼 비활성화 확인
     login(driver)
-    time.sleep(1)
     account_page = AccountPage(driver)
     account_page.load()
 
@@ -139,7 +136,6 @@ def test_account_008_invalid_email(driver, invalid_email):
 # TC-ACCOUNT-009
 def test_account_009_valid_phone(driver):
     login(driver)
-    time.sleep(3)
     page = AccountPage(driver)
     page.load()
 
@@ -156,7 +152,6 @@ def test_account_009_valid_phone(driver):
 # TC-ACCOUNT-010
 def test_account_010_duplicate_phone(driver):
     login(driver)
-    time.sleep(3)
     page = AccountPage(driver)
     page.load()
 
@@ -179,7 +174,6 @@ def test_account_010_duplicate_phone(driver):
 # TC-ACCOUNT-011
 def test_account_011_invalid_input_phone(driver):
     login(driver)
-    time.sleep(3)
     page = AccountPage(driver)
     page.load()
 
@@ -197,7 +191,6 @@ def test_account_011_invalid_input_phone(driver):
 # TC-ACCOUNT-012(자동 하이픈 변환 검증)
 def test_account_012_auto_hyphen_phone(driver):
     login(driver)
-    time.sleep(3)
     page = AccountPage(driver)
     page.load()
     
@@ -215,7 +208,6 @@ def test_account_012_auto_hyphen_phone(driver):
 def test_account_management_013_1_valid_password(driver):
     from src.utils.helpers import login
     login(driver)
-    time.sleep(2)
 
     page = AccountPage(driver)
     page.load()
@@ -232,7 +224,6 @@ def test_account_management_013_1_valid_password(driver):
 def test_account_management_013_2_invalid_password_format(driver):
     from src.utils.helpers import login
     login(driver)
-    time.sleep(2)
 
     page = AccountPage(driver)
     page.load()

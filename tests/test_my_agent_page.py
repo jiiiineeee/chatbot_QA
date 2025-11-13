@@ -13,7 +13,6 @@ def TCID(num):
 def test_agent_001_check_default_agents(driver):
     tcid = TCID(1)
     login(driver)
-    time.sleep(0.5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -48,7 +47,6 @@ def test_agent_001_check_default_agents(driver):
 def test_my_agent_002_1_edit_interaction(driver):
     tcid = TCID(2)
     login(driver)
-    time.sleep(0.5)
 
     agent_name = f"TC-002 Agent {int(time.time())}"
     _create_agent_with_all_features(driver, agent_name)
@@ -68,7 +66,6 @@ def test_my_agent_002_2_delete_interaction(driver):
     agent_name = f"TC-002 Delete Test {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     _create_agent_with_all_features(driver, agent_name)
 
     my_agent_page = MyAgentPage(driver)
@@ -98,7 +95,6 @@ def test_my_agent_002_2_delete_interaction(driver):
 def test_my_agent_007_create_button_disabled(driver):
     tcid = TCID(7)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -114,7 +110,6 @@ def test_my_agent_007_create_button_disabled(driver):
 def test_my_agent_008_create_button_and_modal(driver):
     tcid = TCID(8)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -144,7 +139,6 @@ def test_my_agent_009_modal_cancel(driver):
     test_agent_name = "My Test Agent"
 
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -183,7 +177,6 @@ def test_my_agent_009_modal_cancel(driver):
 def test_my_agent_011_validate_name_required(driver):
     tcid = TCID(11)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -204,7 +197,6 @@ def test_my_agent_011_validate_name_required(driver):
 def test_my_agent_012_validate_rules_required(driver):
     tcid = TCID(12)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -229,7 +221,6 @@ def test_my_agent_013_preview_realtime_ui(driver):
     test_starter = "My Preview Starter"
 
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -260,7 +251,6 @@ def test_my_agent_013_preview_realtime_ui(driver):
 def test_my_agent_014_add_single_starter(driver):
     tcid = TCID(14)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -279,7 +269,6 @@ def test_my_agent_014_add_single_starter(driver):
 def test_my_agent_015_add_multiple_starters(driver):
     tcid = TCID(15)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -307,7 +296,6 @@ def test_my_agent_015_add_multiple_starters(driver):
 def test_my_agent_016_delete_starter(driver):
     tcid = TCID(16)
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -341,7 +329,6 @@ def test_my_agent_017_save_and_verify_all_settings(driver):
     starter_2 = "Starter 2"
 
     login(driver)
-    time.sleep(0.5)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -436,7 +423,6 @@ def test_my_agent_018_feature_web_search(driver):
     agent_name = f"TC-018 Web Search {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     _create_agent_with_all_features(driver, agent_name)
 
     my_agent_page = MyAgentPage(driver)
@@ -459,7 +445,6 @@ def test_my_agent_019_feature_web_browsing(driver):
     agent_name = f"TC-019 Web Browsing {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     _create_agent_with_all_features(driver, agent_name)
 
     my_agent_page = MyAgentPage(driver)
@@ -482,7 +467,6 @@ def test_my_agent_020_feature_code_execution(driver):
     agent_name = f"TC-020 Code Exec {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     _create_agent_with_all_features(driver, agent_name)
 
     my_agent_page = MyAgentPage(driver)
@@ -505,7 +489,6 @@ def test_my_agent_021_feature_image_generation(driver):
     agent_name = f"TC-021 Image Gen {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     _create_agent_with_all_features(driver, agent_name)
 
     my_agent_page = MyAgentPage(driver)
@@ -530,7 +513,6 @@ def _get_asset_path(file_name):
 def test_my_agent_022_profile_image_upload(driver):
     tcid = TCID(22)
     login(driver)
-    time.sleep(0.5)
 
 
     agent_builder_page = MyAgentPage(driver).click_create_agent_button()
@@ -552,7 +534,6 @@ def test_my_agent_023_knowledge_file_upload(driver):
     file_name = "frog.png"
 
     login(driver)
-    time.sleep(0.5)
 
     agent_builder_page = MyAgentPage(driver).click_create_agent_button()
     agent_builder_page.wait_for_form_to_load()

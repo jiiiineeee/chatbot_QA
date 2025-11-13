@@ -6,7 +6,6 @@ from src.utils.helpers import login
 def run_chat_flow(driver, menu_text: str, message: str):
     page = newChatPage(driver)
     login(driver)
-    time.sleep(5)
     page.click_plus_button()
     page.click_menu(menu_text)
     page.enter_message(message)
@@ -44,7 +43,6 @@ def test_NEWCHAT_014_file_upload(driver):
     page = newChatPage(driver)
 
     login(driver)
-    time.sleep(5)
 
     page.upload_file("TC양식예시.png")
     page.enter_message("사진에 첨부한것처럼 TC양식 저렇게 작성했는데 더 보충할게 있을까?")
@@ -63,7 +61,6 @@ def test_NEWCHAT_015_multi_file_upload(driver):
     page = newChatPage(driver)
 
     login(driver)
-    time.sleep(5)
 
     page.multi_upload_files()
     text = page.get_modal_text()
@@ -79,8 +76,7 @@ def test_NEWCHAT_016_file_allow(driver):
     page = newChatPage(driver)
     
     login(driver)
-    time.sleep(5)
-    
+
     page.upload_file("파일_확장자_테스트용4.exe")
     text = page.get_modal_text()
     
@@ -168,8 +164,7 @@ def feedback_setting(driver):
     page = newChatPage(driver)
 
     login(driver)
-    time.sleep(5)
-    
+
     page.enter_message("안녕")
     page.click_chat_submit()
     page.positive_feedback_click()
@@ -229,8 +224,7 @@ def test_NEWCHAT_029_chat_edit(driver):
     page = newChatPage(driver)
 
     login(driver)
-    time.sleep(5)
-    
+
     if not page.check_chat_history():
         page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
         
@@ -248,8 +242,7 @@ def test_NEWCHAT_029_01_chat_edit_cancel(driver):
     page = newChatPage(driver)
 
     login(driver)
-    time.sleep(5)
-    
+
     if not page.check_chat_history():
         page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
         
