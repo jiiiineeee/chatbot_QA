@@ -43,9 +43,10 @@ pipeline {
 
           export DEBIAN_FRONTEND=noninteractive
 
-          apt-get update
-          sudo apt-get install -y python3 python3-venv
-          apt-get install -y --no-install-recommends \
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+              python3 \
+              python3-venv \
               chromium \
               chromium-driver \
               wget \
