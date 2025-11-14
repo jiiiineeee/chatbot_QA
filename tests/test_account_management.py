@@ -1,6 +1,8 @@
 import sys, os, time, pytest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+import platform
+
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
@@ -37,16 +39,15 @@ def test_account_002_info_display(driver):
         driver.save_screenshot("debug_page.png")
         raise
 
-
-#TC-ACCOUNT-003~007
+#TC-ACCOUNT-003~006
 @pytest.mark.parametrize("case_name, new_name", [
     ("TC-ACCOUNT-003", "엘리스"),                
     ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),                
     ("TC-ACCOUNT-005", "!!!!!"),                
-    ("TC-ACCOUNT-006", "나의이름은테스터입니다"),  
-    ("TC-ACCOUNT-007", " "),                    
-])
-def test_account_003_to_007_edit_name(driver, case_name, new_name):
+    ("TC-ACCOUNT-006", "나의이름은테스터입니다")
+ ])
+
+def test_account_003_to_006_edit_name(driver, case_name, new_name):
     login(driver)
     time.sleep(1)
     account_page = AccountPage(driver)
@@ -54,36 +55,14 @@ def test_account_003_to_007_edit_name(driver, case_name, new_name):
 
     before_name = account_page.get_name()
     print(f"기존 이름: {before_name}")
-
-    # 공백 입력 시 저장 버튼 비활성화만 확인 후 종료 (PASS 처리)
-    if new_name.strip() == "":
-        print("공백 입력 테스트 시작 (버튼 비활성화 확인)")
-        edit_button = WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable((By.XPATH,
-            "//tr[td[normalize-space()='이름']]//button[@type='button']"))
-        )
-        edit_button.click()
-
-        name_input = WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.XPATH, "//input[@name='fullname']"))
-        )
-            
-        save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
-        disabled = save_button.get_attribute("disabled")
-        assert disabled is not None, \
-            format_error("TC-ACCOUNT-003", "공백 입력 시 버튼 활성화 오류", "비활성화", "활성화")
-        print("공백 입력 시 버튼 비활성화 정상 동작")
-        return  # 공백 케이스 PASS 후 종료
-
-    # 공백이 아닌 경우: 이름 변경 수행
+    
     account_page.edit_name(new_name)
     after_name = account_page.get_current_name()
 
     assert after_name == new_name, \
-        format_error("TC-ACCOUNT-003", "이름 변경 실패", new_name, after_name)
+        format_error("case_name", "이름 변경 실패", new_name, after_name)
     print(f"이름 변경 성공: '{before_name}' → '{after_name}'")
 
-    #rollback (원래 이름 복구)
     if after_name != before_name:
         try:
             print("테스트 종료 후 이름 복구 중...")
@@ -100,7 +79,7 @@ def test_account_003_to_007_edit_name(driver, case_name, new_name):
             rollback_name = account_page.get_current_name()
 
             assert rollback_name == before_name, \
-                format_error("TC-ACCOUNT-003", "복구 실패", before_name, rollback_name)
+                format_error("case_name", "복구 실패", before_name, rollback_name)
             print(f"이름 복구 완료: '{rollback_name}' 로 되돌림")
 
         except Exception as e:
@@ -108,6 +87,41 @@ def test_account_003_to_007_edit_name(driver, case_name, new_name):
     else:
         print("이름이 변경되지 않아 복구 불필요.")
         
+        
+#TC-ACCOUNT-007
+def test_account_007_edit_name_blank(driver):
+    login(driver)
+    time.sleep(1)
+    account_page = AccountPage(driver)
+    account_page.load()
+
+    edit_button = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((By.XPATH,
+        "//tr[td[normalize-space()='이름']]//button"))
+    )
+    edit_button.click()
+
+    name_input = WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[@name='fullname']"))
+    )
+
+    name_input.click()
+
+    if platform.system() == "Darwin":
+        name_input.send_keys(Keys.COMMAND, "a")
+        name_input.send_keys(Keys.BACK_SPACE)
+    else:
+        name_input.send_keys(Keys.CONTROL, "a")
+        name_input.send_keys(Keys.DELETE)
+
+    current_value = name_input.get_attribute("value")
+
+    save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
+    disabled = save_button.get_attribute("disabled")
+
+    assert disabled is not None, \
+        format_error("TC-ACCOUNT-007", "공백 입력 시 버튼 활성화됨", "비활성화", "활성화")
+
 
 ##TC-ACCOUNT-008
 @pytest.mark.parametrize("invalid_email", [
@@ -162,7 +176,6 @@ def test_account_011_invalid_input_phone(driver):
 
     page.set_phone_input("테스트!@#")
 
-    # 숫자 이외 입력 시 입력 차단됨.
     current_val = page.get_phone_value()
     assert current_val == "", format_error(
         "TC-ACCOUNT-011",
@@ -197,7 +210,7 @@ def test_account_management_013_1_valid_password(driver):
     page = AccountPage(driver)
     page.load()
 
-    is_enabled = page.edit_password_fields("dkssud1234!!", "dkssud1234!!")
+    is_enabled = page.edit_password_fields("xptmxm1234!!", "xptmxm1234!!")
     assert is_enabled, format_error(
         "TC-ACCOUNT-013_1",
         "유효한 비밀번호 입력 후 완료 버튼이 활성화되지 않음",
