@@ -41,8 +41,9 @@ pipeline {
               . .venv/bin/activate
               export $(grep -v '^#' .env | xargs -r)
               mkdir -p reports
-              pytest -q --disable-warnings -r fE tests/test_newchat.py \
-              --html=reports/pytest-report.html --self-contained-html
+              pytest -vv --disable-warnings -r fE tests/test_newchat.py \
+                --html=reports/pytest-report.html --self-contained-html \
+                --durations=0 | tee reports/pytest-console.txt
             '''
       }
     }
