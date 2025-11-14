@@ -9,10 +9,7 @@ from selenium.common.exceptions import ElementNotInteractableException,TimeoutEx
 
 class newChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
-    MESSAGE_INPUT = (
-    By.XPATH,
-    "//textarea[not(@aria-hidden='true') and contains(@placeholder,'메시지를 입력하세요...')]"
-)
+    MESSAGE_INPUT = (By.CSS_SELECTOR, '#message-composer textarea:not([aria-hidden])')
     CHAT_SUBMIT_BUTTON = (By.ID, "chat-submit")
     ANSWER = (By.CSS_SELECTOR,"div.ai-message div.prose div.leading-7")
     MODAL_TEXT = (By.CSS_SELECTOR, "[data-title]")
@@ -201,7 +198,8 @@ class newChatPage:
             )
             content_value = content_input.get_attribute("value").strip()
             return subject_value and content_value
-        except TimeoutException:
+        except Exception as e:
+            print("실패:", repr(e))
             return False
         
     def check_deep_search_running(self):
@@ -211,6 +209,19 @@ class newChatPage:
             self.wait.until(
                 EC.visibility_of_element_located(
                     (self.DEEP_RESEARCH_RUNNING)
+                )
+            )
+            return True
+        except TimeoutException:
+            return False
+        
+    def check_deep_search_cancle_running(self):
+        self.wait.until(EC.visibility_of_element_located(self.DEEP_RESTART_CANCLE_BUTTON)).click()
+            
+        try:
+            self.wait.until(
+                EC.visibility_of_element_located(
+                    (self.CANCELLED_RUNNING)
                 )
             )
             return True
@@ -265,20 +276,7 @@ class newChatPage:
             return answer.text
 
         except Exception:
-            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.")         
-        
-    def check_deep_search_cancle_running(self):
-        self.wait.until(EC.visibility_of_element_located(self.DEEP_RESTART_CANCLE_BUTTON)).click()
-            
-        try:
-            self.wait.until(
-                EC.visibility_of_element_located(
-                    (self.CANCELLED_RUNNING)
-                )
-            )
-            return True
-        except TimeoutException:
-            return False
+            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.")
         
     # 구글 검색
     
