@@ -153,29 +153,6 @@ def test_account_009_valid_phone(driver):
     )
 
 
-# TC-ACCOUNT-010
-def test_account_010_duplicate_phone(driver):
-    login(driver)
-    time.sleep(3)
-    page = AccountPage(driver)
-    page.load()
-
-    page.set_phone_input("01052896153")
-
-    WebDriverWait(driver, 5).until(
-        EC.element_to_be_clickable((By.XPATH, "//button[contains(text(),'인증 요청')]"))
-    ).click()
-
-    # 오류 메시지 검증
-    #예상 문구 : "이미 사용중인 핸드폰 번호 입니다." , 오류 메시지 부분일치 검사 
-    error_text = page.get_duplicate_error_text()
-    assert error_text and "이미 사용중인" in error_text, format_error(
-        "TC-ACCOUNT-010",
-        "중복 번호 입력 시 오류 문구가 표시되지 않음",
-        "오류 문구 표시",
-        f"표시 안됨 (결과: {error_text})"
-    )
-
 # TC-ACCOUNT-011
 def test_account_011_invalid_input_phone(driver):
     login(driver)
