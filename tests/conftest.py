@@ -10,6 +10,7 @@ def driver():
     options = Options()
 
     os_name = platform.system()
+    print("[DEBUG] platform.system():", os_name)
 
     # macOS or Windows (개발자 로컬 환경)
     if os_name in ["Windows", "Darwin"]:
