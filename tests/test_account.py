@@ -286,8 +286,8 @@ def test_account_021_languagereset(driver):
     WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable((By.CSS_SELECTOR, "div[data-menu-id='locale_setting']"))
     ).click()                               
-    language_button = WebDriverWait(driver, 15).until(
+    WebDriverWait(driver, 15).until(
     EC.element_to_be_clickable((By.XPATH, "//p[text()='한국어(대한민국)']"))
-    )
-    language_button.click()
+    ).click()
+    driver.refresh()
     
