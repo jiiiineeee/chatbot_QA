@@ -32,7 +32,7 @@ pipeline {
         
                     if not exist reports mkdir reports
 
-                    pytest tests/test_account.management.py --html=reports/report.html --self-contained-html
+                    pytest tests/test_account_management.py --html=reports/report.html --self-contained-html
                 """
             }
         }
