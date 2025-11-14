@@ -7,8 +7,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
-
-
     
 # 계정관리 페이지 접근 함수
 def go_to_account_page(driver):
@@ -255,10 +253,27 @@ def test_account_021_preferlanguage(driver):
     message_element = WebDriverWait(driver, 5).until(
     EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
     )
-    assert message_element.is_displayed(),format_error("TC-ACCOINT-21","선호 언어 선택 기능 검증실패","선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함","메세지가 출력되지 않음" )
     # 언어설정 초기화(한국어)
     language.click()
     korean_option = WebDriverWait(driver, 10).until(
     EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='ko-KR']"))
     )
-    korean_option.click()                                    
+    korean_option.click()
+    assert message_element.is_displayed(),format_error("TC-ACCOINT-21","선호 언어 선택 기능 검증실패","선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함","메세지가 출력되지 않음" )
+    
+# #언어 초기화용 코드    
+# def test_account_021_languagereset(driver):
+#     login(driver)
+#     """프로필 이미지를 클릭해 메뉴 열기"""
+#     WebDriverWait(driver, 10).until(
+#     EC.element_to_be_clickable((By.CSS_SELECTOR, "button.MuiAvatar-root.MuiAvatar-circular"))
+#     ).click()
+#     # 메뉴가 열릴 때까지 기다림
+#     WebDriverWait(driver, 10).until(
+#         EC.element_to_be_clickable((By.CSS_SELECTOR, "div[data-menu-id='locale_setting']"))
+#     ).click()                               
+#     language_button = WebDriverWait(driver, 15).until(
+#     EC.element_to_be_clickable((By.XPATH, "//p[text()='한국어(대한민국)']"))
+#     )
+#     language_button.click()
+    

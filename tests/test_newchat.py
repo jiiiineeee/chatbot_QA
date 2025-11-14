@@ -32,7 +32,9 @@ def test_newchat_004_ppt(driver):
     page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
     answer = page.create_ppt_response()
     response = answer
-    assert "🎉 프레젠테이션 생성이 완료되었습니다!" in response , format_error(
+    assert any(msg in response for msg in [
+        "🎉 프레젠테이션 생성이 완료되었습니다!",
+        "🎉 Presentation generation completed!"]),format_error(
     "\n[TC-NEWCHAT-004] ",
     "오류: PPT가 생성되지 않음.\n",
     "예상결과: PPT를 생성해야 함.\n",
