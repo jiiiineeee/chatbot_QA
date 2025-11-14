@@ -82,6 +82,7 @@ class ChatHistoryPage:
             first_history = histories[0]
 
             ActionChains(self.driver).move_to_element(first_history).perform()
+            time.sleep(0.5) #5번 중 1번은 세 점 버튼이 아니라 대화내용 클릭해서 대기 추가
             print("첫 번째 히스토리에 마우스오버 완료")
 
             ellipsis_btn = self.wait.until(
@@ -139,4 +140,53 @@ class ChatHistoryPage:
         except TimeoutException:
             print("공백 입력 후 저장 버튼이 사라짐 → 정상 동작으로 간주")
 
+    def click_search_sidebar(self):
+        try:
+            search_button = self.wait.until(
+                EC.element_to_be_clickable(
+                    (By.XPATH, "//div[@role='button']//span[contains(text(), '검색')]")
+                )
+            )
+            self.driver.execute_script("arguments[0].scrollIntoView(true);", search_button)
+            time.sleep(0.5)
+            self.driver.execute_script("arguments[0].click();", search_button)
+            print("[STEP] 좌측 사이드바의 '검색' 버튼 클릭 완료")
 
+            WebDriverWait(self.driver, 8).until(
+                EC.visibility_of_element_located(
+                    (By.XPATH, "//input[contains(@placeholder, '대화 검색')]")
+                )
+            )
+            print("[PASS] 검색 모달창 표시 확인")
+
+        except TimeoutException:
+            print("[ERROR] '검색' 버튼 클릭 또는 모달 표시 실패")
+            raise
+        
+    from selenium.webdriver.common.keys import Keys
+
+    def clear_search_input(self, element):
+        driver = self.driver
+        try:
+            element.clear()
+            time.sleep(0.3)
+            print("[INFO] clear() 실행 완료")
+
+            # React 상태 갱신을 위한 input/change 이벤트 강제 트리거
+            driver.execute_script("""
+                const el = arguments[0];
+                const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+                nativeInputValueSetter.call(el, "");  // 진짜 사용자 입력처럼 value 세팅
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            """, element)
+
+            print("[INFO] input/change 이벤트 트리거 완료")
+            time.sleep(1)
+
+            #커서 focus 강제 유지 (UI가 다시 렌더링되도록)
+            driver.execute_script("arguments[0].focus();", element)
+            print("[INFO] focus 복원 완료")
+
+        except Exception as e:
+            print(f"[ERROR] clear_search_input 실패: {e}")

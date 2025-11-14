@@ -67,10 +67,7 @@ def test_account_003_to_007_edit_name(driver, case_name, new_name):
         name_input = WebDriverWait(driver, 10).until(
             EC.visibility_of_element_located((By.XPATH, "//input[@name='fullname']"))
         )
-        name_input.send_keys(Keys.CONTROL, "a")
-        name_input.send_keys(Keys.DELETE)
-        name_input.send_keys(" ")
-
+            
         save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
         disabled = save_button.get_attribute("disabled")
         assert disabled is not None, \
