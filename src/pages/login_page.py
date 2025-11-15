@@ -1,4 +1,3 @@
-# src/pages/login_page.py
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
