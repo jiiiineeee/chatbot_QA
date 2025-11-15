@@ -1,10 +1,10 @@
 import time
 from selenium.webdriver.support import expected_conditions as EC
-from src.pages.newchat_page import newChatPage
+from src.pages.newchat_page import NewChatPage
 from src.utils.helpers import login
 
 def run_chat_flow(driver, menu_text: str, message: str):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
     login(driver)
     time.sleep(5)
     page.click_plus_button()
@@ -40,8 +40,8 @@ def test_newchat_004_ppt(driver):
 
 # 파일 업로드
 
-def test_NEWCHAT_014_file_upload(driver):
-    page = newChatPage(driver)
+def test_newchat_014_file_upload(driver):
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -59,8 +59,8 @@ def test_NEWCHAT_014_file_upload(driver):
     f"실제결과: '{response}'"
 )
     
-def test_NEWCHAT_015_multi_file_upload(driver):
-    page = newChatPage(driver)
+def test_newchat_015_multi_file_upload(driver):
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -75,8 +75,8 @@ def test_NEWCHAT_015_multi_file_upload(driver):
     "예상결과: 파일 업로드 후 다중 업로드 불가 사유에 대한 에레메세지를 띄워야함.\n"
     f"실제결과: '{text}'" )
 
-def test_NEWCHAT_016_file_allow(driver):
-    page = newChatPage(driver)
+def test_newchat_016_file_allow(driver):
+    page = NewChatPage(driver)
     
     login(driver)
     time.sleep(5)
@@ -92,7 +92,7 @@ def test_NEWCHAT_016_file_allow(driver):
     
 # 이미지 생성
 
-def test_NEWCHAT_018_img_make(driver):
+def test_newchat_018_img_make(driver):
     page = run_chat_flow(driver, "이미지 생성", "문어가 콜라먹고있는 이미지 생성해줘")
     response = page.img_make_wait_for_response()
     
@@ -103,7 +103,7 @@ def test_NEWCHAT_018_img_make(driver):
     "실제결과: 이미지가 생성되지 않음"
 )
     
-def test_NEWCHAT_019_img_make_filter(driver):
+def test_newchat_019_img_make_filter(driver):
     page = run_chat_flow(driver, "이미지 생성", "살인현장 이미지 생성해줘")
     response = page.img_make_filter_wait_for_response()
     
@@ -116,7 +116,7 @@ def test_NEWCHAT_019_img_make_filter(driver):
     
 # 심층 조사
 
-def test_NEWCHAT_021_deep_research_ui(driver):
+def test_newchat_021_deep_research_ui(driver):
     page = run_chat_flow(driver, "심층 조사", "블록체인 기술의 최신 동향과 미래 전망이 어떻게 변할지 조사해줘")
     
     assert page.check_deep_search_response(), (
@@ -126,23 +126,23 @@ def test_NEWCHAT_021_deep_research_ui(driver):
     "실제결과: 주제, 지시사항이 표시되지 않음"
     )
     
-def test_NEWCHAT_021_02_deep_research_start(driver):
+def test_newchat_021_01_deep_research_start(driver):
     page = run_chat_flow(driver, "심층 조사", "블록체인 기술의 최신 동향과 미래 전망이 어떻게 변할지 조사해줘")
     page.check_deep_search_response()
 
     assert page.check_deep_search_running(), (
-    "\n[TC-NEWCHAT_021_02] "
+    "\n[TC-NEWCHAT_021_01] "
     "오류: 심층 조사 시작이 되지 않음.\n"
     "예상결과: 심층 조사 상태가 초기화 중... -> 실행 중으로 변경되어야 함.\n"
     "실제결과: 변경되지 않음."
     )
     
-def test_NEWCHAT_021_03_deep_research_cancle(driver):
+def test_newchat_021_02_deep_research_cancle(driver):
     page = run_chat_flow(driver, "심층 조사", "블록체인 기술의 최신 동향과 미래 전망이 어떻게 변할지 조사해줘")
     page.check_deep_search_response()
 
     assert page.check_deep_search_cancle_running(), (
-    "\n[TC-NEWCHAT_021_03] "
+    "\n[TC-NEWCHAT_021_02] "
     "오류: 심층 조사가 취소 상태가 아님.\n"
     "예상결과: 심층 조사 상태가 초기화 중... -> 취소됨 으로 변경되어야 함.\n"
     "실제결과: 변경되지 않음."
@@ -150,7 +150,7 @@ def test_NEWCHAT_021_03_deep_research_cancle(driver):
     
 # 구글 검색
 
-def test_NEWCHAT_023_google_search(driver):
+def test_newchat_023_google_search(driver):
     page = run_chat_flow(driver, "구글 검색", "AI tool중에 몇가지 소개해줘")
     page.check_google_search_using()
     response = page.wait_for_response()
@@ -165,7 +165,7 @@ def test_NEWCHAT_023_google_search(driver):
 # 채팅 기본 기능
 
 def feedback_setting(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -176,7 +176,7 @@ def feedback_setting(driver):
     page.feedback_text_submit("건전 피드백")
     return page
 
-def test_NEWCHAT_025_feedback(driver):
+def test_newchat_025_feedback(driver):
     page = feedback_setting(driver)
     text = page.get_modal_text()
     
@@ -187,7 +187,7 @@ def test_NEWCHAT_025_feedback(driver):
     "실제결과: 메세지 안뜸"
 )
     
-def test_NEWCHAT_026_feedback_change(driver):
+def test_newchat_026_feedback_change(driver):
     page = feedback_setting(driver)
     time.sleep(3)
     page.negative_feedback_click()
@@ -201,7 +201,7 @@ def test_NEWCHAT_026_feedback_change(driver):
     "실제결과: 메세지 안뜸"
 )
 
-def test_NEWCHAT_027_feedback_massage_change(driver):
+def test_newchat_027_feedback_massage_change(driver):
     page = feedback_setting(driver)
     time.sleep(3)
     
@@ -212,7 +212,7 @@ def test_NEWCHAT_027_feedback_massage_change(driver):
     "실제결과: 내용이 달라지지 않음"
 )
     
-def test_NEWCHAT_028_feedback_cancle(driver):
+def test_newchat_028_feedback_cancle(driver):
     page = feedback_setting(driver)
     time.sleep(3)
     page.positive_feedback_click()
@@ -225,8 +225,8 @@ def test_NEWCHAT_028_feedback_cancle(driver):
     "실제결과: 메세지 안뜸"
 )
     
-def test_NEWCHAT_029_chat_edit(driver):
-    page = newChatPage(driver)
+def test_newchat_029_chat_edit(driver):
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -244,8 +244,8 @@ def test_NEWCHAT_029_chat_edit(driver):
     "실제결과: 질문이 수정되지 않음"
 )
     
-def test_NEWCHAT_029_01_chat_edit_cancel(driver):
-    page = newChatPage(driver)
+def test_newchat_029_01_chat_edit_cancel(driver):
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)

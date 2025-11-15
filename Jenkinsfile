@@ -41,9 +41,9 @@ pipeline {
               . .venv/bin/activate
               export $(grep -v '^#' .env | xargs -r)
               mkdir -p reports
-              pytest -vv --disable-warnings -r fE tests/
-              --html=reports/pytest-report.html 
-              --self-contained-html
+              pytest -vv --disable-warnings -r fE tests \
+              --html=reports/pytest-report.html \
+              --self-contained-html \
               --durations=0
             '''
       }
@@ -54,8 +54,7 @@ pipeline {
     always {
       echo 'Publishing reports'
       junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
-                        fingerprint: true, allowEmptyArchive: true
+      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
     }
   }
 }

@@ -7,7 +7,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import ElementNotInteractableException,TimeoutException
 
-class newChatPage:
+class NewChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
     MESSAGE_INPUT = (By.CSS_SELECTOR, '#message-composer textarea:not([aria-hidden])')
     CHAT_SUBMIT_BUTTON = (By.ID, "chat-submit")
