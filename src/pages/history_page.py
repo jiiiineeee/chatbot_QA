@@ -1,10 +1,10 @@
 import time
 import platform
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 from src.utils.helpers import login
 
@@ -160,7 +160,6 @@ class ChatHistoryPage:
         except TimeoutException:
             print("[ERROR] '검색' 버튼 클릭 또는 모달 표시 실패")
             raise
-        
         
     def clear_search_input(self, element):
         driver = self.driver

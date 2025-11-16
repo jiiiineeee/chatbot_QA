@@ -170,7 +170,7 @@ def test_history_008_edit_name_blank(driver):
     
 # TC-HISTORY-009-1
 def test_history_009_1_delete_history(driver):
-    tc_id = "TC-HISTORY-009"
+    tc_id = "TC-HISTORY-009-1"
     page = ChatHistoryPage(driver)
     page.load()
 
@@ -204,7 +204,7 @@ def test_history_009_1_delete_history(driver):
 
 # TC-HISTORY-009-2
 def test_history_009_2_cancel_delete(driver):
-    tc_id = "TC-HISTORY-010"
+    tc_id = "TC-HISTORY-009-2"
     page = ChatHistoryPage(driver)
     page.load()
 
@@ -333,5 +333,3 @@ def test_history_013_search_case_insensitive(driver, created_history):
         raise AssertionError(format_error(tc_id, "검색 결과", "TEST_ 포함 결과", "표시 안됨"))
 
     time.sleep(2)
-
-
