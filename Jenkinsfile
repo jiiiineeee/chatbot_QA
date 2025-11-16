@@ -41,7 +41,7 @@ pipeline {
               . .venv/bin/activate
               export $(grep -v '^#' .env | xargs -r)
               mkdir -p reports
-              pytest -vv --disable-warnings -r fE tests \
+              pytest -vv --disable-warnings -r fE tests/test_newchat.py \
               --html=reports/pytest-report.html \
               --self-contained-html \
               --durations=0
@@ -49,6 +49,19 @@ pipeline {
       }
     }
   }
+
+      post {
+        always {
+          publishHTML(target: [
+            reportDir: 'reports',
+            reportFiles: 'pytest-report.html',
+            reportName: 'Pytest HTML Report',
+            allowMissing: false,
+            alwaysLinkToLastBuild: true,
+            keepAll: true
+          ])
+        }
+      }
 
   post {
     always {

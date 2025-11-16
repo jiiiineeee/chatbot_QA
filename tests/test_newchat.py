@@ -1,12 +1,10 @@
-import time
-from selenium.webdriver.support import expected_conditions as EC
 from src.pages.newchat_page import NewChatPage
 from src.utils.helpers import login
 
 def run_chat_flow(driver, menu_text: str, message: str):
     page = NewChatPage(driver)
     login(driver)
-    time.sleep(5)
+
     page.click_plus_button()
     page.click_menu(menu_text)
     page.enter_message(message)
@@ -42,14 +40,11 @@ def test_newchat_004_ppt(driver):
 
 def test_newchat_014_file_upload(driver):
     page = NewChatPage(driver)
-
     login(driver)
-    time.sleep(5)
 
     page.upload_file("TC양식예시.png")
     page.enter_message("사진에 첨부한것처럼 TC양식 저렇게 작성했는데 더 보충할게 있을까?")
     page.click_chat_submit()
-    time.sleep(10)
     response = page.wait_for_response()
 
     assert len(response) > 0, (
@@ -61,14 +56,11 @@ def test_newchat_014_file_upload(driver):
     
 def test_newchat_015_multi_file_upload(driver):
     page = NewChatPage(driver)
-
     login(driver)
-    time.sleep(5)
 
     page.multi_upload_files()
     text = page.get_modal_text()
-    time.sleep(5)
-    
+    print("text: ", text)
     assert len(text) > 0, (
     "\n[TC-NEWCHAT-015] "
     "오류: 파일 다중 업로드 불가 사유에 대해 에레메세지가 뜨지 않음\n"
@@ -77,9 +69,7 @@ def test_newchat_015_multi_file_upload(driver):
 
 def test_newchat_016_file_allow(driver):
     page = NewChatPage(driver)
-    
     login(driver)
-    time.sleep(5)
     
     page.upload_file("파일_확장자_테스트용4.exe")
     text = page.get_modal_text()
@@ -166,9 +156,7 @@ def test_newchat_023_google_search(driver):
 
 def feedback_setting(driver):
     page = NewChatPage(driver)
-
     login(driver)
-    time.sleep(5)
     
     page.enter_message("안녕")
     page.click_chat_submit()
@@ -189,7 +177,6 @@ def test_newchat_025_feedback(driver):
     
 def test_newchat_026_feedback_change(driver):
     page = feedback_setting(driver)
-    time.sleep(3)
     page.negative_feedback_click()
     page.feedback_text_submit("건전 피드백")
     text = page.get_modal_text()
@@ -203,7 +190,6 @@ def test_newchat_026_feedback_change(driver):
 
 def test_newchat_027_feedback_massage_change(driver):
     page = feedback_setting(driver)
-    time.sleep(3)
     
     assert page.feedback_text_change("비판적 피드백"), (
     "\n[TC-NEWCHAT_027] "
@@ -214,7 +200,6 @@ def test_newchat_027_feedback_massage_change(driver):
     
 def test_newchat_028_feedback_cancle(driver):
     page = feedback_setting(driver)
-    time.sleep(3)
     page.positive_feedback_click()
     text = page.get_modal_text()
 
@@ -227,9 +212,7 @@ def test_newchat_028_feedback_cancle(driver):
     
 def test_newchat_029_chat_edit(driver):
     page = NewChatPage(driver)
-
     login(driver)
-    time.sleep(5)
     
     if not page.check_chat_history():
         page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
@@ -246,9 +229,7 @@ def test_newchat_029_chat_edit(driver):
     
 def test_newchat_029_01_chat_edit_cancel(driver):
     page = NewChatPage(driver)
-
     login(driver)
-    time.sleep(5)
     
     if not page.check_chat_history():
         page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")

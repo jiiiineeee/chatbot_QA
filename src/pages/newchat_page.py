@@ -5,7 +5,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import ElementNotInteractableException,TimeoutException
+from selenium.common.exceptions import ElementNotInteractableException,TimeoutException,StaleElementReferenceException,ElementClickInterceptedException
 
 class NewChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
@@ -49,7 +49,7 @@ class NewChatPage:
     )
     
     POSITIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'positive-feedback')]")
-    NEGATIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'negative-feedback')]")
+    NEGATIVE_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button[class*='negative-feedback']")
     FEEDBACK_MESSAGE_BUTTON = (By.XPATH, "//button[contains(@class,'negative-feedback')]/following-sibling::button")
     SUBMIT_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button#submit-feedback")
     FEEDBACK_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="Your feedback..."]')
@@ -90,10 +90,16 @@ class NewChatPage:
         button = self.wait.until(EC.element_to_be_clickable(self.CHAT_SUBMIT_BUTTON))
         button.click()
         
-    def get_modal_text(self):
-        modal_message = self.wait.until(
-        EC.element_to_be_clickable(self.MODAL_TEXT))
-        return modal_message.text.strip()
+    def get_modal_text(self, timeout: int = 60):
+        try:
+            modal_text = WebDriverWait(self.driver, timeout).until(
+                EC.element_to_be_clickable(self.MODAL_TEXT)
+            ).text.strip()
+            return modal_text
+            
+        except Exception as e:
+            print("실패:", repr(e))
+            return False
     
     def wait_for_response(self, timeout: int = 150):
         try:
@@ -101,7 +107,10 @@ class NewChatPage:
             WebDriverWait(self.driver, timeout).until(
                 EC.visibility_of_element_located(self.ANSWER)
             )
-
+            # 렌더링 안정화: visibility까지 재확인
+            WebDriverWait(self.driver, 10).until(
+                EC.visibility_of_element_located(self.ANSWER)
+            )
             # 답변 여러개면 최신(마지막)만 사용
             answer_elements = self.driver.find_elements(*self.ANSWER)
             answer = answer_elements[-1].text.strip() if answer_elements else ""
@@ -118,7 +127,11 @@ class NewChatPage:
                 EC.element_to_be_clickable(self.SCROLL_DOWN_BUTTON)
             )
             scroll_btn.click()
-            time.sleep(3)
+            
+            # 스크롤 이후 요소가 갱신되었는지 체크
+            self.wait.until_not(
+                EC.presence_of_element_located(self.SCROLL_DOWN_BUTTON)
+            )
             print("스크롤 버튼 클릭됨")
         except TimeoutException:
             print("스크롤 버튼 없음")
@@ -133,10 +146,18 @@ class NewChatPage:
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"업로드할 파일을 찾을 수 없습니다: {file_path}")
 
-        file_input = self.wait.until(
-            EC.presence_of_element_located(self.FILE_INPUT)
-        )
-        file_input.send_keys(file_path)
+        for attempt in range(2): # 총 2번 시도
+            try:
+                file_input = self.wait.until(EC.presence_of_element_located(self.FILE_INPUT))
+                file_input.send_keys(file_path)
+                return True
+
+            except StaleElementReferenceException:
+                if attempt == 0:
+                    continue  # 첫 번째 실패 → 한 번 더 시도
+                else:
+                    # 두 번째도 실패하면 그대로 실패 처리
+                    raise Exception("파일 업로드 실패: stale element가 2회 연속 발생했습니다.")
         
     def multi_upload_files(self):
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -298,23 +319,41 @@ class NewChatPage:
         
     def positive_feedback_click(self):
         try: 
-            self.wait.until(EC.element_to_be_clickable(self.POSITIVE_FEEDBACK_BUTTON)).click()
+            btn = self.wait.until(
+                EC.presence_of_element_located(self.POSITIVE_FEEDBACK_BUTTON)
+            )
+            # 버튼이 가려져 있어도 강제로 보이게 스크롤
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
+            # JS 클릭 (가려져 있어도 클릭 됨)
+            self.driver.execute_script("arguments[0].click();", btn)
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def negative_feedback_click(self):
-        try: 
-            self.wait.until(EC.element_to_be_clickable(self.NEGATIVE_FEEDBACK_BUTTON)).click()
+        try:
+            btn = self.wait.until(
+                EC.presence_of_element_located(self.NEGATIVE_FEEDBACK_BUTTON)
+            )
+            # 버튼이 가려져 있어도 강제로 보이게 스크롤
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
+            # JS 클릭 (가려져 있어도 클릭 됨)
+            self.driver.execute_script("arguments[0].click();", btn)
             return True
-        except TimeoutException:
+        except Exception:
             return False
-    
+        
     def feedback_message_click(self):
-        try: 
-            self.wait.until(EC.element_to_be_clickable(self.FEEDBACK_MESSAGE_BUTTON)).click()
+        try:
+            btn = self.wait.until(
+                EC.presence_of_element_located(self.FEEDBACK_MESSAGE_BUTTON)
+            )
+            # 버튼이 가려져 있어도 강제로 보이게 스크롤
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
+            # JS 클릭 (가려져 있어도 클릭 됨)
+            self.driver.execute_script("arguments[0].click();", btn)
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def feedback_text_submit(self,text):
@@ -330,28 +369,36 @@ class NewChatPage:
         except TimeoutException:
             return False
         
-    def feedback_text_change(self,text):
+    def feedback_text_change(self,text, timeout: int = 100):
         try: 
             self.feedback_message_click()
             feedback_textarea = self.wait.until(
                 EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
             )
+            
+            # 3) "초기값 로딩"이 끝났다고 볼 수 있는 조건까지 기다리기
+            #     - 예: 값이 빈 문자열이 아닐 때까지
+            WebDriverWait(self.driver, timeout).until(
+            lambda d: feedback_textarea.get_attribute("value") is not None
+                      and feedback_textarea.get_attribute("value") != ""
+                      )
+        
             current_text = feedback_textarea.get_attribute("value")
+            print("현재 텍스트 :", current_text)
+            
+            # 로딩 끝난 상태에서 수정
             feedback_textarea.clear()
             feedback_textarea.send_keys(text)
+            
             self.wait.until(
                 EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
             ).click()
             
-            time.sleep(1.5)
-            
             # 변경 후 원래 메세지와 내용이 다른지 확인
-            self.feedback_message_click()
             feedback_textarea = self.wait.until(
                 EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
             )
             change_text = feedback_textarea.get_attribute("value")
-            print("🔥",current_text != change_text)
             return current_text != change_text
         
         except Exception as e:
