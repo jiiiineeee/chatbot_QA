@@ -50,24 +50,24 @@ pipeline {
     }
   }
 
-      post {
-        always {
-          publishHTML(target: [
-            reportDir: 'reports',
-            reportFiles: 'pytest-report.html',
-            reportName: 'Pytest HTML Report',
-            allowMissing: false,
-            alwaysLinkToLastBuild: true,
-            keepAll: true
-          ])
-        }
-      }
-
   post {
-    always {
-      echo 'Publishing reports'
-      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
-    }
+      always {
+          // HTML 리포트 발행
+          publishHTML(target: [
+              reportDir: 'reports',
+              reportFiles: 'pytest-report.html',
+              reportName: 'Pytest HTML Report',
+              allowMissing: false,
+              alwaysLinkToLastBuild: true,
+              keepAll: true
+          ])
+
+          // 기존 보고 관련 처리
+          echo 'Publishing reports'
+          junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+          archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                          fingerprint: true,
+                          allowEmptyArchive: true
+      }
   }
 }
