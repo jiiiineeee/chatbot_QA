@@ -40,6 +40,7 @@ pipeline {
           set -e
           . .venv/bin/activate
           export $(grep -v '^#' .env | xargs -r)
+          rm -rf allure-results
           mkdir -p reports allure-results
           pytest -vv --disable-warnings -r fE tests/test_newchat.py \
             --html=reports/pytest-report.html \
