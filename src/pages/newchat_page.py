@@ -1,5 +1,4 @@
 import os
-import logging
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
@@ -7,7 +6,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import ElementNotInteractableException,TimeoutException,StaleElementReferenceException,ElementClickInterceptedException
 from src.utils.helpers import scroll_and_js_click
-logger = logging.getLogger(__name__)
 
 class NewChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
@@ -103,25 +101,23 @@ class NewChatPage:
         
     def wait_for_response(self, timeout: int = 150):
         try:
-            WebDriverWait(self.driver, timeout).until(
-                EC.visibility_of_element_located(self.ANSWER)
-            )
-
-            # 답변 여러개면 최신(마지막)만 사용, stale 방지용 재시도
-            for _ in range(3):
-                answer_elements = self.driver.find_elements(*self.ANSWER)
-                if not answer_elements:
-                    continue
-                try:
-                    answer = answer_elements[-1].text.strip()
-                    return answer
-                except StaleElementReferenceException:
-                    continue
+            def last_answer_has_text(driver):
+                elements = driver.find_elements(*self.ANSWER)
+                if not elements:
+                    return False
                 
-        # 여기까지 오면 3번 다 stale 났거나 텍스트 못 읽음
-            raise Exception("제한시간 내에 답변 텍스트를 안정적으로 읽지 못했습니다.")
-        except Exception:
-            raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
+                try:
+                    text = elements[-1].text.strip()
+                    return text if len(text) > 0 else False
+                except:
+                    return False  # stale 또는 기타 오류 → 다시 기다림
+
+            # 마지막 ANSWER에 텍스트가 생길 때까지 대기
+            answer = WebDriverWait(self.driver, timeout).until(last_answer_has_text)
+            return answer
+
+        except TimeoutException:
+            raise Exception("제한시간 내에 답변 텍스트가 비어있는 상태입니다.")
         
     def scroll_down_if_exist(self):
         # 화면에 스크롤 버튼이 있으면 클릭해서 아래로 내림
@@ -135,9 +131,8 @@ class NewChatPage:
             self.wait.until_not(
                 EC.presence_of_element_located(self.SCROLL_DOWN_BUTTON)
             )
-            logger.info("스크롤 버튼 클릭됨")
         except TimeoutException:
-            logger.error("스크롤 버튼 없음")
+            raise Exception("스크롤 버튼 없음")
             
     # 파일 업로드
     
@@ -229,8 +224,7 @@ class NewChatPage:
             )
             content_value = content_input.get_attribute("value").strip()
             return subject_value and content_value
-        except Exception as e:
-            logger.error("실패:", repr(e))
+        except Exception:
             return False
         
     def check_deep_search_running(self):
