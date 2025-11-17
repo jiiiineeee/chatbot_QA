@@ -1,5 +1,6 @@
 selenium
 pytest
 python-dotenv
+webdriver-manager
 pytest-rerunfailures
 pytest-order

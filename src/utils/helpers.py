@@ -24,7 +24,11 @@ def login(driver):
 def format_error(tcid: str, message: str, expected, actual):
     return f"{tcid} | {message} | 예상: {expected}, 결과: {actual}"
 
-
+# Selenium의 기본 click이 막힐 때를 대비해 JS로 강제 클릭
+def scroll_and_js_click(driver, element):
+    driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+    driver.execute_script("arguments[0].click();", element)
+    
 class LanguageSwitcher:
     PROFILE_IMG = (By.CSS_SELECTOR, "button.MuiAvatar-root")
 
