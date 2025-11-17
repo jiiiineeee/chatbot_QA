@@ -1,80 +1,53 @@
 pipeline {
-  agent { label 'powerful-agent' }
-  options { timestamps() }
+    agent any
+    options { timestamps() }
 
-  stages {
-    stage('Checkout') {
-      steps { checkout scm }
+    environment {
+        QATRACK_USERNAME = credentials('QATRACK_USERNAME')
+        QATRACK_PASSWORD = credentials('QATRACK_PASSWORD')
     }
 
-    stage('Prepare .env') {
-      steps {
-        withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
-        ]) {
-          script {
-            writeFile file: '.env',
-            text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
-          }
+    stages {
+
+        stage('Checkout') {
+            steps {
+                bat """
+                    if exist repo rmdir /s /q repo
+                    git clone https://kdt-gitlab.elice.io/qa_track/class_02/qa-project1/team_5/5-helpy-chat.git repo
+                """
+            }
         }
-      }
+
+        stage('Test') {
+            steps {
+                bat """
+                    cd repo
+        
+                    python --version
+                    pip --version
+        
+                    pip install --upgrade pip
+                    pip install -r requirements.txt
+                    pip install pytest-html
+                    pip install webdriver-manager
+                    
+                    if not exist reports mkdir reports
+
+                    pytest ^
+                        --html=reports/report.html ^
+                        --self-contained-html ^
+                        --disable-warnings ^
+                        --durations=10 ^
+                        -vv ^
+                        -r fE
+                """
+            }
+        }
+
+        stage('Report') {
+            steps {
+                archiveArtifacts artifacts: 'repo/reports/**', fingerprint: true
+            }
+        }
     }
-
-    stage('Install') {
-      steps {
-        sh '''
-          set -e
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout allure-pytest
-          mkdir -p reports screenshots logs
-        '''
-      }
-    }
-
-    stage('Test') {
-      steps {
-        sh '''
-          set -e
-          . .venv/bin/activate
-          export $(grep -v '^#' .env | xargs -r)
-          mkdir -p reports allure-results
-          pytest -vv --disable-warnings -r fE tests/test_newchat.py \
-            --html=reports/pytest-report.html \
-            --self-contained-html \
-            --durations=0 \
-            --alluredir=allure-results \
-        '''
-      }
-    }
-  }
-
-  post {
-    always {
-      // Allure 결과를 Jenkins 플러그인에 넘김
-      allure([
-        includeProperties: false,
-        jdk: '',
-        results: [[path: 'allure-results']]
-      ])
-
-      // 기존 HTML 리포트 발행
-      publishHTML(target: [
-        reportDir: 'reports',
-        reportFiles: 'pytest-report.html',
-        reportName: 'Pytest HTML Report',
-        allowMissing: false,
-        alwaysLinkToLastBuild: true,
-        keepAll: true
-      ])
-
-      echo 'Publishing reports'
-      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
-                       fingerprint: true,
-                       allowEmptyArchive: true
-    }
-  }
 }
