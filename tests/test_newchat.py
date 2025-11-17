@@ -1,10 +1,11 @@
 import time
 from selenium.webdriver.support import expected_conditions as EC
-from src.pages.newchat_page import newChatPage
+from src.pages.newchat_page import NewChatPage
 from src.utils.helpers import login
+from src.utils.helpers import format_error
 
 def run_chat_flow(driver, menu_text: str, message: str):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
     login(driver)
     time.sleep(5)
     page.click_plus_button()
@@ -19,10 +20,10 @@ def test_newchat_002_quiz(driver):
     page = run_chat_flow(driver,"퀴즈 생성", "난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")
     response = page.create_quiz_response()
     
-    assert response is True, (
-    "\n[TC-NEWCHAT-002] "
-    "오류: 퀴즈가 표시되지 않음.\n"
-    "예상결과: 퀴즈를 출력해야 함.\n"
+    assert response is True, format_error(
+    "\n[TC-NEWCHAT-002] ",
+    "오류: 퀴즈가 표시되지 않음.\n",
+    "예상결과: 퀴즈를 출력해야 함.\n",
     f"실제결과: '{response}'"
 )
 
@@ -31,17 +32,19 @@ def test_newchat_004_ppt(driver):
     page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
     answer = page.create_ppt_response()
     response = answer
-    assert "🎉 프레젠테이션 생성이 완료되었습니다!" in response , (
-    "\n[TC-NEWCHAT-004] "
-    "오류: PPT가 생성되지 않음.\n"
-    "예상결과: PPT를 생성해야 함.\n"
+    assert any(msg in response for msg in [
+        "🎉 프레젠테이션 생성이 완료되었습니다!",
+        "🎉 Presentation generation completed!"]),format_error(
+    "\n[TC-NEWCHAT-004] ",
+    "오류: PPT가 생성되지 않음.\n",
+    "예상결과: PPT를 생성해야 함.\n",
     f"실제결과: '{response}'"
 )
 
 # 파일 업로드
 
 def test_NEWCHAT_014_file_upload(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -60,7 +63,7 @@ def test_NEWCHAT_014_file_upload(driver):
 )
     
 def test_NEWCHAT_015_multi_file_upload(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -76,7 +79,7 @@ def test_NEWCHAT_015_multi_file_upload(driver):
     f"실제결과: '{text}'" )
 
 def test_NEWCHAT_016_file_allow(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
     
     login(driver)
     time.sleep(5)
@@ -165,7 +168,7 @@ def test_NEWCHAT_023_google_search(driver):
 # 채팅 기본 기능
 
 def feedback_setting(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -226,7 +229,7 @@ def test_NEWCHAT_028_feedback_cancle(driver):
 )
     
 def test_NEWCHAT_029_chat_edit(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)
@@ -245,7 +248,7 @@ def test_NEWCHAT_029_chat_edit(driver):
 )
     
 def test_NEWCHAT_029_01_chat_edit_cancel(driver):
-    page = newChatPage(driver)
+    page = NewChatPage(driver)
 
     login(driver)
     time.sleep(5)

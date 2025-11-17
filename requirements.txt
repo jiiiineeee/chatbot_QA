@@ -1,3 +1,5 @@
 selenium
 pytest
 python-dotenv
+pytest-rerunfailures
+pytest-order
