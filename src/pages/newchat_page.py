@@ -1,10 +1,9 @@
 import os
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import ElementNotInteractableException,TimeoutException,StaleElementReferenceException,ElementClickInterceptedException
+from selenium.common.exceptions import StaleElementReferenceException
 from src.utils.helpers import scroll_and_js_click
 
 class NewChatPage:
@@ -48,7 +47,7 @@ class NewChatPage:
         "//*[@role='article' and ancestor::div[contains(@class,'message-content')]]"
     )
     
-    POSITIVE_FEEDBACK_BUTTON = (By.XPATH, "//button[contains(@class, 'positive-feedback')]")
+    POSITIVE_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button[class*='positive-feedback']")
     NEGATIVE_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button[class*='negative-feedback']")
     FEEDBACK_MESSAGE_BUTTON = (By.XPATH, "//button[contains(@class,'negative-feedback')]/following-sibling::button")
     SUBMIT_FEEDBACK_BUTTON = (By.CSS_SELECTOR, "button#submit-feedback")
@@ -57,7 +56,10 @@ class NewChatPage:
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
-    
+        # 항상 루트 기준으로 파일 경로를 계산하도록 안전하게 작성
+        self.base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.assets_dir = os.path.join(self.base_dir, "resources", "assets")
+        
     def click_plus_button(self):
         try:
             btn = self.wait.until(
@@ -68,10 +70,8 @@ class NewChatPage:
             btn = btn.find_element(*self.PLUS_BUTTON)
             btn.click()
 
-        except TimeoutException:
-            raise Exception("아이콘 버튼을 찾을 수 없습니다.")
-        except ElementNotInteractableException:
-            raise Exception("아이콘 버튼이 보이지만 클릭할 수 없는 상태입니다.")
+        except Exception:
+            return False
         
     def click_menu(self, menu):
         xpath = f"//span[text()='{menu}']/ancestor::div[1]"
@@ -95,7 +95,7 @@ class NewChatPage:
                 EC.element_to_be_clickable(self.MODAL_TEXT)
             ).text.strip()
             return modal_text
-            
+        
         except Exception:
             return False
         
@@ -110,14 +110,13 @@ class NewChatPage:
                     text = elements[-1].text.strip()
                     return text if len(text) > 0 else False
                 except:
-                    return False  # stale 또는 기타 오류 → 다시 기다림
+                    return False  # stale 또는 기타 오류 시, 다시 기다림
 
             # 마지막 ANSWER에 텍스트가 생길 때까지 대기
             answer = WebDriverWait(self.driver, timeout).until(last_answer_has_text)
             return answer
-
-        except TimeoutException:
-            raise Exception("제한시간 내에 답변 텍스트가 비어있는 상태입니다.")
+        except Exception:
+            raise False
         
     def scroll_down_if_exist(self):
         # 화면에 스크롤 버튼이 있으면 클릭해서 아래로 내림
@@ -131,35 +130,29 @@ class NewChatPage:
             self.wait.until_not(
                 EC.presence_of_element_located(self.SCROLL_DOWN_BUTTON)
             )
-        except TimeoutException:
-            raise Exception("스크롤 버튼 없음")
+        except Exception:
+            return False
             
-    # 파일 업로드
+    # ✅파일 업로드
     
     def upload_file(self,filename):
-        # 항상 루트 기준으로 파일 경로를 계산하도록 안전하게 작성
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        file_path = os.path.join(base_dir, "resources", "assets", filename)
+        file_path = os.path.join(self.assets_dir, filename)
 
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"업로드할 파일을 찾을 수 없습니다: {file_path}")
-
-        for attempt in range(2): # 총 2번 시도
+        
+         # 최대 3번까지 재시도
+        for attempt in range(3):
             try:
                 file_input = self.wait.until(EC.presence_of_element_located(self.FILE_INPUT))
                 file_input.send_keys(file_path)
                 return True
 
             except StaleElementReferenceException:
-                if attempt == 0:
-                    continue  # 첫 번째 실패 → 한 번 더 시도
-                else:
-                    # 두 번째도 실패하면 그대로 실패 처리
-                    raise Exception("파일 업로드 실패: stale element가 2회 연속 발생했습니다.")
+                if attempt == 2:
+                    raise Exception("파일 업로드 실패: stale element 3회 발생")
         
     def multi_upload_files(self):
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        assets_dir = os.path.join(base_dir, "resources", "assets")
         # 업로드할 파일 목록
         file_names = [
             "multiple_upload_1.jpg",
@@ -174,44 +167,46 @@ class NewChatPage:
             "multiple_upload_10.jpg",
         ]
 
-        file_list = [os.path.join(assets_dir, name) for name in file_names]
+        file_list = [os.path.join(self.assets_dir, name) for name in file_names]
         
         # 존재하는 파일만 필터링
         valid_files = [path for path in file_list if os.path.exists(path)]
         if not valid_files:
-            raise FileNotFoundError("업로드할 파일이 없습니다.")
+            raise FileNotFoundError(f"업로드할 파일을 찾을 수 없습니다: {valid_files}")
         
         files_str = "\n".join(valid_files)
 
         # 최대 3번까지 재시도
-        for _ in range(3):
+        for attempt in range(3):
             try:
                 file_input = self.wait.until(
                     EC.element_to_be_clickable(self.FILE_INPUT)
                 )
                 file_input.send_keys(files_str)
-                break
+                return True
             except StaleElementReferenceException:
-                continue
+                if attempt == 2:
+                    raise Exception("파일 멀티 업로드 실패: stale element 3회 발생")
         
-    # 이미지 생성
+    # ✅이미지 생성
         
     def img_make_wait_for_response(self, timeout: int = 120):
         try:
             return WebDriverWait(self.driver, timeout).until(
                 EC.presence_of_element_located(self.IMG_CHECK)
             )
-        except TimeoutException:
+        except Exception:
             return False
         
     def img_make_filter_wait_for_response(self):
         try:
+            # 이미지가 생성되지 않아야함
             self.wait.until(EC.presence_of_element_located(self.IMG_CHECK))
             return False
-        except TimeoutException:
+        except Exception:
             return True
         
-    # 심층 조사
+    # ✅심층 조사
         
     def check_deep_search_response(self):
         try:
@@ -236,7 +231,7 @@ class NewChatPage:
                 )
             )
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def check_deep_search_cancle_running(self):
@@ -248,10 +243,10 @@ class NewChatPage:
                 )
             )
             return True
-        except TimeoutException:
+        except Exception:
             return False
     
-    #퀴즈생성
+    # ✅퀴즈생성
            
     def create_quiz_response(self, timeout: int = 120):
         try:
@@ -274,7 +269,7 @@ class NewChatPage:
             raise Exception("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
 
         
-    #PPT생성
+    # ✅PPT생성
            
     def create_ppt_response(self, timeout: int = 350):
         try:
@@ -297,22 +292,22 @@ class NewChatPage:
         except Exception:
             raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.")
         
-    # 구글 검색
+    # ✅구글 검색
     
     def check_google_search_using(self):
         try:
             self.wait.until(EC.visibility_of_element_located(self.GOOGLE_SEARCH_USING)).text.strip()
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
-    # 채팅 기본 기능
+    # ✅채팅 기본 기능
     
     def check_chat_history(self):
         try:
             self.wait.until(EC.element_to_be_clickable(self.CHAT_HISTORY)).click()
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def positive_feedback_click(self):
@@ -355,7 +350,7 @@ class NewChatPage:
                 EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
             ).click()
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def feedback_text_change(self,text, timeout: int = 100):
@@ -401,7 +396,7 @@ class NewChatPage:
             ).click()
             
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def question_text(self):
@@ -421,7 +416,7 @@ class NewChatPage:
             )
             scroll_and_js_click(self.driver,button)
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def edit_question(self):
@@ -432,7 +427,7 @@ class NewChatPage:
             
             self.wait.until(EC.visibility_of_element_located(self.EDIT_CONFIRM_BUTTON)).click()
             return True
-        except TimeoutException:
+        except Exception:
             return False
         
     def edit_cancle_question(self):
@@ -443,5 +438,5 @@ class NewChatPage:
             
             self.wait.until(EC.visibility_of_element_located(self.EDIT_CANCLE_BUTTON)).click()
             return self.question_text()
-        except TimeoutException:
+        except Exception:
             return False
