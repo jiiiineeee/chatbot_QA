@@ -31,4 +31,4 @@ def driver():
     driver = webdriver.Chrome(service=service, options=options)
     driver.implicitly_wait(5)
     yield driver
-    driver.quit
+    driver.quit()
