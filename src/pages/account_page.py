@@ -1,10 +1,10 @@
-import time
 import platform
+
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.common.keys import Keys
 
 class AccountPage:
     URL = "https://accounts.elice.io/"
@@ -17,11 +17,26 @@ class AccountPage:
     def __init__(self, driver):
         self.driver = driver
     
+    def wait_visible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            EC.visibility_of_element_located(locator)
+        )
+
+    def wait_present(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            EC.presence_of_element_located(locator)
+        )
+
+    def wait_clickable(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(
+            EC.element_to_be_clickable(locator)
+        )
+    
     def load(self):
         self.driver.get(self.URL)
         try:
             WebDriverWait(self.driver, 10).until(
-EC.presence_of_element_located(self.BASIC_INFO_HEADER)
+EC.visibility_of_element_located(self.BASIC_INFO_HEADER)
             )
         except TimeoutException:
             raise Exception("계정관리 페이지를 로드하지 못했거나, 페이지 헤더를 찾지 못했습니다.")
@@ -64,10 +79,10 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             By.XPATH, "//input[@name='fullname' or @placeholder='김토끼']"
 )))
             name_input.click()
-            if platform.system() == "Darwin":  # macOS
+            if platform.system() == "Darwin": 
                 name_input.send_keys(Keys.COMMAND, "a")
                 name_input.send_keys(Keys.BACK_SPACE)
-            else:  # Windows / Linux
+            else: 
                 name_input.send_keys(Keys.CONTROL, "a")
                 name_input.send_keys(Keys.DELETE)
             print("기존 이름 삭제 완료")
@@ -105,9 +120,8 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             return None      
         
         
-    #TC-ACCOUNT-008
+#TC-ACCOUNT-008
     def edit_email(self, invalid_email):
-    #잘못된 이메일 입력 시 인증메일 발송 버튼이 비활성화되는지 확인
         wait = WebDriverWait(self.driver, 10)
         try:
             edit_button = wait.until(EC.element_to_be_clickable((
@@ -146,32 +160,35 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             print(f"이메일 변경 테스트 중 오류 발생: {e}")
             return False
 
-    # TC-ACCOUNT-009~012
+ # TC-ACCOUNT-009~012
     def _open_phone_editor(self):
-        wait = WebDriverWait(self.driver, 10)
-        btn = wait.until(EC.element_to_be_clickable((
+        btn = self.wait_clickable((
             By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//button[@type='button']"
-        )))
-        self.driver.execute_script("arguments[0].scrollIntoView(true);", btn)
-        time.sleep(0.5)
+        ))
+
+        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", btn)
+
+        self.wait_clickable((
+            By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//button[@type='button']"
+        ))
+
         try:
             btn.click()
-        except Exception:
-            # 버튼 클릭 가로막히면 JS로 클릭
+        except:
             self.driver.execute_script("arguments[0].click();", btn)
+
         print("휴대폰 번호 수정 버튼 클릭 완료")
 
+
     def _phone_input_el(self):
-        # 휴대폰 번호 입력창 (리렌더 대응 포함)
         for _ in range(2):
             try:
-                return WebDriverWait(self.driver, 5).until(
-                    EC.visibility_of_element_located((By.XPATH,
-                        "//tr[td[normalize-space()='휴대폰 번호']]//input[@type='text' or @name='phone']"))
-                )
+                return self.wait_visible((
+                    By.XPATH,
+                    "//tr[td[normalize-space()='휴대폰 번호']]//input[@type='text' or @name='phone']"
+                ), timeout=5)
             except TimeoutException:
-                print("입력창 재탐색 중...")
-                time.sleep(1)
+                print("입력창 재탐색 중... 다시 시도합니다.")
         raise TimeoutException("휴대폰 입력창을 찾을 수 없습니다.")
 
     def set_phone_input(self, text: str):
@@ -195,18 +212,7 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
         )
         return btn.is_enabled()
 
-    def get_duplicate_error_text(self) -> str | None:
-        #중복 번호 오류 메시지 --> 메시지 부분일치
-        try:
-            el = WebDriverWait(self.driver, 3).until(
-                EC.visibility_of_element_located((By.XPATH, "//*[contains(text(),'이미 사용중인 핸드폰 번호')]"))
-            )
-            return el.text.strip()
-        except TimeoutException:
-            return None
-
     def cancel_phone_edit_if_visible(self):
-        #열려있을 경우 '취소' 버튼 클릭
         try:
             WebDriverWait(self.driver, 2).until(
                 EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='취소']"))
@@ -215,7 +221,7 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
         except:
             pass
 
-    #TC-ACCOUNT-013-1
+#TC-ACCOUNT-013-1
     def edit_password_fields(self, current_pw: str, new_pw: str):
         wait = WebDriverWait(self.driver, 10)
 
@@ -262,29 +268,22 @@ EC.presence_of_element_located(self.BASIC_INFO_HEADER)
             return None
         
     def open_profile_menu(self):
-        """프로필 이미지를 클릭해 메뉴 열기"""
         WebDriverWait(self.driver, 10).until(
             EC.element_to_be_clickable(self.PROFILE_IMG)
         ).click()
-        # 메뉴가 열릴 때까지 기다림
+        
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(self.ACCOUNT_BUTTON)
         )
         
     def click_account(self):
-        """계정 관리 버튼 클릭 → 새 창으로 전환"""
         WebDriverWait(self.driver, 10).until(
             EC.element_to_be_clickable(self.ACCOUNT_BUTTON)
         ).click()
-        # 새 창이 열릴 때까지 대기
         WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
-        # 새 창으로 전환
         self.driver.switch_to.window(self.driver.window_handles[-1])
         
     def new_page(self):
-        """새 창으로 전환"""
-        # 새 창이 열릴 때까지 대기
         WebDriverWait(self.driver, 10).until(lambda d: len(d.window_handles) > 1)
 
-        # 새 창으로 전환
         self.driver.switch_to.window(self.driver.window_handles[-1])
