@@ -17,7 +17,6 @@ def go_to_account_page(driver):
     return page
 
 #TC-ACCOUNT-016 계정보안기능(2단계인증)
-@pytest.mark.order(1)
 def test_account_016_security(driver):
     
     go_to_account_page(driver)
@@ -34,7 +33,6 @@ def test_account_016_security(driver):
     assert QRcode.is_displayed(),format_error("TC-ACCOUNT-016","계정보안기능(2단계인증) 실패","QR 코드 창이 화면에 표시됨","QR 코드 창이 화면에 표시되지 않음")
     
 #TC-ACCOUNT-017 본인확인정보(휴대폰인증)
-@pytest.mark.order(2)
 def test_account_017_phone(driver):
     
     go_to_account_page(driver)
@@ -62,7 +60,6 @@ def test_account_017_phone(driver):
         driver.switch_to.default_content()   
          
 #TC-ACCOUNT-018 본인확인정보(공동인증서)
-@pytest.mark.order(3)
 def test_account_018_nice(driver):
     
     go_to_account_page(driver) 
@@ -84,7 +81,6 @@ def test_account_018_nice(driver):
         raise
     
 #TC-ACCOUNT-019-1 (kakao)계정 연결하기
-@pytest.mark.order(4)
 def test_account_019_1_kakao(driver):
     go_to_account_page(driver)
     
@@ -103,7 +99,6 @@ def test_account_019_1_kakao(driver):
     assert kakao.is_displayed(),format_error("TC-ACCOUNT-019-1","kakao 연결하기 검증실패","kakao 로그인 창이 생성됨","kakao 로그인 창이 생성되지 않음")
  
 #TC-ACCOUNT-019-2 (naver)계정 연결하기
-@pytest.mark.order(5)
 def test_account_019_2_naver(driver):
     
     go_to_account_page(driver)
@@ -123,7 +118,6 @@ def test_account_019_2_naver(driver):
     assert naver.is_displayed(),format_error("TC-ACCOUNT-019-2","naver 연결하기 검증실패","naver 로그인 창이 생성됨","naver 로그인 창이 생성되지 않음")
 
 #TC-ACCOUNT-019-3 (google)계정 연결하기
-@pytest.mark.order(6)
 def test_account_019_3_google(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -142,7 +136,6 @@ def test_account_019_3_google(driver):
     assert google.is_displayed(),format_error("TC-ACCOUNT-019-3","google 연결하기 검증실패","google 로그인 창이 생성됨","google 로그인 창이 생성되지 않음")
 
 #TC-ACCOUNT-019-4 (apple)계정 연결하기
-@pytest.mark.order(7)
 def test_account_019_4_apple(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -160,7 +153,6 @@ def test_account_019_4_apple(driver):
     )
     assert apple.is_displayed(),format_error("TC-ACCOUNT-019-4","apple 연결하기 검증실패","apple 로그인 창이 생성됨","apple 로그인 창이 생성되지 않음")
 #TC-ACCOUNT-019-5 (github)계정 연결하기
-@pytest.mark.order(8)
 def test_account_019_5_github(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -178,7 +170,6 @@ def test_account_019_5_github(driver):
     )
     assert github.is_displayed(),format_error("TC-ACCOUNT-019-5","github 연결하기 검증실패","github 로그인 창이 생성됨","github 로그인 창이 생성되지 않음")
 #TC-ACCOUNT-019-6 (facebook)계정 연결하기
-@pytest.mark.order(9)
 def test_account_019_6_facebook(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -196,7 +187,6 @@ def test_account_019_6_facebook(driver):
     )
     assert facebook.is_displayed(),format_error("TC-ACCOUNT-019-6","facebook 연결하기 검증실패","facebook 로그인 창이 생성됨","facebook 로그인 창이 생성되지 않음")
 #TC-ACCOUNT-019-7 (whalespace)계정 연결하기
-@pytest.mark.order(10)
 def test_account_019_7_whalespace(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -214,8 +204,6 @@ def test_account_019_7_whalespace(driver):
     )
     assert whalespace.is_displayed(),format_error("TC-ACCOUNT-019-7","whalespace 연결하기 검증살패","whalespace 로그인 창이 생성됨","whalespace 로그인 창이 생성되지 않음")
 #TC-ACCOUNT-019-8 (microsoft)계정 연결하기
-@pytest.mark.order(11)
-@pytest.mark.flaky(reruns=1, reruns_delay=2)
 def test_account_019_8_microsoft(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
@@ -233,7 +221,6 @@ def test_account_019_8_microsoft(driver):
     )
     assert microsoft.is_displayed(),format_error("TC-ACCOUNT-019-8","microsoft 연결하기 검증실패","microsoft 로그인 창이 생성됨","microsoft 로그인 창이 생성되지 않음")
 #TC-ACCOUNT-020 프로모션 알림기능 검증
-@pytest.mark.order(12)
 def test_account_020_promonoti(driver):
     go_to_account_page(driver)
     
@@ -248,7 +235,7 @@ def test_account_020_promonoti(driver):
     assert message_element.is_displayed(),format_error("TC-ACCOUNT-020","프로모션 알림기능 검증실패","프로모션 알림 토글 클릭 후 확인메세지 표시됨","프로모션 알림 토글 클릭 후 확인메세지 표시되지 않음") 
    
 #TC-ACCOUNT-021 선호 언어 선택 기능 검증
-@pytest.mark.order(13)
+@pytest.mark.order(1)
 @pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_account_021_preferlanguage(driver):
     go_to_account_page(driver)
@@ -270,7 +257,7 @@ def test_account_021_preferlanguage(driver):
     assert message_element.is_displayed(),format_error("TC-ACCOINT-21","선호 언어 선택 기능 검증실패","선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함","메세지가 출력되지 않음" )
     
 #언어 초기화용 코드
-@pytest.mark.order(14)    
+@pytest.mark.order(2)    
 def test_account_021_languagereset(driver):
     login(driver)
     """프로필 이미지를 클릭해 메뉴 열기"""
