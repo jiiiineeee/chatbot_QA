@@ -29,10 +29,17 @@ pipeline {
                     pip install --upgrade pip
                     pip install -r requirements.txt
                     pip install pytest-html
-        
+                    pip install webdriver-manager
+                    
                     if not exist reports mkdir reports
 
-                    pytest tests/test_account_management.py --html=reports/report.html --self-contained-html
+                    pytest ^
+                        --html=reports/report.html ^
+                        --self-contained-html ^
+                        --disable-warnings ^
+                        --durations=10 ^
+                        -vv ^
+                        -r fE
                 """
             }
         }
