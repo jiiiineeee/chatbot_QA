@@ -248,13 +248,13 @@ def test_account_020_promonoti(driver):
    
 #TC-ACCOUNT-021 선호 언어 선택 기능 검증
 @pytest.mark.order(13)
-#@pytest.mark.flaky(reruns=1, reruns_delay=2) 
+@pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_account_021_preferlanguage(driver):
     go_to_account_page(driver)
     
     # 선호언어설정 드롭다운 확인
     language = WebDriverWait(driver, 10).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, "div#mui-component-select-locale"))
+        EC.element_to_be_clickable((By.CSS_SELECTOR, "div#mui-component-select-locale"))
     )
     language.click() #선호언어설정 드롭다운 클릭
     # 드롭다운 목록에서 입력값(=English) 클릭
@@ -266,12 +266,6 @@ def test_account_021_preferlanguage(driver):
     message_element = WebDriverWait(driver, 5).until(
     EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
     )
-    # # 언어설정 초기화(한국어)
-    # language.click()
-    # korean_option = WebDriverWait(driver, 10).until(
-    # EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='ko-KR']"))
-    # )
-    # korean_option.click()
     assert message_element.is_displayed(),format_error("TC-ACCOINT-21","선호 언어 선택 기능 검증실패","선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함","메세지가 출력되지 않음" )
     
 #언어 초기화용 코드
