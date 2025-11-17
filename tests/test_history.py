@@ -1,7 +1,6 @@
 from datetime import datetime
 import getpass  # 현재 사용자 이름 가져오기
 import time
-import uuid
 import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -21,6 +20,26 @@ def driver():
     yield driver
     driver.quit()
 
+#TC-HISTORY-001, TC-HISTORY-010~012 시작 전 새 대화 생성 공통
+@pytest.fixture(scope="function")
+def created_history(driver):
+    page = ChatHistoryPage(driver)
+    page.load()
+    unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
+    page.send_message(unique_message)
+
+    try:
+        page.wait_for_history_update(unique_message)
+    except AttributeError:
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located(
+                (By.XPATH, f"//*[contains(text(), '{unique_message}')]")
+            )
+        )
+        print(f"[INFO] 임시 wait_for_history_update 대체 동작 완료 → {unique_message}")
+
+    print(f"[INFO] created_history fixture 생성 완료 → {unique_message}")
+    return unique_message
 
 # TC-HISTORY-001
 def test_history_001_create_new_chat(driver):
@@ -28,23 +47,19 @@ def test_history_001_create_new_chat(driver):
     page = ChatHistoryPage(driver)
     page.load()
 
-    before_histories = page.get_all_histories()
-    count_before = len(before_histories)
+    count_before = len(page.get_all_histories())
     print(f"대화 전 히스토리 개수: {count_before}")
 
-    page.click_new_chat()
-    user = getpass.getuser()  # 예: seyeon
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
     page.send_message(unique_message)
 
-    after_histories = page.get_all_histories()
-    count_after = len(after_histories)
+    count_after = len(page.get_all_histories())
     print(f"대화 후 히스토리 개수: {count_after}")
 
     assert count_after == count_before + 1, format_error(
         tc_id, "히스토리 자동 생성 실패", f"{count_before + 1}개", f"{count_after}개"
     )
+
 
 
 # TC-HISTORY-002
@@ -196,7 +211,7 @@ def test_history_009_1_delete_history(driver):
     except TimeoutException:
         raise AssertionError(format_error(tc_id, "삭제 메뉴 또는 확인 버튼", "표시됨", "표시 안됨"))
 
-#TC-HISTORY-009-2
+# TC-HISTORY-009-2
 def test_history_009_2_cancel_delete(driver):
     tc_id = "TC-HISTORY-010"
     page = ChatHistoryPage(driver)
@@ -218,5 +233,114 @@ def test_history_009_2_cancel_delete(driver):
 
     after = len(page.get_all_histories())
     assert after == before, format_error(tc_id, "삭제 취소 시 히스토리 유지", before, after)
+    
+# TC-HISTORY-010
+def test_history_010_search_by_keyword(driver, created_history):
+    tc_id = "TC-HISTORY-010"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+    page.click_search_sidebar()
 
-#TC-HISTORY-010
+    search_keyword = "TEST"
+    print(f"[STEP] 검색어 입력 예정: {search_keyword}")
+
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.send_keys(search_keyword)
+    print(f"[STEP] 검색어 '{search_keyword}' 입력 완료")
+
+    WebDriverWait(driver, 5).until(
+        EC.presence_of_element_located((By.XPATH, f"//*[contains(text(), '{search_keyword}')]"))
+    )
+    print(f"[PASS] 검색 결과 '{search_keyword}' 포함 항목 확인 완료")
+    time.sleep(3)
+
+# TC-HISTORY-011
+def test_history_011_search_clear_shows_all(driver, created_history):
+    tc_id = "TC-HISTORY-011"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+    page.click_search_sidebar()
+
+    search_keyword = "hi"
+    print(f"[STEP] 검색어 입력: {search_keyword}")
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.send_keys(search_keyword)
+    WebDriverWait(driver, 5).until(
+        EC.presence_of_element_located((By.XPATH, f"//*[contains(text(), '{search_keyword}')]"))
+    )
+    print(f"[PASS] 검색어 '{search_keyword}' 입력 후 결과 표시 확인")
+
+    page.clear_search_input(search_input)
+    time.sleep(3)
+
+    all_histories = driver.find_elements(By.CSS_SELECTOR, "a[data-index]")
+    count_after_clear = len(all_histories)
+    print(f"[INFO] 검색어 제거 후 히스토리 개수: {count_after_clear}")
+
+    assert count_after_clear > 0, f"[FAIL] {tc_id} | 검색어 제거 후 전체 목록이 표시되지 않음"
+    print(f"[PASS] {tc_id} | 검색어 제거 시 전체 히스토리 목록 복원 확인 완료")
+    time.sleep(3)
+    
+# TC-HISTORY-012
+def test_history_012_search_no_results(driver, created_history):
+    tc_id = "TC-HISTORY-012"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+
+    page.click_search_sidebar()
+
+    search_keyword = "테토녀" 
+    print(f"존재하지 않는 검색어 입력: {search_keyword}")
+
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.clear()
+    search_input.send_keys(search_keyword)
+    print(f"'{search_keyword}' 입력 완료")
+
+    try:
+        no_result_msg = WebDriverWait(driver, 5).until(
+            EC.visibility_of_element_located((By.XPATH, "//*[contains(text(), '대화 내역이 없습니다')]"))
+        )
+        assert no_result_msg.is_displayed(), format_error(tc_id, "결과 없음 문구 표시", "표시됨", "표시 안됨")
+        print(f"[PASS] {tc_id} | '{search_keyword}' 검색 시 '대화 내역이 없습니다' 문구 정상 표시")
+    except TimeoutException:
+        raise AssertionError(format_error(tc_id, "결과 없음 문구", "표시됨", "표시 안됨"))
+
+    time.sleep(2)
+    
+#TC-HISTORY-013
+def test_history_013_search_case_insensitive(driver, created_history):
+    tc_id = "TC-HISTORY-013"
+    page = ChatHistoryPage(driver)
+    time.sleep(2)
+    page.click_search_sidebar()
+
+    search_keyword = "test"
+    print(f"[STEP] 검색어 입력: {search_keyword}")
+
+    search_input = WebDriverWait(driver, 5).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[contains(@placeholder, '대화 검색')]"))
+    )
+    search_input.clear()
+    search_input.send_keys(search_keyword)
+
+    try:
+        results = WebDriverWait(driver, 5).until(
+            EC.presence_of_all_elements_located((By.XPATH, "//*[contains(text(), 'TEST_')]"))
+        )
+        assert any("TEST_" in r.text for r in results), format_error(
+            tc_id, "대소문자 구분 없는 검색", "TEST_ 결과 표시", "표시 안됨"
+        )
+        print(f"[PASS] {tc_id} | '{search_keyword}' 검색 시 대소문자 구분 없이 결과 표시 확인")
+    except TimeoutException:
+        raise AssertionError(format_error(tc_id, "검색 결과", "TEST_ 포함 결과", "표시 안됨"))
+
+    time.sleep(2)
+
+
