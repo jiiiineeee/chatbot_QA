@@ -1,10 +1,10 @@
-import time
 import platform
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+
 from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 class AccountPage:
     URL = "https://accounts.elice.io/"
@@ -36,7 +36,7 @@ class AccountPage:
         self.driver.get(self.URL)
         try:
             WebDriverWait(self.driver, 10).until(
-EC.presence_of_element_located(self.BASIC_INFO_HEADER)
+EC.visibility_of_element_located(self.BASIC_INFO_HEADER)
             )
         except TimeoutException:
             raise Exception("계정관리 페이지를 로드하지 못했거나, 페이지 헤더를 찾지 못했습니다.")

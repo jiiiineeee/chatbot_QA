@@ -1,5 +1,5 @@
 from datetime import datetime
-import time
+
 import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -17,10 +17,8 @@ def created_history(driver):
     page.load()
     unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
     page.send_message(unique_message)
-
-    time.sleep(1)
+  
     return unique_message
-
 
 # TC-HISTORY-001
 def test_history_001_create_new_chat(driver):
@@ -35,7 +33,10 @@ def test_history_001_create_new_chat(driver):
         (By.XPATH, f"//*[contains(text(), '{unique_text}')]")
     ))
 
-    time.sleep(1)
+    WebDriverWait(driver, 10).until(
+        lambda d: page.get_all_histories()
+        and unique_text in page.get_all_histories()[0].text.strip()
+    )
 
     top_text = page.get_all_histories()[0].text.strip()
     assert unique_text in top_text, format_error(
@@ -135,11 +136,16 @@ def test_history_008_edit_name_blank(driver):
 
     page.rename_first_history("")
 
-    try:
-        save_button = driver.find_element(By.XPATH, "//button[normalize-space()='저장']")
-        WebDriverWait(driver, 3).until_not(EC.element_to_be_clickable(save_button))
-    except:
-        pass
+    save_button = WebDriverWait(driver, 5).until(
+        EC.presence_of_element_located((By.XPATH, "//button[normalize-space()='저장']"))
+    )
+
+    assert not save_button.is_enabled(), format_error(
+        tc_id,
+        "공백 입력 시 저장 버튼 비활성화",
+        "비활성화",
+        "활성화됨"
+    )
 
 
 # TC-HISTORY-009-1
@@ -164,14 +170,11 @@ def test_history_009_1_delete_history(driver):
     )
     confirm.click()
 
-    try:
-        page.wait.until_not(
-            EC.presence_of_element_located(
-                (By.XPATH, f"//span[normalize-space()='{target_name}']")
-            )
+    page.wait.until_not(
+        EC.presence_of_element_located(
+            (By.XPATH, f"//span[normalize-space()='{target_name}']")
         )
-    except TimeoutException:
-        time.sleep(1.5)
+    )
 
     names_after = [h.text.strip() for h in page.get_all_histories()]
 
@@ -201,7 +204,7 @@ def test_history_009_2_cancel_delete(driver):
     )
     cancel.click()
 
-    time.sleep(1)
+    WebDriverWait(driver, 10).until(EC.staleness_of(cancel))
 
     names_after = [h.text.strip() for h in page.get_all_histories()]
     assert target_name in names_after, format_error(
@@ -216,7 +219,6 @@ def test_history_009_2_cancel_delete(driver):
 def test_history_010_search_by_keyword(driver, created_history):
     tc_id = "TC-HISTORY-010"
     page = ChatHistoryPage(driver)
-    time.sleep(1)
 
     page.click_search_sidebar()
     search_input = page.wait.until(
@@ -230,7 +232,6 @@ def test_history_011_search_clear_shows_all(driver, created_history):
     tc_id = "TC-HISTORY-011"
     page = ChatHistoryPage(driver)
 
-    time.sleep(1)
     page.click_search_sidebar()
 
     search_input = page.wait.until(
@@ -244,7 +245,6 @@ def test_history_011_search_clear_shows_all(driver, created_history):
     )
 
     page.clear_search_input(search_input)
-    time.sleep(1)
 
     count = len(page.get_all_histories())
     assert count > 0, f"{tc_id} | 검색어 제거 후 목록 미표시"
@@ -255,7 +255,6 @@ def test_history_012_search_no_results(driver, created_history):
     tc_id = "TC-HISTORY-012"
     page = ChatHistoryPage(driver)
 
-    time.sleep(1)
     page.click_search_sidebar()
 
     search_input = page.wait.until(
@@ -278,7 +277,6 @@ def test_history_013_search_case_insensitive(driver, created_history):
     tc_id = "TC-HISTORY-013"
     page = ChatHistoryPage(driver)
 
-    time.sleep(1)
     page.click_search_sidebar()
 
     search_input = page.wait.until(

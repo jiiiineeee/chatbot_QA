@@ -1,17 +1,17 @@
-import sys, os, time, pytest
+import sys, os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
-
 import platform
 
+import pytest
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support.ui import WebDriverWait
 
 from src.pages.account_page import AccountPage
-from src.utils.helpers import login, format_error
 from src.pages.login_page import LoginPage
+from src.utils.helpers import login, format_error
 
 
 def go_to_account_page(driver):
@@ -23,7 +23,6 @@ def go_to_account_page(driver):
 # TC-ACCOUNT-002
 def test_account_002_info_display(driver):
     page = go_to_account_page(driver)
-    page.load()
     
     name = page.get_name() 
     email = page.get_email() 
@@ -39,7 +38,6 @@ def test_account_002_info_display(driver):
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located(
             (By.XPATH, "//h2[normalize-space(.)='기본 정보']")))
-        time.sleep(0.5)
     except TimeoutException:
         driver.save_screenshot("debug_page.png")
         raise
@@ -54,7 +52,6 @@ def test_account_002_info_display(driver):
 
 def test_account_003_to_006_edit_name(driver, case_name, new_name):
     page = go_to_account_page(driver)
-    page.load()
 
     before_name = page.get_name()
     print(f"기존 이름: {before_name}")
@@ -63,7 +60,7 @@ def test_account_003_to_006_edit_name(driver, case_name, new_name):
     after_name = page.get_current_name()
 
     assert after_name == new_name, \
-        format_error("case_name", "이름 변경 실패", new_name, after_name)
+        format_error(case_name, "이름 변경 실패", new_name, after_name)
     print(f"이름 변경 성공: '{before_name}' → '{after_name}'")
 
     if after_name != before_name:
@@ -82,7 +79,7 @@ def test_account_003_to_006_edit_name(driver, case_name, new_name):
             rollback_name = page.get_current_name()
 
             assert rollback_name == before_name, \
-                format_error("case_name", "복구 실패", before_name, rollback_name)
+                format_error(case_name, "복구 실패", before_name, rollback_name)
             print(f"이름 복구 완료: '{rollback_name}' 로 되돌림")
 
         except Exception as e:
@@ -94,7 +91,6 @@ def test_account_003_to_006_edit_name(driver, case_name, new_name):
 #TC-ACCOUNT-007
 def test_account_007_edit_name_blank(driver):
     page = go_to_account_page(driver)
-    page.load()
 
     edit_button = WebDriverWait(driver, 10).until(
         EC.element_to_be_clickable((By.XPATH,
@@ -135,7 +131,6 @@ def test_account_007_edit_name_blank(driver):
 def test_account_008_invalid_email(driver, invalid_email):
     #TC-ACCOUNT-008: 잘못된 이메일 형식 시 인증메일 발송 버튼 비활성화 확인
     page = go_to_account_page(driver)
-    page.load()
 
     print(f"\n=== 이메일 유효성 검증 테스트 시작: 입력값 = '{invalid_email}' ===")
     is_disabled = page.edit_email(invalid_email)
@@ -152,7 +147,6 @@ def test_account_008_invalid_email(driver, invalid_email):
 # TC-ACCOUNT-009
 def test_account_009_valid_phone(driver):
     page = go_to_account_page(driver)
-    page.load()
     
     page.set_phone_input("01012345678")
 
@@ -167,7 +161,6 @@ def test_account_009_valid_phone(driver):
 # TC-ACCOUNT-011
 def test_account_011_invalid_input_phone(driver):
     page = go_to_account_page(driver)
-    page.load()
     
     page.set_phone_input("테스트!@#")
 
@@ -182,7 +175,6 @@ def test_account_011_invalid_input_phone(driver):
 # TC-ACCOUNT-012(자동 하이픈 변환 검증)
 def test_account_012_auto_hyphen_phone(driver):
     page = go_to_account_page(driver)
-    page.load()
     
     page.set_phone_input("01055555555")
 
@@ -197,7 +189,6 @@ def test_account_012_auto_hyphen_phone(driver):
 # TC-ACCOUNT-013-1
 def test_account_management_013_1_valid_password(driver):
     page = go_to_account_page(driver)
-    page.load()
 
     is_enabled = page.edit_password_fields("xptmxm1234!!", "xptmxm1234!!")
     assert is_enabled, format_error(
@@ -210,7 +201,6 @@ def test_account_management_013_1_valid_password(driver):
 # TC-ACCOUNT-013-2
 def test_account_management_013_2_invalid_password_format(driver):
     page = go_to_account_page(driver)
-    page.load()
 
     page.edit_password_fields("1212121212", "1212121212")
 
