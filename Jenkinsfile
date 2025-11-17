@@ -16,9 +16,9 @@ pipeline {
           script {
             writeFile file: '.env',
             text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
-                }
-            }
+          }
         }
+      }
     }
 
     stage('Install') {
@@ -28,7 +28,7 @@ pipeline {
           python3 -m venv .venv
           . .venv/bin/activate
           pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout
+          pip install -r requirements.txt pytest-html pytest-timeout allure-pytest
           mkdir -p reports screenshots logs
         '''
       }
@@ -36,38 +36,45 @@ pipeline {
 
     stage('Test') {
       steps {
-            sh '''
-              set -e
-              . .venv/bin/activate
-              export $(grep -v '^#' .env | xargs -r)
-              mkdir -p reports
-              pytest -vv --disable-warnings -r fE tests/test_newchat.py \
-              --html=reports/pytest-report.html \
-              --self-contained-html \
-              --durations=0
-            '''
+        sh '''
+          set -e
+          . .venv/bin/activate
+          export $(grep -v '^#' .env | xargs -r)
+          mkdir -p reports allure-results
+          pytest -vv --disable-warnings -r fE tests/test_newchat.py \
+            --html=reports/pytest-report.html \
+            --self-contained-html \
+            --durations=0 \
+            --alluredir=allure-results \
+        '''
       }
     }
   }
 
   post {
-      always {
-          // HTML 리포트 발행
-          publishHTML(target: [
-              reportDir: 'reports',
-              reportFiles: 'pytest-report.html',
-              reportName: 'Pytest HTML Report',
-              allowMissing: false,
-              alwaysLinkToLastBuild: true,
-              keepAll: true
-          ])
+    always {
+      // Allure 결과를 Jenkins 플러그인에 넘김
+      allure([
+        includeProperties: false,
+        jdk: '',
+        results: [[path: 'allure-results']]
+      ])
 
-          // 기존 보고 관련 처리
-          echo 'Publishing reports'
-          junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-          archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
-                          fingerprint: true,
-                          allowEmptyArchive: true
-      }
+      // 기존 HTML 리포트 발행
+      publishHTML(target: [
+        reportDir: 'reports',
+        reportFiles: 'pytest-report.html',
+        reportName: 'Pytest HTML Report',
+        allowMissing: false,
+        alwaysLinkToLastBuild: true,
+        keepAll: true
+      ])
+
+      echo 'Publishing reports'
+      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                       fingerprint: true,
+                       allowEmptyArchive: true
+    }
   }
 }
