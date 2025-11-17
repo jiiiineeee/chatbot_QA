@@ -1,10 +1,10 @@
 import time
 import platform
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 from src.utils.helpers import login
 
@@ -19,9 +19,11 @@ class ChatHistoryPage:
     ELLIPSIS_ICON = (By.CSS_SELECTOR, "svg[data-icon='ellipsis-vertical']")
 
     HISTORY_TITLE = (By.CSS_SELECTOR, "span.MuiTypography-root.MuiTypography-body1.MuiListItemText-primary")
-    EDIT_ICON = (By.CSS_SELECTOR, "svg[data-icon='pen-to-square']")
     TITLE_INPUT = (By.CSS_SELECTOR, "input[name='name']")
     SAVE_BUTTON = (By.XPATH, "//button[normalize-space()='저장']")
+
+    SEARCH_BUTTON = (By.XPATH, "//div[@role='button']//span[contains(text(), '검색')]")
+    SEARCH_INPUT = (By.XPATH, "//input[contains(@placeholder, '대화 검색')]")
 
     def __init__(self, driver):
         self.driver = driver
@@ -29,6 +31,7 @@ class ChatHistoryPage:
         self.actions = ActionChains(driver)
 
     def load(self):
+        self.driver.get(self.URL)
         login(self.driver)
         try:
             self.wait.until(
@@ -38,151 +41,141 @@ class ChatHistoryPage:
                 )
             )
             print("Helpy Chat 페이지 로드 완료")
+
         except TimeoutException:
-            print("Helpy Chat 메인 페이지 로드 실패: 요소 미확인")
+            print("Helpy Chat 메인 페이지 로드 실패")
+
+    def wait_visible(self, locator):
+        return WebDriverWait(self.driver, 10).until(
+            EC.visibility_of_element_located(locator)
+        )
+
+    def wait_clickable(self, locator):
+        return WebDriverWait(self.driver, 10).until(
+            EC.element_to_be_clickable(locator)
+        )
+
+    def wait_present(self, locator):
+        return WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located(locator)
+        )
 
     def get_all_histories(self):
         try:
-            self.wait.until(EC.presence_of_all_elements_located(self.CHAT_HISTORY))
+            self.wait_present(self.CHAT_HISTORY)
             histories = self.driver.find_elements(*self.CHAT_HISTORY)
-            print(f"현재 표시된 실제 히스토리 개수: {len(histories)}")
+            print(f"현재 화면에 표시된 히스토리 수: {len(histories)}")
             return histories
         except TimeoutException:
-            print("[ERROR] 히스토리 목록을 찾지 못했습니다.")
+            print("히스토리가 표시되지 않음")
             return []
 
     def click_new_chat(self):
         try:
-            new_chat_btn = self.wait.until(EC.element_to_be_clickable(self.NEW_CHAT_BUTTON))
-            self.driver.execute_script("arguments[0].click();", new_chat_btn)
-            print("새 대화 버튼 클릭 완료")
-            time.sleep(2)
-        except TimeoutException:
-            print("새 대화 버튼을 찾지 못했지만, 메시지 전송으로 히스토리 자동 생성 가능")
+            btn = self.wait_clickable(self.NEW_CHAT_BUTTON)
+            self.driver.execute_script("arguments[0].click();", btn)
+            time.sleep(1)
+        except:
+            print("새 대화 버튼 클릭 실패 → 메시지 전송으로 생성 예정")
 
     def send_message(self, text: str):
         try:
-            chat_input = self.wait.until(EC.element_to_be_clickable(self.CHAT_INPUT))
+            chat_input = self.wait_clickable(self.CHAT_INPUT)
             chat_input.send_keys(text)
             chat_input.send_keys(Keys.ENTER)
-            print(f"메시지 전송 완료: {text}")
-            time.sleep(3)
+            time.sleep(1)
+            print(f"'{text}' 메시지 전송 완료")
+
         except TimeoutException:
-            print("메시지 입력창을 찾지 못했습니다.")
+            print("메시지 입력창 확인 실패")
 
     def click_ellipsis_on_first_history(self):
         try:
             histories = self.get_all_histories()
             if not histories:
                 print("히스토리가 없습니다.")
-                return
+                return False
 
-            first_history = histories[0]
+            first = histories[0]
 
-            ActionChains(self.driver).move_to_element(first_history).perform()
-            time.sleep(0.5) #5번 중 1번은 세 점 버튼이 아니라 대화내용 클릭해서 대기 추가
-            print("첫 번째 히스토리에 마우스오버 완료")
-
-            ellipsis_btn = self.wait.until(
-                EC.element_to_be_clickable(self.ELLIPSIS_ICON)
+            self.driver.execute_script(
+                "arguments[0].scrollIntoView({block:'center'});", first
             )
-            self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", ellipsis_btn)
-            ellipsis_btn.click()
-            print("세 점 버튼 클릭 완료")
-            time.sleep(1)
+            time.sleep(0.3)
+            self.actions.move_to_element(first).perform()
+            time.sleep(0.3)
 
-        except TimeoutException:
-            print("세 점 버튼을 찾지 못했습니다.")
+            menu_button = first.find_element(
+                By.CSS_SELECTOR,
+                "div.menu-button button"
+            )
+
+            self.driver.execute_script("arguments[0].click();", menu_button)
+            time.sleep(0.5)
+
+            print("세 점 버튼 클릭 성공")
+            return True
+
+        except Exception as e:
+            print(f"세 점 버튼 클릭 실패: {e}")
+            return False
+
 
     def rename_first_history(self, new_name: str):
         try:
             self.click_ellipsis_on_first_history()
 
-            rename_menu = self.wait.until(
-                EC.element_to_be_clickable((By.XPATH, "//li[contains(., '이름 변경')]"))
+            rename_menu = self.wait_clickable(
+                (By.XPATH, "//li[contains(., '이름 변경')]")
             )
             rename_menu.click()
-            print("'이름 변경' 메뉴 클릭 완료")
 
-            name_input = self.wait.until(
-                EC.visibility_of_element_located((By.CSS_SELECTOR, "input[name='name']"))
-            )
+            name_input = self.wait_visible(self.TITLE_INPUT)
 
-            if platform.system() == "Darwin":  # macOS
+            if platform.system() == "Darwin":
                 name_input.send_keys(Keys.COMMAND, "a")
-            else:  # Windows/Linux
+            else:
                 name_input.send_keys(Keys.CONTROL, "a")
             name_input.send_keys(Keys.DELETE)
-            print("기존 이름 전체 삭제 완료")
 
             name_input.send_keys(new_name)
             print(f"'{new_name}' 입력 완료")
 
-            save_btn = self.wait.until(
-                EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='저장']"))
-            )
-            
+            save_btn = self.wait_clickable(self.SAVE_BUTTON)
+
             if new_name.strip() == "":
-                if (not save_btn.is_enabled()) or (save_btn.get_attribute("disabled")):
-                    print("[INFO] 공백 입력 → 저장 버튼 비활성화 정상 동작")
-                else:
-                    print("[WARN] 저장 버튼이 여전히 활성화되어 있음")
+                if not save_btn.is_enabled():
+                    print("공백 입력 → 저장 비활성화 정상")
                 return
-    
+
             self.driver.execute_script("arguments[0].scrollIntoView(true);", save_btn)
             save_btn.click()
-            print("저장 버튼 클릭 완료")
-
-            time.sleep(2)
+            time.sleep(1)
 
         except TimeoutException:
-            print("공백 입력 후 저장 버튼이 사라짐 → 정상 동작으로 간주")
+            print("공백 입력 후 저장 버튼 사라짐 → 정상 동작 간주")
 
     def click_search_sidebar(self):
-        try:
-            search_button = self.wait.until(
-                EC.element_to_be_clickable(
-                    (By.XPATH, "//div[@role='button']//span[contains(text(), '검색')]")
-                )
-            )
-            self.driver.execute_script("arguments[0].scrollIntoView(true);", search_button)
-            time.sleep(0.5)
-            self.driver.execute_script("arguments[0].click();", search_button)
-            print("[STEP] 좌측 사이드바의 '검색' 버튼 클릭 완료")
+        btn = self.wait_clickable(self.SEARCH_BUTTON)
+        self.driver.execute_script("arguments[0].click();", btn)
 
-            WebDriverWait(self.driver, 8).until(
-                EC.visibility_of_element_located(
-                    (By.XPATH, "//input[contains(@placeholder, '대화 검색')]")
-                )
-            )
-            print("[PASS] 검색 모달창 표시 확인")
+        self.wait_visible(self.SEARCH_INPUT)
+        print("검색창 열림 확인")
 
-        except TimeoutException:
-            print("[ERROR] '검색' 버튼 클릭 또는 모달 표시 실패")
-            raise
-        
     def clear_search_input(self, element):
-        driver = self.driver
         try:
             element.clear()
             time.sleep(0.3)
-            print("[INFO] clear() 실행 완료")
 
-            # React 상태 갱신을 위한 input/change 이벤트 강제 트리거
-            driver.execute_script("""
+            self.driver.execute_script("""
                 const el = arguments[0];
-                const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-                nativeInputValueSetter.call(el, "");  // 진짜 사용자 입력처럼 value 세팅
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+
+                setter.call(el, "");
                 el.dispatchEvent(new Event('input', { bubbles: true }));
                 el.dispatchEvent(new Event('change', { bubbles: true }));
             """, element)
 
-            print("[INFO] input/change 이벤트 트리거 완료")
-            time.sleep(1)
-
-            #커서 focus 강제 유지 (UI가 다시 렌더링되도록)
-            driver.execute_script("arguments[0].focus();", element)
-            print("[INFO] focus 복원 완료")
-
+            time.sleep(0.3)
         except Exception as e:
-            print(f"[ERROR] clear_search_input 실패: {e}")
+            print(f"clear_search_input 실패: {e}")
