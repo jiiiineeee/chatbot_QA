@@ -253,7 +253,7 @@ class NewChatPage:
     
     #퀴즈생성
            
-    def create_quiz_response(self, timeout: int = 120):
+    def create_quiz_response(self, timeout: int = 60):
         try:
             # Quiz Generation 버튼이 나타날 때까지 대기
             quiz_btn = WebDriverWait(self.driver, timeout).until(
@@ -262,13 +262,10 @@ class NewChatPage:
 
             # 스크롤 후 클릭 (JS 클릭은 동적 요소에서 더 안정적)
             scroll_and_js_click(self.driver, quiz_btn)
-            print("▶️ 'Quiz Generation' 버튼 클릭 완료")
-
             # 요소가 DOM에 생길 때까지 대기
             WebDriverWait(self.driver, timeout).until(
             EC.presence_of_element_located(self.QUIZ_CREATE)
         )
-            print("✅ 퀴즈 생성 완료 요소 감지됨")
             return True
         except Exception:
             raise Exception("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
@@ -276,7 +273,7 @@ class NewChatPage:
         
     #PPT생성
            
-    def create_ppt_response(self, timeout: int = 350):
+    def create_ppt_response(self, timeout: int = 60):
         try:
         # 버튼이 DOM에 생길 때까지 대기
             ppt_create = WebDriverWait(self.driver, 20).until(
@@ -286,10 +283,10 @@ class NewChatPage:
         # 스크롤 후 JS 클릭
             scroll_and_js_click(self.driver, ppt_create)
 
-        # 완료 문구 확인
+        # 생성문구 확인
             answer = WebDriverWait(self.driver, timeout).until(
             EC.visibility_of_element_located(
-                (By.XPATH, "//p[contains(text(), '프레젠테이션 생성이 완료되었습니다')]")
+                (By.CSS_SELECTOR, "p.css-cyazl7")
             )
         )
             return answer.text
