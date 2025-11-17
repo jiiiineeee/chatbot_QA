@@ -18,6 +18,24 @@ pipeline {
             }
         }
 
+        stage('Check & Install Node') {
+            steps {
+                bat """
+                    echo Checking Node.js...
+                    node --version || (
+                        echo Node.js not found. Installing...
+                        powershell -Command "winget install --id OpenJS.NodeJS.LTS -e --source winget"
+                        setx PATH "%PATH%;C:\\Program Files\\nodejs"
+                    )
+
+                    echo Checking npm...
+                    npm --version || (
+                        echo npm not found.
+                    )
+                """
+            }
+        }
+
         stage('Test') {
             steps {
                 bat """
@@ -33,7 +51,7 @@ pipeline {
                     
                     if not exist reports mkdir reports
 
-                    pytest ^
+                    pytest tests ^
                         --html=reports/report.html ^
                         --self-contained-html ^
                         --disable-warnings ^
@@ -44,9 +62,35 @@ pipeline {
             }
         }
 
+      stage('Lighthouse') {
+            steps {
+                bat """
+                    cd repo
+        
+                    if not exist lighthouse-report mkdir lighthouse-report
+        
+                    echo ========================================
+                    echo [LHCI] Running Lighthouse CI
+                    echo ========================================
+        
+                    npx lhci autorun ^
+                        --collect.url=https://qaproject.elice.io ^
+                        --collect.numberOfRuns=1 ^
+                        --upload.target=filesystem ^
+                        --upload.outputDir=./lighthouse-report ^
+                        || echo [LHCI] Lighthouse failed
+                """
+            }
+        }
+
+
+
+
+
         stage('Report') {
             steps {
                 archiveArtifacts artifacts: 'repo/reports/**', fingerprint: true
+                archiveArtifacts artifacts: 'repo/lighthouse-report/**', fingerprint: true
             }
         }
     }
