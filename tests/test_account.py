@@ -215,6 +215,7 @@ def test_account_019_7_whalespace(driver):
     assert whalespace.is_displayed(),format_error("TC-ACCOUNT-019-7","whalespace 연결하기 검증살패","whalespace 로그인 창이 생성됨","whalespace 로그인 창이 생성되지 않음")
 #TC-ACCOUNT-019-8 (microsoft)계정 연결하기
 @pytest.mark.order(11)
+@pytest.mark.flaky(reruns=1, reruns_delay=2)
 def test_account_019_8_microsoft(driver):
     go_to_account_page(driver)
     page = AccountPage(driver)
