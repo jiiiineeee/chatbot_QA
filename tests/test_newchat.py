@@ -60,7 +60,7 @@ def test_newchat_015_multi_file_upload(driver):
 
     page.multi_upload_files()
     text = page.get_modal_text()
-    print("text: ", text)
+    
     assert len(text) > 0, (
     "\n[TC-NEWCHAT-015] "
     "오류: 파일 다중 업로드 불가 사유에 대해 에레메세지가 뜨지 않음\n"

@@ -1,11 +1,13 @@
-import os,time
-from tests.conftest import driver
+import os
+import logging
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import ElementNotInteractableException,TimeoutException,StaleElementReferenceException,ElementClickInterceptedException
+from src.utils.helpers import scroll_and_js_click
+logger = logging.getLogger(__name__)
 
 class NewChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
@@ -58,7 +60,6 @@ class NewChatPage:
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
     
- 
     def click_plus_button(self):
         try:
             btn = self.wait.until(
@@ -97,26 +98,28 @@ class NewChatPage:
             ).text.strip()
             return modal_text
             
-        except Exception as e:
-            print("실패:", repr(e))
+        except Exception:
             return False
-    
+        
     def wait_for_response(self, timeout: int = 150):
         try:
-            # 답변이 생길 때까지 대기
             WebDriverWait(self.driver, timeout).until(
                 EC.visibility_of_element_located(self.ANSWER)
             )
-            # 렌더링 안정화: visibility까지 재확인
-            WebDriverWait(self.driver, 10).until(
-                EC.visibility_of_element_located(self.ANSWER)
-            )
-            # 답변 여러개면 최신(마지막)만 사용
-            answer_elements = self.driver.find_elements(*self.ANSWER)
-            answer = answer_elements[-1].text.strip() if answer_elements else ""
-            print("answer: ", answer)
-            return answer
 
+            # 답변 여러개면 최신(마지막)만 사용, stale 방지용 재시도
+            for _ in range(3):
+                answer_elements = self.driver.find_elements(*self.ANSWER)
+                if not answer_elements:
+                    continue
+                try:
+                    answer = answer_elements[-1].text.strip()
+                    return answer
+                except StaleElementReferenceException:
+                    continue
+                
+        # 여기까지 오면 3번 다 stale 났거나 텍스트 못 읽음
+            raise Exception("제한시간 내에 답변 텍스트를 안정적으로 읽지 못했습니다.")
         except Exception:
             raise Exception("제한시간 내에 답변 텍스트를 찾지 못했습니다.")
         
@@ -132,9 +135,9 @@ class NewChatPage:
             self.wait.until_not(
                 EC.presence_of_element_located(self.SCROLL_DOWN_BUTTON)
             )
-            print("스크롤 버튼 클릭됨")
+            logger.info("스크롤 버튼 클릭됨")
         except TimeoutException:
-            print("스크롤 버튼 없음")
+            logger.error("스크롤 버튼 없음")
             
     # 파일 업로드
     
@@ -183,11 +186,18 @@ class NewChatPage:
         if not valid_files:
             raise FileNotFoundError("업로드할 파일이 없습니다.")
         
-        file_input = self.wait.until(
-        EC.presence_of_element_located(self.FILE_INPUT))
+        files_str = "\n".join(valid_files)
 
-        # 여러 파일을 한 번에 업로드
-        file_input.send_keys("\n".join(valid_files))
+        # 최대 3번까지 재시도
+        for _ in range(3):
+            try:
+                file_input = self.wait.until(
+                    EC.element_to_be_clickable(self.FILE_INPUT)
+                )
+                file_input.send_keys(files_str)
+                break
+            except StaleElementReferenceException:
+                continue
         
     # 이미지 생성
         
@@ -220,12 +230,11 @@ class NewChatPage:
             content_value = content_input.get_attribute("value").strip()
             return subject_value and content_value
         except Exception as e:
-            print("실패:", repr(e))
+            logger.error("실패:", repr(e))
             return False
         
     def check_deep_search_running(self):
-        self.wait.until(EC.visibility_of_element_located(self.DEEP_RESEARCH_BUTTON)).click()
-            
+        self.wait.until(EC.element_to_be_clickable(self.DEEP_RESEARCH_BUTTON)).click()
         try:
             self.wait.until(
                 EC.visibility_of_element_located(
@@ -237,8 +246,7 @@ class NewChatPage:
             return False
         
     def check_deep_search_cancle_running(self):
-        self.wait.until(EC.visibility_of_element_located(self.DEEP_RESTART_CANCLE_BUTTON)).click()
-            
+        self.wait.until(EC.element_to_be_clickable(self.DEEP_RESTART_CANCLE_BUTTON)).click()
         try:
             self.wait.until(
                 EC.visibility_of_element_located(
@@ -259,11 +267,9 @@ class NewChatPage:
             )
 
             # 스크롤 후 클릭 (JS 클릭은 동적 요소에서 더 안정적)
-            self.driver.execute_script("arguments[0].scrollIntoView(true);", quiz_btn)
-            self.driver.execute_script("arguments[0].click();", quiz_btn)
+            scroll_and_js_click(self.driver, quiz_btn)
             print("▶️ 'Quiz Generation' 버튼 클릭 완료")
 
-            
             # 요소가 DOM에 생길 때까지 대기
             WebDriverWait(self.driver, timeout).until(
             EC.presence_of_element_located(self.QUIZ_CREATE)
@@ -284,8 +290,7 @@ class NewChatPage:
         )
 
         # 스크롤 후 JS 클릭
-            self.driver.execute_script("arguments[0].scrollIntoView(true);", ppt_create)
-            self.driver.execute_script("arguments[0].click();", ppt_create)
+            scroll_and_js_click(self.driver, ppt_create)
 
         # 완료 문구 확인
             answer = WebDriverWait(self.driver, timeout).until(
@@ -293,7 +298,6 @@ class NewChatPage:
                 (By.XPATH, "//p[contains(text(), '프레젠테이션 생성이 완료되었습니다')]")
             )
         )
-            print("answer: ", answer.text)
             return answer.text
 
         except Exception:
@@ -322,10 +326,7 @@ class NewChatPage:
             btn = self.wait.until(
                 EC.presence_of_element_located(self.POSITIVE_FEEDBACK_BUTTON)
             )
-            # 버튼이 가려져 있어도 강제로 보이게 스크롤
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
-            # JS 클릭 (가려져 있어도 클릭 됨)
-            self.driver.execute_script("arguments[0].click();", btn)
+            scroll_and_js_click(self.driver, btn)
             return True
         except Exception:
             return False
@@ -335,10 +336,7 @@ class NewChatPage:
             btn = self.wait.until(
                 EC.presence_of_element_located(self.NEGATIVE_FEEDBACK_BUTTON)
             )
-            # 버튼이 가려져 있어도 강제로 보이게 스크롤
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
-            # JS 클릭 (가려져 있어도 클릭 됨)
-            self.driver.execute_script("arguments[0].click();", btn)
+            scroll_and_js_click(self.driver, btn)
             return True
         except Exception:
             return False
@@ -348,10 +346,7 @@ class NewChatPage:
             btn = self.wait.until(
                 EC.presence_of_element_located(self.FEEDBACK_MESSAGE_BUTTON)
             )
-            # 버튼이 가려져 있어도 강제로 보이게 스크롤
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", btn)
-            # JS 클릭 (가려져 있어도 클릭 됨)
-            self.driver.execute_script("arguments[0].click();", btn)
+            scroll_and_js_click(self.driver, btn)
             return True
         except Exception:
             return False
@@ -382,9 +377,8 @@ class NewChatPage:
             lambda d: feedback_textarea.get_attribute("value") is not None
                       and feedback_textarea.get_attribute("value") != ""
                       )
-        
+            
             current_text = feedback_textarea.get_attribute("value")
-            print("현재 텍스트 :", current_text)
             
             # 로딩 끝난 상태에서 수정
             feedback_textarea.clear()
@@ -401,8 +395,7 @@ class NewChatPage:
             change_text = feedback_textarea.get_attribute("value")
             return current_text != change_text
         
-        except Exception as e:
-            print("feedback_text_change 실패:", repr(e))
+        except Exception:
             return False
         
     def feedback_change(self):
@@ -432,7 +425,7 @@ class NewChatPage:
             button = self.wait.until(
                 EC.element_to_be_clickable(self.EDIT_BUTTON)
             )
-            button.click()
+            scroll_and_js_click(self.driver,button)
             return True
         except TimeoutException:
             return False
