@@ -156,7 +156,6 @@ def test_history_009_1_delete_history(driver):
 
     target = page.get_all_histories()[0]
     target_name = target.text.strip()
-    print(f"삭제 대상 히스토리: {target_name}")
 
     page.click_ellipsis_on_first_history()
 
