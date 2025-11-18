@@ -72,15 +72,22 @@ class MyAgentPage:
             return False
 
     def click_create_agent_button(self):
-        builder_url = self.URL.replace("/mine", "/builder")
-        self.driver.get(builder_url)
-        return AgentBuilderPage(self.driver)
+        try:
+            self.wait.until(EC.element_to_be_clickable(self.CREATE_AGENT_BUTTON)).click()
+            agent_builder_page = AgentBuilderPage(self.driver)
+            agent_builder_page.wait_for_form_to_load()
+            expected_url_part = "/ai-helpy-chat/agent/builder"
+            self.wait.until(EC.url_contains(expected_url_part))
+            return agent_builder_page
+        except TimeoutException:
+            raise Exception("Could not click 'Create Agent' button or the builder page did not load correctly.")
 
     def get_all_my_agent_card_data(self):
         collected_indices = set()
         all_card_data = []
         retries = 3
 
+        self.wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
         while retries > 0:
             last_count = len(collected_indices)
             current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
