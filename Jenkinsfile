@@ -82,7 +82,7 @@ pipeline {
                 rm -rf allure-results
                 mkdir -p reports allure-results
 
-                pytest -vv --disable-warnings -r fE tests/test_newchat.py \
+                pytest -vv --disable-warnings -r fE tests \
                   --html=reports/pytest-report.html \
                   --self-contained-html \
                   --durations=0 \
@@ -103,7 +103,7 @@ pipeline {
                 if not exist reports mkdir reports
                 if not exist allure-results mkdir allure-results
 
-                pytest -vv --disable-warnings -r fE tests\\test_newchat.py ^
+                pytest -vv --disable-warnings -r fE tests ^
                   --html=reports\\pytest-report.html ^
                   --self-contained-html ^
                   --durations=0 ^
