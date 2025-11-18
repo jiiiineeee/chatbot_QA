@@ -75,7 +75,7 @@ class NewChatPage:
         
     def click_menu(self, menu):
         xpath = f"//span[text()='{menu}']/ancestor::div[1]"
-        self.wait.until(
+        WebDriverWait(self.driver, 60).until(
             EC.element_to_be_clickable((By.XPATH, xpath))
         ).click()
         
