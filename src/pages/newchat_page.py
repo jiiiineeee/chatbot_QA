@@ -157,7 +157,7 @@ class NewChatPage:
     def create_ppt_response(self, timeout: int = 60):
         try:
         # 버튼이 DOM에 생길 때까지 대기
-            ppt_create = WebDriverWait(self.driver, 20).until(
+            ppt_create = WebDriverWait(self.driver, timeout).until(
             EC.presence_of_element_located(self.PPT_CREATE)
         )
 
