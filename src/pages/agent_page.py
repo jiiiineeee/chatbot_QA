@@ -50,6 +50,7 @@ class AgentPage:
         all_card_data = []
         retries = 3
 
+        self.wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
         while retries > 0:
             last_count = len(collected_indices)
             current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
@@ -111,7 +112,7 @@ class AgentPage:
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            menu_button = card_link.find_element(*self.CARD_MENU_BUTTON)
+            menu_button = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='menu']")))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", menu_button)
             time.sleep(0.5)
 
@@ -128,7 +129,7 @@ class AgentPage:
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            menu_button = card_link.find_element(*self.CARD_MENU_BUTTON)
+            menu_button = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='menu']")))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
                                        menu_button)
             time.sleep(0.5)
@@ -191,7 +192,7 @@ class AgentPage:
 
     def get_page_title(self):
         try:
-            self.driver.save_screenshot("hi.png")
+
             element = self.wait.until(EC.visibility_of_element_located(self.PAGE_TITLE))
             return element.text
         except TimeoutException:

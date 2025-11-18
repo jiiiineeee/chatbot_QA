@@ -172,7 +172,6 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     assert agent_builder_page.get_chat_tab_text() == lang_pack["builder_chat_tab"], \
         format_error(tcid, "Chat 탭 텍스트 불일치", lang_pack["builder_chat_tab"], agent_builder_page.get_chat_tab_text())
@@ -285,7 +284,6 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
 
     my_agent_page = MyAgentPage(driver)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     time.sleep(0.5)
 
@@ -335,7 +333,6 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
 
     my_agent_page = MyAgentPage(driver)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.click_chat_tab()
 
@@ -372,7 +369,6 @@ def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
 
     my_agent_page = MyAgentPage(driver)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     title_text = agent_builder_page.get_preview_title_text()
     expected_title = lang_pack["builder_preview_title"]

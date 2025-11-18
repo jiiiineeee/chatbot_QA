@@ -54,7 +54,6 @@ def test_my_agent_002_1_edit_interaction(driver, agent_factory):
 
     agent_builder_page = my_agent_page.click_edit_agent_by_title(agent_name)
 
-    agent_builder_page.wait_for_form_to_load()
     assert agent_builder_page.is_update_button_displayed(), \
         format_error(tcid, "[수정] '수정' 버튼 클릭 후 'Update' 버튼이 있는 페이지로 이동하지 않음",
                      "'Update' 버튼 표시됨", "표시되지 않음")
@@ -100,7 +99,6 @@ def test_my_agent_007_create_button_disabled(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     assert not agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "'Name' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
@@ -115,7 +113,6 @@ def test_my_agent_008_create_button_and_modal(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_name("My Test Agent")
     agent_builder_page.enter_rules("Test Rules")
@@ -144,7 +141,6 @@ def test_my_agent_009_modal_cancel(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_name(test_agent_name)
     agent_builder_page.enter_rules("Test Rules")
@@ -181,7 +177,6 @@ def test_my_agent_011_validate_name_required(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_description("Test Description")
     agent_builder_page.enter_rules("Test Rules")
@@ -201,7 +196,6 @@ def test_my_agent_012_validate_rules_required(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_name("Test Name")
     agent_builder_page.enter_description("Test Description")
@@ -225,7 +219,6 @@ def test_my_agent_013_preview_realtime_ui(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_name(test_name)
     agent_builder_page.enter_description(test_desc)
@@ -256,7 +249,6 @@ def test_my_agent_014_add_single_starter(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_conversation_starter(0, "Hello")
     agent_builder_page.trigger_blur()
@@ -274,7 +266,6 @@ def test_my_agent_015_add_multiple_starters(driver):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     starters = ["Test 1", "Test 2", "Test 3", "Test 4"]
 
@@ -301,7 +292,6 @@ def test_my_agent_016_delete_starter(driver):
     my_agent_page.load()
     time.sleep(0.5)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_conversation_starter(0, "Hello")
     agent_builder_page.trigger_blur()
@@ -333,7 +323,6 @@ def test_my_agent_017_save_and_verify_all_settings(driver, agent_factory):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_name(agent_name)
     agent_builder_page.enter_description("TC-017 Description")
@@ -487,7 +476,6 @@ def test_my_agent_022_profile_image_upload(driver):
     login(driver)
 
     agent_builder_page = MyAgentPage(driver).click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     file_path = _get_asset_path("frog.png")
     assert os.path.exists(file_path), \
@@ -507,7 +495,6 @@ def test_my_agent_023_knowledge_file_upload(driver):
     login(driver)
 
     agent_builder_page = MyAgentPage(driver).click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     file_path = _get_asset_path("frog.png")
     assert os.path.exists(file_path), \
