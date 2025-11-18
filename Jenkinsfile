@@ -1,97 +1,102 @@
 pipeline {
-    agent any
-    options { timestamps() }
+  agent { label 'powerful-agent' }
+  options { timestamps() }
 
-    environment {
-        QATRACK_USERNAME = credentials('QATRACK_USERNAME')
-        QATRACK_PASSWORD = credentials('QATRACK_PASSWORD')
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
     }
 
-    stages {
-
-        stage('Checkout') {
-            steps {
-                bat """
-                    if exist repo rmdir /s /q repo
-                    git clone https://kdt-gitlab.elice.io/qa_track/class_02/qa-project1/team_5/5-helpy-chat.git repo
-                """
-            }
+    stage('Prepare .env') {
+      steps {
+        withCredentials([
+          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+        ]) {
+          script {
+            writeFile file: '.env',
+            text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
+          }
         }
+      }
+    }
 
-        stage('Check & Install Node') {
-            steps {
-                bat """
-                    echo Checking Node.js...
-                    node --version || (
-                        echo Node.js not found. Installing...
-                        powershell -Command "winget install --id OpenJS.NodeJS.LTS -e --source winget"
-                        setx PATH "%PATH%;C:\\Program Files\\nodejs"
-                    )
+    stage('Install') {
+      steps {
+        sh '''
+          set -e
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install --upgrade pip
+          pip install -r requirements.txt pytest-html pytest-timeout allure-pytest
+          mkdir -p reports screenshots logs
+        '''
+      }
+    }
 
-                    echo Checking npm...
-                    npm --version || (
-                        echo npm not found.
-                    )
-                """
-            }
-        }
-
-        stage('Test') {
-            steps {
-                bat """
-                    cd repo
-        
-                    python --version
-                    pip --version
-        
-                    pip install --upgrade pip
-                    pip install -r requirements.txt
-                    pip install pytest-html
-                    pip install webdriver-manager
-                    
-                    if not exist reports mkdir reports
-
-                    pytest tests ^
-                        --html=reports/report.html ^
-                        --self-contained-html ^
-                        --disable-warnings ^
-                        --durations=10 ^
-                        -vv ^
-                        -r fE
-                """
-            }
-        }
-
+    stage('Test') {
+      steps {
+        sh '''
+          set -e
+          . .venv/bin/activate
+          export $(grep -v '^#' .env | xargs -r)
+          rm -rf allure-results
+          mkdir -p reports allure-results
+          pytest -vv --disable-warnings -r fE tests/test_newchat.py \
+            --html=reports/pytest-report.html \
+            --self-contained-html \
+            --durations=0 \
+            --alluredir=allure-results \
+        '''
+      }
+    }
+  }
+  
       stage('Lighthouse') {
-            steps {
-                bat """
-                    cd repo
+        steps {
+          sh '''
+            cd repo
         
-                    if not exist lighthouse-report mkdir lighthouse-report
+            if not exist lighthouse-report mkdir lighthouse-report
         
-                    echo ========================================
-                    echo [LHCI] Running Lighthouse CI
-                    echo ========================================
+            echo ========================================
+            echo [LHCI] Running Lighthouse CI
+            echo ========================================
         
-                    npx lhci autorun ^
-                        --collect.url=https://qaproject.elice.io ^
-                        --collect.numberOfRuns=1 ^
-                        --upload.target=filesystem ^
-                        --upload.outputDir=./lighthouse-report ^
-                        || echo [LHCI] Lighthouse failed
-                """
+            npx lhci autorun ^
+            --collect.url=https://qaproject.elice.io ^
+            --collect.numberOfRuns=1 ^
+            --upload.target=filesystem ^
+            --upload.outputDir=./lighthouse-report ^
+            || echo [LHCI] Lighthouse failed
+          '''
             }
         }
 
+  post {
+    always {
+      // Allure 결과를 Jenkins 플러그인에 넘김
+      allure([
+        includeProperties: false,
+        jdk: '',
+        results: [[path: 'allure-results']]
+      ])
 
+      // 기존 HTML 리포트 발행
+      publishHTML(target: [
+        reportDir: 'reports',
+        reportFiles: 'pytest-report.html',
+        reportName: 'Pytest HTML Report',
+        allowMissing: false,
+        alwaysLinkToLastBuild: true,
+        keepAll: true
+      ])
 
-
-
-        stage('Report') {
-            steps {
-                archiveArtifacts artifacts: 'repo/reports/**', fingerprint: true
-                archiveArtifacts artifacts: 'repo/lighthouse-report/**', fingerprint: true
-            }
-        }
+      echo 'Publishing reports'
+      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                       fingerprint: true,
+                       allowEmptyArchive: true
     }
+  }
 }
