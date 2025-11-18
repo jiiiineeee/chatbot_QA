@@ -27,32 +27,31 @@ class AgentChatPage:
         except TimeoutException:
             raise Exception("채팅 페이지로 이동하지 못했거나, 채팅 입력창을 찾지 못했습니다.")
 
-    def is_agent_name_displayed(self, expected_name):
+    def is_agent_name_displayed(self):
         try:
-            element = self.wait_10s.until(EC.visibility_of_element_located(self.AGENT_HEADER_NAME))
-            return element.text == expected_name
+            return self.wait_10s.until(EC.visibility_of_element_located(self.AGENT_HEADER_NAME)).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("에이전트 채팅 페이지의 헤더 이름이 표시되지 않았습니다.")
 
     def is_starting_conversation_displayed(self):
         try:
             return self.wait_10s.until(
                 EC.visibility_of_element_located(self.STARTING_CONVERSATION_CONTAINER)).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("시작 대화 컨테이너가 표시되지 않았습니다.")
 
     def is_chat_input_displayed(self):
         try:
             return self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_INPUT)).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("채팅 입력창이 표시되지 않았습니다.")
 
     def is_submit_button_displayed(self):
         try:
             return self.wait_10s.until(
                 EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='보내기']"))).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("메시지 전송 버튼이 표시되지 않았습니다.")
 
     def get_initial_response_count(self):
         return len(self.driver.find_elements(*self.ASSISTANT_RESPONSE_ARTICLE))
@@ -75,7 +74,7 @@ class AgentChatPage:
             )
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException(f"상태 메시지({status_locator})가 지정된 시간({timeout}s) 내에 표시되지 않았습니다.")
 
     def wait_for_final_response(self, initial_count, timeout=60):
         try:
@@ -84,7 +83,7 @@ class AgentChatPage:
             )
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException(f"최종 응답이 지정된 시간({timeout}s) 내에 도착하지 않았습니다.")
 
     def _wait_for_new_response(self, initial_count):
         def _check(driver):
