@@ -42,8 +42,9 @@ class MyAgentPage:
         self.driver.get(self.URL)
         try:
             self.wait.until(EC.presence_of_element_located(self.PAGE_HEADER))
+            self.wait.until(EC.presence_of_element_located(self.CREATE_AGENT_BUTTON))
         except TimeoutException:
-            raise Exception("MyAgentPage를 로드하지 못했거나, 페이지 헤더를 찾지 못했습니다.")
+            raise Exception("MyAgentPage를 로드하지 못했거나, 페이지 헤더, Create 버튼을 찾지 못했습니다.")
 
     def is_header_displayed(self):
         try:
@@ -74,13 +75,14 @@ class MyAgentPage:
     def click_create_agent_button(self):
         try:
             self.wait.until(EC.element_to_be_clickable(self.CREATE_AGENT_BUTTON)).click()
+            expected_url_part = "/builder"
+            self.wait.until(EC.url_contains(expected_url_part))
             agent_builder_page = AgentBuilderPage(self.driver)
             agent_builder_page.wait_for_form_to_load()
-            expected_url_part = "/ai-helpy-chat/agent/builder"
-            self.wait.until(EC.url_contains(expected_url_part))
             return agent_builder_page
         except TimeoutException:
-            raise Exception("Could not click 'Create Agent' button or the builder page did not load correctly.")
+            current_url = self.driver.current_url
+            raise Exception(f"Create Agent 버튼 클릭 실패 또는 페이지 로드 타임아웃. 현재 URL: {current_url}")
 
     def get_all_my_agent_card_data(self):
         collected_indices = set()
