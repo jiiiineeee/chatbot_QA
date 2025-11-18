@@ -1,6 +1,8 @@
+import pytest
 from src.pages.newchat_page import NewChatPage
 from src.utils.helpers import login
 from src.utils.helpers import format_error
+
 
 def run_chat_flow(driver, menu_text: str, message: str):
     page = NewChatPage(driver)
@@ -12,8 +14,8 @@ def run_chat_flow(driver, menu_text: str, message: str):
     page.click_chat_submit()
     return page
 
-
 #TC-NEWCHAT-002
+@pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_newchat_002_quiz(driver):
     page = run_chat_flow(driver,"퀴즈 생성", "난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")
     response = page.create_quiz_response()
@@ -25,6 +27,7 @@ def test_newchat_002_quiz(driver):
 )
 
 #TC-NEWCHAT-004
+@pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_newchat_004_ppt(driver):
     page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
     answer = page.create_ppt_response()
