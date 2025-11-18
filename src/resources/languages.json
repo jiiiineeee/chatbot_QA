@@ -1,0 +1,18 @@
+{
+  "en": {
+    "name": "American English",
+    "xpath": "//p[text()='American English']"
+  },
+  "ko": {
+    "name": "한국어(대한민국)",
+    "xpath": "//p[text()='한국어(대한민국)']"
+  },
+  "th": {
+    "name": "ไทย (ไทย)",
+    "xpath": "//p[text()='ไทย (ไทย)']"
+  },
+  "ja": {
+    "name": "日本語 (日本)",
+    "xpath": "//p[text()='日本語 (日本)']"
+  }
+}

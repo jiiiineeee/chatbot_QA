@@ -8,6 +8,7 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException
 
 from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_chat_page import AgentChatPage
+from src.utils.page_helpers import find_agent_card_link_by_title
 
 
 class MyAgentPage:
@@ -71,15 +72,22 @@ class MyAgentPage:
             return False
 
     def click_create_agent_button(self):
-        builder_url = self.URL.replace("/mine", "/builder")
-        self.driver.get(builder_url)
-        return AgentBuilderPage(self.driver)
+        try:
+            self.wait.until(EC.element_to_be_clickable(self.CREATE_AGENT_BUTTON)).click()
+            agent_builder_page = AgentBuilderPage(self.driver)
+            agent_builder_page.wait_for_form_to_load()
+            expected_url_part = "/ai-helpy-chat/agent/builder"
+            self.wait.until(EC.url_contains(expected_url_part))
+            return agent_builder_page
+        except TimeoutException:
+            raise Exception("Could not click 'Create Agent' button or the builder page did not load correctly.")
 
     def get_all_my_agent_card_data(self):
         collected_indices = set()
         all_card_data = []
         retries = 3
 
+        self.wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
         while retries > 0:
             last_count = len(collected_indices)
             current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
@@ -130,58 +138,30 @@ class MyAgentPage:
         return details
 
     def _find_agent_card_link_by_title(self, agent_title):
-        collected_indices = set()
-        retries = 3
-
-        while retries > 0:
-            last_count = len(collected_indices)
-            current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
-
-            if not current_wrappers:
-                break
-
-            for wrapper in current_wrappers:
-                try:
-                    index_str = wrapper.get_attribute("data-index")
-                    if not index_str or index_str in collected_indices:
-                        continue
-                    collected_indices.add(index_str)
-
-                    card_link = wrapper.find_element(*self.CARD_ROOT_LINK)
-                    title_element = card_link.find_element(*self.CARD_TITLE)
-                    if title_element.text == agent_title:
-
-                        return card_link
-
-                except NoSuchElementException:
-                    pass
-
-            last_element_in_dom = current_wrappers[-1]
-            self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
-            time.sleep(1.0)
-
-            new_count = len(collected_indices)
-            if new_count == last_count:
-                retries -= 1
-            else:
-                retries = 3
-
-        raise Exception(f"'{agent_title}' 에이전트를 목록에서 찾을 수 없습니다.")
+        return find_agent_card_link_by_title(
+            self.driver,
+            agent_title,
+            self.AGENT_CARD_WRAPPERS,
+            self.CARD_ROOT_LINK,
+            self.CARD_TITLE
+        )
 
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            edit_button = card_link.find_element(*self.CARD_EDIT_BUTTON)
+            edit_button = self.wait.until(EC.presence_of_element_located(self.CARD_EDIT_BUTTON))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", edit_button)
             self.wait.until(EC.element_to_be_clickable(edit_button)).click()
-            return AgentBuilderPage(self.driver)
-        except NoSuchElementException:
-            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 '수정' 버튼을 찾지 못했습니다.")
+            agent_builder_page = AgentBuilderPage(self.driver)
+            agent_builder_page.wait_for_form_to_load()
+            return agent_builder_page
+        except (NoSuchElementException, TimeoutException):
+            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 '수정' 버튼을 찾지 못했거나, 수정 페이지가 로드되지 않았습니다.")
 
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
+            delete_button = self.wait.until(EC.presence_of_element_located(self.CARD_DELETE_BUTTON))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
             self.wait.until(EC.element_to_be_clickable(delete_button)).click()
         except NoSuchElementException:
@@ -228,19 +208,6 @@ class MyAgentPage:
             return element.text
         except TimeoutException:
             return None
-
-    def open_delete_modal_by_title(self, agent_title):
-        index_str = self._find_agent_index_by_title(agent_title)
-        try:
-            card_link = self._get_card_link_by_index(index_str)
-            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
-
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
-            self.wait.until(EC.element_to_be_clickable(delete_button)).click()
-
-            self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE))
-        except (NoSuchElementException, TimeoutException):
-            raise Exception(f"'{agent_title}' (index {index_str}) 에이전트의 '삭제' 버튼을 클릭하거나 모달을 열 수 없습니다.")
 
     def get_delete_modal_title_text(self):
         try:

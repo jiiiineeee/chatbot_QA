@@ -11,7 +11,6 @@ def TCID(num):
 def test_agent_001_check_default_agents(driver):
     tcid = TCID(1)
     login(driver)
-    time.sleep(0.5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -46,7 +45,6 @@ def test_agent_002_update_button_disabled(driver):
     agent_name = "네이티브 영어 번역 코치"
 
     login(driver)
-    time.sleep(0.5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -66,7 +64,6 @@ def test_agent_004_search_agent(driver):
     search_term = "엘리스 온보딩 챗봇"
 
     login(driver)
-    time.sleep(0.5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -91,7 +88,6 @@ def test_agent_005_chat_room_ui(driver):
     agent_name = "네이티브 영어 번역 코치"
 
     login(driver)
-    time.sleep(5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -120,20 +116,14 @@ def test_agent_010_delete_default_agent_fails(driver):
     expected_error_message = "에이전트 삭제 도중 문제가 발생하였습니다."
 
     login(driver)
-    time.sleep(0.5)
 
     agent_page = AgentPage(driver)
     agent_page.load()
 
     agent_page.click_delete_agent_by_title(agent_name_to_delete)
 
-    assert agent_page.is_error_snackbar_visible(), \
-        format_error(tcid,
-                     "기본 에이전트 삭제 시 에러 스낵바가 표시되지 않음",
-                     "에러 스낵바가 화면에 표시되어야 함",
-                     "에러 스낵바가 표시되지 않음")
+    actual_error_message = agent_page.wait_for_and_get_error_snackbar_text()
 
-    actual_error_message = agent_page.get_error_snackbar_text()
     assert expected_error_message in actual_error_message, \
         format_error(tcid,
                      "에러 스낵바의 텍스트가 올바르지 않음",

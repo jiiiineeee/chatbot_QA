@@ -7,6 +7,7 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 
 from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_chat_page import AgentChatPage
+from src.utils.page_helpers import find_agent_card_link_by_title
 
 
 class AgentPage:
@@ -49,6 +50,7 @@ class AgentPage:
         all_card_data = []
         retries = 3
 
+        self.wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
         while retries > 0:
             last_count = len(collected_indices)
             current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
@@ -99,51 +101,18 @@ class AgentPage:
         return details
 
     def _find_agent_card_link_by_title(self, agent_title):
-        collected_indices = set()
-        retries = 3
-
-        while retries > 0:
-            last_count = len(collected_indices)
-            current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
-
-            if not current_wrappers:
-                break
-
-            for wrapper in current_wrappers:
-                try:
-                    index_str = wrapper.get_attribute("data-index")
-                    if not index_str or index_str in collected_indices:
-                        continue
-                    collected_indices.add(index_str)
-
-                    card_link = wrapper.find_element(*self.CARD_ROOT_LINK)
-                    title_element = card_link.find_element(*self.CARD_TITLE)
-
-                    if title_element.text == agent_title:
-                        return card_link
-
-                except (NoSuchElementException, StaleElementReferenceException):
-                    pass
-
-            try:
-                last_element_in_dom = current_wrappers[-1]
-                self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
-                time.sleep(1.0)
-            except (IndexError, StaleElementReferenceException):
-                pass
-
-            new_count = len(collected_indices)
-            if new_count == last_count:
-                retries -= 1
-            else:
-                retries = 3
-
-        raise Exception(f"'{agent_title}' 에이전트를 목록에서 찾을 수 없습니다.")
+        return find_agent_card_link_by_title(
+            self.driver,
+            agent_title,
+            self.AGENT_CARD_WRAPPERS,
+            self.CARD_ROOT_LINK,
+            self.CARD_TITLE
+        )
 
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            menu_button = card_link.find_element(*self.CARD_MENU_BUTTON)
+            menu_button = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='menu']")))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", menu_button)
             time.sleep(0.5)
 
@@ -160,7 +129,7 @@ class AgentPage:
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            menu_button = card_link.find_element(*self.CARD_MENU_BUTTON)
+            menu_button = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='menu']")))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
                                        menu_button)
             time.sleep(0.5)
@@ -195,25 +164,20 @@ class AgentPage:
         except (NoSuchElementException, StaleElementReferenceException):
             raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
 
-    def is_error_snackbar_visible(self, timeout=5):
+    def wait_for_and_get_error_snackbar_text(self, timeout=10):
         try:
-            short_wait = WebDriverWait(self.driver, timeout)
-            short_wait.until(
+            snackbar = WebDriverWait(self.driver, timeout).until(
                 EC.visibility_of_element_located(self.ERROR_SNACKBAR)
             )
-            return True
-        except TimeoutException:
-            return False
 
-    def get_error_snackbar_text(self, timeout=5):
-        try:
-            short_wait = WebDriverWait(self.driver, timeout)
-            snackbar = short_wait.until(
-                EC.visibility_of_element_located(self.ERROR_SNACKBAR)
+            WebDriverWait(self.driver, timeout).until(
+                lambda driver: snackbar.text.strip() != ""
             )
+
             return snackbar.text
+
         except TimeoutException:
-            return None
+            return ""
 
     def search_agent(self, search_term):
         try:
@@ -228,7 +192,7 @@ class AgentPage:
 
     def get_page_title(self):
         try:
-            self.driver.save_screenshot("hi.png")
+
             element = self.wait.until(EC.visibility_of_element_located(self.PAGE_TITLE))
             return element.text
         except TimeoutException:

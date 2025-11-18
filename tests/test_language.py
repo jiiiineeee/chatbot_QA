@@ -7,7 +7,6 @@ from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error, LanguageSwitcher
-from tests.test_my_agent_page import _create_agent_with_all_features
 
 
 def TCID(num):
@@ -38,7 +37,6 @@ def test_lang_004_005_006_profile_modal_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -78,7 +76,6 @@ def test_lang_010_011_012_agent_explorer_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -132,7 +129,6 @@ def test_lang_013_014_015_my_agent_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -167,7 +163,6 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -177,7 +172,6 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
     my_agent_page.load()
 
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     assert agent_builder_page.get_chat_tab_text() == lang_pack["builder_chat_tab"], \
         format_error(tcid, "Chat 탭 텍스트 불일치", lang_pack["builder_chat_tab"], agent_builder_page.get_chat_tab_text())
@@ -231,28 +225,23 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
         (18, "th"),
     ]
 )
-def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code):
+def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code, agent_factory):
     tcid = TCID(tcid_num)
     agent_name = f"TC-016-018 Delete Test {int(time.time())}"
 
     login(driver)
-    time.sleep(0.5)
     switcher = LanguageSwitcher(driver)
     time.sleep(0.5)
     switcher.change_language(lang_code)
     time.sleep(0.5)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
 
     my_agent_page.click_delete_agent_by_title(agent_name)
 
-
-
     lang_pack = _get_lang_pack(lang_code)
-
-
 
     title_text = my_agent_page.get_delete_modal_title_text()
     assert title_text == lang_pack["delete_modal_title"], \
@@ -287,7 +276,6 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
     time.sleep(0.5)
@@ -296,7 +284,6 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
 
     my_agent_page = MyAgentPage(driver)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     time.sleep(0.5)
 
@@ -338,7 +325,6 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -347,7 +333,6 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
 
     my_agent_page = MyAgentPage(driver)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.click_chat_tab()
 
@@ -376,7 +361,6 @@ def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
     login(driver)
-    time.sleep(0.5)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -385,7 +369,6 @@ def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
 
     my_agent_page = MyAgentPage(driver)
     agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
 
     title_text = agent_builder_page.get_preview_title_text()
     expected_title = lang_pack["builder_preview_title"]

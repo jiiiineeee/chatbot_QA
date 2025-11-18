@@ -258,15 +258,6 @@ class AgentBuilderPage:
         except TimeoutException:
             return False
 
-    def get_name_input_value(self):
-        try:
-            element = self.wait_10s.until(
-                EC.visibility_of_element_located(self.NAME_INPUT)
-            )
-            return element.get_attribute("value")
-        except TimeoutException:
-            raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
-
     def get_starter_input_element_by_index(self, index):
         try:
             locator = (By.NAME, f"conversationStarters.{index}.value")

@@ -1,0 +1,16 @@
+{
+  "ci": {
+    "collect": {
+      "url": "https://qaproject.elice.io",
+      "numberOfRuns": 1,
+      "settings": {
+        "chromeFlags": "--no-sandbox"
+      }
+    },
+    "upload": {
+      "target": "lhci",
+      "serverBaseUrl": "https://lhci.csk.my",
+      "token": "${LHCI_TOKEN}"
+    }
+  }
+}

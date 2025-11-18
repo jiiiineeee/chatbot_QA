@@ -2,6 +2,9 @@ import pytest
 import allure
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
+import time
+from src.pages.my_agent_page import MyAgentPage
+
 
 # 로컬용 driver
 
@@ -50,3 +53,59 @@ def pytest_runtest_makereport(item, call):
                 name=f"screenshot_{result.when}",
                 attachment_type=allure.attachment_type.PNG
             )
+
+def _create_agent(driver, agent_name, with_all_features=True):
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+
+    agent_builder_page = my_agent_page.click_create_agent_button()
+    agent_builder_page.wait_for_form_to_load()
+
+    agent_builder_page.enter_name(agent_name)
+    agent_builder_page.enter_rules("Test Rules")
+
+    if with_all_features:
+        agent_builder_page.click_web_search_toggle()
+        agent_builder_page.click_web_browsing_toggle()
+        agent_builder_page.click_image_generation_toggle()
+        agent_builder_page.click_code_execution_toggle()
+
+    agent_builder_page.trigger_blur()
+    time.sleep(1)
+
+    agent_builder_page.wait_for_create_button_to_be_enabled()
+    agent_builder_page.click_create_button()
+
+    assert agent_builder_page.is_public_settings_modal_displayed(), "Public settings modal did not appear."
+    agent_builder_page.click_modal_save_button()
+    assert agent_builder_page.wait_for_modal_to_disappear(), "Public settings modal did not disappear after save."
+
+    my_agent_page.load()
+    time.sleep(1)
+
+@pytest.fixture
+def agent_factory(driver):
+    created_agents = []
+
+    def _factory(agent_name, with_all_features=True):
+        _create_agent(driver, agent_name, with_all_features)
+        created_agents.append(agent_name)
+        return agent_name
+
+    yield _factory
+
+    if not created_agents:
+        return
+
+    my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
+    for agent_name in created_agents:
+        try:
+            my_agent_page.click_delete_agent_by_title(agent_name)
+            assert my_agent_page.is_delete_modal_displayed(), f"Delete modal for {agent_name} did not appear."
+            my_agent_page.click_delete_modal_delete_button()
+            assert my_agent_page.wait_for_delete_modal_to_disappear(), f"Delete modal for {agent_name} did not disappear."
+            time.sleep(1)
+        except Exception:
+            print(f"Could not clean up agent '{agent_name}'. It might have been deleted during the test.")
+            pass
