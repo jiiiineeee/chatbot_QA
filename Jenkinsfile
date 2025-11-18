@@ -36,7 +36,7 @@ pipeline {
           python3 -m venv .venv
           . .venv/bin/activate
           pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout allure-pytest
+          pip install -r requirements.txt
           mkdir -p reports screenshots logs
         '''
       }
@@ -49,6 +49,7 @@ pipeline {
           sh '''
             set -e
             . .venv/bin/activate
+            export RUN_ENV=jenkins
 
             # mac 이라 xargs -r 말고 그냥 xargs
             if [ -f .env ]; then
