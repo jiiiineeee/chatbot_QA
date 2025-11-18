@@ -1,5 +1,5 @@
 import time
-from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException, IndexError
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 
 def find_agent_card_link_by_title(driver, agent_title, wrappers_locator, card_link_locator, card_title_locator):
     collected_indices = set()
