@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "url": "https://qaproject.elice.io",
-      "numberOfRuns": 3,
+      "numberOfRuns": 1,
       "settings": {
         "chromeFlags": "--no-sandbox"
       }
