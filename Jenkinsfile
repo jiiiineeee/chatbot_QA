@@ -1,7 +1,12 @@
 pipeline {
   agent { label 'powerful-agent' }
   options { timestamps() }
-
+  tools {
+    nodejs 'NodeJS-25'
+  }
+  environment {
+    LHCI_TOKEN = credentials('lhci-build-token')
+  }
   stages {
 
     stage('Checkout') {
@@ -55,22 +60,15 @@ pipeline {
       }
     }
 
-    // ⬇️ Lighthouse는 여기 들어가야 맞음
     stage('Lighthouse') {
       steps {
         sh '''
           mkdir -p lighthouse-report
+          echo "===== Installing LHCI CLI ====="
+          npm install -g @lhci/cli
 
-          echo ========================================
-          echo [LHCI] Running Lighthouse CI
-          echo ========================================
-
-          npx lhci autorun \
-            --collect.url=https://qaproject.elice.io \
-            --collect.numberOfRuns=1 \
-            --upload.target=filesystem \
-            --upload.outputDir=./lighthouse-report \
-            || echo [LHCI] Lighthouse failed
+          echo "===== Running Lighthouse CI ====="
+          lhci autorun
         '''
       }
     }
