@@ -6,7 +6,7 @@ pipeline {
   }
   environment {
     LHCI_TOKEN = credentials('lhci-build-token')
-    LHCI_BUILD_CONTEXT__CURRENT_BRANCH = env.BRANCH_NAME
+    LHCI_BUILD_CONTEXT__CURRENT_BRANCH = 'feature/seungki-cho'
   }
   stages {
 
