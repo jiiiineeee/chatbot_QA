@@ -1,6 +1,6 @@
 import os
 import time
-
+import json
 from dotenv import load_dotenv
 from src.pages.login_page import LoginPage
 from selenium.webdriver.common.by import By
@@ -42,16 +42,23 @@ class LanguageSwitcher:
                        "//p[text()='Customer Center' or text()='고객센터' or text()='カスタマーセンター' or text()='ศูนย์บริการลูกค้า']")
     LOGOUT_BUTTON = (By.XPATH, "//p[text()='Logout' or text()='로그아웃' or text()='ログアウト' or text()='ออกจากระบบ']")
 
-    LANG_OPTIONS = {
-        "en": (By.XPATH, "//p[text()='American English']"),
-        "ko": (By.XPATH, "//p[text()='한국어(대한민국)']"),
-        "th": (By.XPATH, "//p[text()='ไทย (ไทย)']"),
-        "ja": (By.XPATH, "//p[text()='日本語 (日本)']")
-    }
-
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(self.driver, 10)
+        self._load_languages()
+
+    def _load_languages(self):
+        base_dir = os.path.dirname(os.path.dirname(__file__))
+        file_path = os.path.join(base_dir, "resources", "languages.json")
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                self.languages = json.load(f)
+        except FileNotFoundError:
+            raise RuntimeError(f"Language configuration file not found at {file_path}")
+
+        self.LANG_OPTIONS = {
+            lang: (By.XPATH, data["xpath"]) for lang, data in self.languages.items()
+        }
 
     def open_profile_modal(self):
         try:
@@ -62,7 +69,8 @@ class LanguageSwitcher:
 
     def change_language(self, lang_code):
         if lang_code not in self.LANG_OPTIONS:
-            raise ValueError(f"'{lang_code}'는 지원되지 않는 언어 코드입니다. (en, ko, th, ja)")
+            supported_langs = ", ".join(self.LANG_OPTIONS.keys())
+            raise ValueError(f"'{lang_code}'는 지원되지 않는 언어 코드입니다. ({supported_langs})")
 
         try:
             self.open_profile_modal()
@@ -112,3 +120,4 @@ class LanguageSwitcher:
             return self.wait.until(EC.visibility_of_element_located(self.LOGOUT_BUTTON)).text
         except TimeoutException:
             return None
+
