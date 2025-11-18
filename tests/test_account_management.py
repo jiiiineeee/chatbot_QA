@@ -24,15 +24,9 @@ def go_to_account_page(driver):
 def test_account_002_info_display(driver):
     page = go_to_account_page(driver)
     
-    name = page.get_name() 
-    email = page.get_email() 
+    name = page.get_name()
+    email = page.get_email()
     phone = page.get_phone()
-   
-    print("\n=== 계정 정보 확인 ===")
-    print(f"이름: {name}")
-    print(f"이메일: {email}")
-    print(f"휴대폰 번호: {phone}")
-    print("=====================")
 
     try:
         wait = WebDriverWait(driver, 10)
@@ -44,50 +38,39 @@ def test_account_002_info_display(driver):
 
 #TC-ACCOUNT-003~006
 @pytest.mark.parametrize("case_name, new_name", [
-    ("TC-ACCOUNT-003", "엘리스"),                
-    ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),                
-    ("TC-ACCOUNT-005", "!!!!!"),                
+    ("TC-ACCOUNT-003", "엘리스"),
+    ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),
+    ("TC-ACCOUNT-005", "!!!!!"),
     ("TC-ACCOUNT-006", "나의이름은테스터입니다")
- ])
-
+])
 def test_account_003_to_006_edit_name(driver, case_name, new_name):
     page = go_to_account_page(driver)
 
     before_name = page.get_name()
-    print(f"기존 이름: {before_name}")
-    
     page.edit_name(new_name)
     after_name = page.get_current_name()
 
     assert after_name == new_name, \
         format_error(case_name, "이름 변경 실패", new_name, after_name)
-    print(f"이름 변경 성공: '{before_name}' → '{after_name}'")
 
     if after_name != before_name:
         try:
-            print("테스트 종료 후 이름 복구 중...")
-
             try:
                 WebDriverWait(driver, 10).until_not(
                     EC.presence_of_element_located((By.CSS_SELECTOR, "div[role='alert']"))
                 )
-                print("성공 알림 사라짐, 복구 진행")
             except TimeoutException:
-                print("알림이 사라지지 않았지만 계속 진행함")
+                pass
 
             page.edit_name(before_name)
             rollback_name = page.get_current_name()
 
             assert rollback_name == before_name, \
                 format_error(case_name, "복구 실패", before_name, rollback_name)
-            print(f"이름 복구 완료: '{rollback_name}' 로 되돌림")
 
-        except Exception as e:
-            print(f"복구 중 오류 발생: {e}")
-    else:
-        print("이름이 변경되지 않아 복구 불필요.")
-        
-        
+        except Exception:
+            pass
+
 #TC-ACCOUNT-007
 def test_account_007_edit_name_blank(driver):
     page = go_to_account_page(driver)
@@ -111,28 +94,23 @@ def test_account_007_edit_name_blank(driver):
         name_input.send_keys(Keys.CONTROL, "a")
         name_input.send_keys(Keys.DELETE)
 
-    current_value = name_input.get_attribute("value")
-
     save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
     disabled = save_button.get_attribute("disabled")
 
     assert disabled is not None, \
         format_error("TC-ACCOUNT-007", "공백 입력 시 버튼 활성화됨", "비활성화", "활성화")
 
-
 ##TC-ACCOUNT-008
 @pytest.mark.parametrize("invalid_email", [
-    "invalidEmail.com",  
-    "abc@",              
-    "@gmail.com",        
-    "테스트이메일",        
-    "email@@test.com"    
+    "invalidEmail.com",
+    "abc@",
+    "@gmail.com",
+    "테스트이메일",
+    "email@@test.com"
 ])
 def test_account_008_invalid_email(driver, invalid_email):
-    #TC-ACCOUNT-008: 잘못된 이메일 형식 시 인증메일 발송 버튼 비활성화 확인
     page = go_to_account_page(driver)
 
-    print(f"\n=== 이메일 유효성 검증 테스트 시작: 입력값 = '{invalid_email}' ===")
     is_disabled = page.edit_email(invalid_email)
 
     assert is_disabled, format_error(
@@ -141,8 +119,6 @@ def test_account_008_invalid_email(driver, invalid_email):
         "비활성화",
         "활성화됨"
     )
-    print("이메일 형식 검증 테스트 통과")
-
 
 # TC-ACCOUNT-009
 def test_account_009_valid_phone(driver):
@@ -156,7 +132,6 @@ def test_account_009_valid_phone(driver):
         "활성화",
         "비활성화"
     )
-
 
 # TC-ACCOUNT-011
 def test_account_011_invalid_input_phone(driver):
@@ -172,7 +147,7 @@ def test_account_011_invalid_input_phone(driver):
         f"입력됨({current_val})"
     )
 
-# TC-ACCOUNT-012(자동 하이픈 변환 검증)
+# TC-ACCOUNT-012
 def test_account_012_auto_hyphen_phone(driver):
     page = go_to_account_page(driver)
     
@@ -197,7 +172,7 @@ def test_account_management_013_1_valid_password(driver):
         "완료 버튼 활성화됨(True)",
         "비활성화 상태(False)"
     )
-    
+
 # TC-ACCOUNT-013-2
 def test_account_management_013_2_invalid_password_format(driver):
     page = go_to_account_page(driver)
