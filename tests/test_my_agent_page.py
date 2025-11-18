@@ -474,8 +474,10 @@ def _get_asset_path(file_name):
 def test_my_agent_022_profile_image_upload(driver):
     tcid = TCID(22)
     login(driver)
+    agent_page = MyAgentPage(driver)
+    agent_page.load()
 
-    agent_builder_page = MyAgentPage(driver).click_create_agent_button()
+    agent_builder_page = agent_page.click_create_agent_button()
 
     file_path = _get_asset_path("frog.png")
     assert os.path.exists(file_path), \
@@ -493,8 +495,10 @@ def test_my_agent_023_knowledge_file_upload(driver):
     file_name = "frog.png"
 
     login(driver)
+    agent_page = MyAgentPage(driver)
+    agent_page.load()
 
-    agent_builder_page = MyAgentPage(driver).click_create_agent_button()
+    agent_builder_page = agent_page.click_create_agent_button()
 
     file_path = _get_asset_path("frog.png")
     assert os.path.exists(file_path), \
