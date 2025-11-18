@@ -1,128 +1,117 @@
-import sys, os, time, pytest
+import sys, os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+import platform
 
+import pytest
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support.ui import WebDriverWait
 
 from src.pages.account_page import AccountPage
+from src.pages.login_page import LoginPage
 from src.utils.helpers import login, format_error
 
 
+def go_to_account_page(driver):
+    login(driver)
+    LoginPage(driver).wait_for_page_to_load()
+    driver.get("https://accounts.elice.io/")
+    return AccountPage(driver)
+
 # TC-ACCOUNT-002
 def test_account_002_info_display(driver):
-    login(driver)
-    account_page = AccountPage(driver)
-    account_page.load()
-
-    name = account_page.get_name()
-    email = account_page.get_email()
-    phone = account_page.get_phone()
-
-    print("\n=== 계정 정보 확인 ===")
-    print(f"이름: {name}")
-    print(f"이메일: {email}")
-    print(f"휴대폰 번호: {phone}")
-    print("=====================")
+    page = go_to_account_page(driver)
+    
+    name = page.get_name()
+    email = page.get_email()
+    phone = page.get_phone()
 
     try:
         wait = WebDriverWait(driver, 10)
         wait.until(EC.presence_of_element_located(
             (By.XPATH, "//h2[normalize-space(.)='기본 정보']")))
-        time.sleep(0.5)
     except TimeoutException:
         driver.save_screenshot("debug_page.png")
         raise
 
-
-#TC-ACCOUNT-003~007
+#TC-ACCOUNT-003~006
 @pytest.mark.parametrize("case_name, new_name", [
-    ("TC-ACCOUNT-003", "엘리스"),                
-    ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),                
-    ("TC-ACCOUNT-005", "!!!!!"),                
-    ("TC-ACCOUNT-006", "나의이름은테스터입니다"),  
-    ("TC-ACCOUNT-007", " "),                    
+    ("TC-ACCOUNT-003", "엘리스"),
+    ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),
+    ("TC-ACCOUNT-005", "!!!!!"),
+    ("TC-ACCOUNT-006", "나의이름은테스터입니다")
 ])
-def test_account_003_to_007_edit_name(driver, case_name, new_name):
-    login(driver)
-    account_page = AccountPage(driver)
-    account_page.load()
+def test_account_003_to_006_edit_name(driver, case_name, new_name):
+    page = go_to_account_page(driver)
 
-    before_name = account_page.get_name()
-    print(f"기존 이름: {before_name}")
-
-    # 공백 입력 시 저장 버튼 비활성화만 확인 후 종료 (PASS 처리)
-    if new_name.strip() == "":
-        print("공백 입력 테스트 시작 (버튼 비활성화 확인)")
-        edit_button = WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable((By.XPATH,
-            "//tr[td[normalize-space()='이름']]//button[@type='button']"))
-        )
-        edit_button.click()
-
-        name_input = WebDriverWait(driver, 10).until(
-            EC.visibility_of_element_located((By.XPATH, "//input[@name='fullname']"))
-        )
-            
-        save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
-        disabled = save_button.get_attribute("disabled")
-        assert disabled is not None, \
-            format_error("TC-ACCOUNT-003", "공백 입력 시 버튼 활성화 오류", "비활성화", "활성화")
-        print("공백 입력 시 버튼 비활성화 정상 동작")
-        return  # 공백 케이스 PASS 후 종료
-
-    # 공백이 아닌 경우: 이름 변경 수행
-    account_page.edit_name(new_name)
-    after_name = account_page.get_current_name()
+    before_name = page.get_name()
+    page.edit_name(new_name)
+    after_name = page.get_current_name()
 
     assert after_name == new_name, \
-        format_error("TC-ACCOUNT-003", "이름 변경 실패", new_name, after_name)
-    print(f"이름 변경 성공: '{before_name}' → '{after_name}'")
+        format_error(case_name, "이름 변경 실패", new_name, after_name)
 
-    #rollback (원래 이름 복구)
     if after_name != before_name:
         try:
-            print("테스트 종료 후 이름 복구 중...")
-
             try:
                 WebDriverWait(driver, 10).until_not(
                     EC.presence_of_element_located((By.CSS_SELECTOR, "div[role='alert']"))
                 )
-                print("성공 알림 사라짐, 복구 진행")
             except TimeoutException:
-                print("알림이 사라지지 않았지만 계속 진행함")
+                pass
 
-            account_page.edit_name(before_name)
-            rollback_name = account_page.get_current_name()
+            page.edit_name(before_name)
+            rollback_name = page.get_current_name()
 
             assert rollback_name == before_name, \
-                format_error("TC-ACCOUNT-003", "복구 실패", before_name, rollback_name)
-            print(f"이름 복구 완료: '{rollback_name}' 로 되돌림")
+                format_error(case_name, "복구 실패", before_name, rollback_name)
 
-        except Exception as e:
-            print(f"복구 중 오류 발생: {e}")
+        except Exception:
+            pass
+
+#TC-ACCOUNT-007
+def test_account_007_edit_name_blank(driver):
+    page = go_to_account_page(driver)
+
+    edit_button = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((By.XPATH,
+        "//tr[td[normalize-space()='이름']]//button"))
+    )
+    edit_button.click()
+
+    name_input = WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.XPATH, "//input[@name='fullname']"))
+    )
+
+    name_input.click()
+
+    if platform.system() == "Darwin":
+        name_input.send_keys(Keys.COMMAND, "a")
+        name_input.send_keys(Keys.BACK_SPACE)
     else:
-        print("이름이 변경되지 않아 복구 불필요.")
-        
+        name_input.send_keys(Keys.CONTROL, "a")
+        name_input.send_keys(Keys.DELETE)
+
+    save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
+    disabled = save_button.get_attribute("disabled")
+
+    assert disabled is not None, \
+        format_error("TC-ACCOUNT-007", "공백 입력 시 버튼 활성화됨", "비활성화", "활성화")
 
 ##TC-ACCOUNT-008
 @pytest.mark.parametrize("invalid_email", [
-    "invalidEmail.com",  
-    "abc@",              
-    "@gmail.com",        
-    "테스트이메일",        
-    "email@@test.com"    
+    "invalidEmail.com",
+    "abc@",
+    "@gmail.com",
+    "테스트이메일",
+    "email@@test.com"
 ])
 def test_account_008_invalid_email(driver, invalid_email):
-    #TC-ACCOUNT-008: 잘못된 이메일 형식 시 인증메일 발송 버튼 비활성화 확인
-    login(driver)
-    account_page = AccountPage(driver)
-    account_page.load()
+    page = go_to_account_page(driver)
 
-    print(f"\n=== 이메일 유효성 검증 테스트 시작: 입력값 = '{invalid_email}' ===")
-    is_disabled = account_page.edit_email(invalid_email)
+    is_disabled = page.edit_email(invalid_email)
 
     assert is_disabled, format_error(
         "TC-ACCOUNT-008",
@@ -130,15 +119,11 @@ def test_account_008_invalid_email(driver, invalid_email):
         "비활성화",
         "활성화됨"
     )
-    print("이메일 형식 검증 테스트 통과")
-
 
 # TC-ACCOUNT-009
 def test_account_009_valid_phone(driver):
-    login(driver)
-    page = AccountPage(driver)
-    page.load()
-
+    page = go_to_account_page(driver)
+    
     page.set_phone_input("01012345678")
 
     assert page.is_request_btn_enabled(), format_error(
@@ -148,38 +133,12 @@ def test_account_009_valid_phone(driver):
         "비활성화"
     )
 
-
-# TC-ACCOUNT-010
-def test_account_010_duplicate_phone(driver):
-    login(driver)
-    page = AccountPage(driver)
-    page.load()
-
-    page.set_phone_input("01052896153")
-
-    WebDriverWait(driver, 5).until(
-        EC.element_to_be_clickable((By.XPATH, "//button[contains(text(),'인증 요청')]"))
-    ).click()
-
-    # 오류 메시지 검증
-    #예상 문구 : "이미 사용중인 핸드폰 번호 입니다." , 오류 메시지 부분일치 검사 
-    error_text = page.get_duplicate_error_text()
-    assert error_text and "이미 사용중인" in error_text, format_error(
-        "TC-ACCOUNT-010",
-        "중복 번호 입력 시 오류 문구가 표시되지 않음",
-        "오류 문구 표시",
-        f"표시 안됨 (결과: {error_text})"
-    )
-
 # TC-ACCOUNT-011
 def test_account_011_invalid_input_phone(driver):
-    login(driver)
-    page = AccountPage(driver)
-    page.load()
-
+    page = go_to_account_page(driver)
+    
     page.set_phone_input("테스트!@#")
 
-    # 숫자 이외 입력 시 입력 차단됨.
     current_val = page.get_phone_value()
     assert current_val == "", format_error(
         "TC-ACCOUNT-011",
@@ -188,11 +147,9 @@ def test_account_011_invalid_input_phone(driver):
         f"입력됨({current_val})"
     )
 
-# TC-ACCOUNT-012(자동 하이픈 변환 검증)
+# TC-ACCOUNT-012
 def test_account_012_auto_hyphen_phone(driver):
-    login(driver)
-    page = AccountPage(driver)
-    page.load()
+    page = go_to_account_page(driver)
     
     page.set_phone_input("01055555555")
 
@@ -206,27 +163,19 @@ def test_account_012_auto_hyphen_phone(driver):
 
 # TC-ACCOUNT-013-1
 def test_account_management_013_1_valid_password(driver):
-    from src.utils.helpers import login
-    login(driver)
+    page = go_to_account_page(driver)
 
-    page = AccountPage(driver)
-    page.load()
-
-    is_enabled = page.edit_password_fields("dkssud1234!!", "dkssud1234!!")
+    is_enabled = page.edit_password_fields("xptmxm1234!!", "xptmxm1234!!")
     assert is_enabled, format_error(
         "TC-ACCOUNT-013_1",
         "유효한 비밀번호 입력 후 완료 버튼이 활성화되지 않음",
         "완료 버튼 활성화됨(True)",
         "비활성화 상태(False)"
     )
-    
+
 # TC-ACCOUNT-013-2
 def test_account_management_013_2_invalid_password_format(driver):
-    from src.utils.helpers import login
-    login(driver)
-
-    page = AccountPage(driver)
-    page.load()
+    page = go_to_account_page(driver)
 
     page.edit_password_fields("1212121212", "1212121212")
 

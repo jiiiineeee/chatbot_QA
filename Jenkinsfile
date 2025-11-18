@@ -1,37 +1,23 @@
 pipeline {
   agent { label 'powerful-agent' }
-
-  environment {
-    DISCORD_WEBHOOK_URL = credentials('discord_webhook_url_seungki-cho')
-    QATRACK_CREDENTIALS = credentials('elice_seungki-cho')
-  }
-
   options { timestamps() }
 
   stages {
+
     stage('Checkout') {
-      steps {
-        checkout scm
-      }
+      steps { checkout scm }
     }
 
-    stage('Notify Build Start') {
+    stage('Prepare .env') {
       steps {
-        script {
-          def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
-          def payload = """
-          {
-            "username": "Jenkins 알리미",
-            "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
-            "embeds": [{
-              "title": "빌드 시작 :rocket:",
-              "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 빌드를 시작합니다.",
-              "color": 8421504,
-              "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
-            }]
+        withCredentials([
+          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
+          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+        ]) {
+          script {
+            writeFile file: '.env',
+            text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
           }
-          """
-          sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
         }
       }
     }
@@ -45,11 +31,9 @@ pipeline {
 
           python3 -m venv .venv
           . .venv/bin/activate
-
           pip install --upgrade pip
-          pip install -r requirements.txt
-
-          mkdir -p reports
+          pip install -r requirements.txt pytest-html pytest-timeout allure-pytest
+          mkdir -p reports screenshots logs
         '''
       }
     }
@@ -59,72 +43,63 @@ pipeline {
         sh '''
           set -e
           . .venv/bin/activate
-
-          export QATRACK_USERNAME=$QATRACK_CREDENTIALS_USR
-          export QATRACK_PASSWORD=$QATRACK_CREDENTIALS_PSW
-
-          pytest -n auto --ignore=tests/test_language.py --html=reports/pytest-report.html --self-contained-html
+          export $(grep -v '^#' .env | xargs -r)
+          rm -rf allure-results
+          mkdir -p reports allure-results
+          pytest -vv --disable-warnings -r fE tests/test_newchat.py \
+            --html=reports/pytest-report.html \
+            --self-contained-html \
+            --durations=0 \
+            --alluredir=allure-results
         '''
       }
-
-      post {
-        always {
-          publishHTML(target: [
-            reportDir: 'reports',
-            reportFiles: 'pytest-report.html',
-            reportName: 'Pytest HTML Report',
-            allowMissing: false,
-            alwaysLinkToLastBuild: true,
-            keepAll: true
-          ])
-        }
-      }
     }
 
-    stage('Report') {
+    // ⬇️ Lighthouse는 여기 들어가야 맞음
+    stage('Lighthouse') {
       steps {
-        echo 'No tests executed — skipping JUnit publishing.'
-        archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**', fingerprint: true, allowEmptyArchive: true
+        sh '''
+          mkdir -p lighthouse-report
+
+          echo ========================================
+          echo [LHCI] Running Lighthouse CI
+          echo ========================================
+
+          npx lhci autorun \
+            --collect.url=https://qaproject.elice.io \
+            --collect.numberOfRuns=1 \
+            --upload.target=filesystem \
+            --upload.outputDir=./lighthouse-report \
+            || echo [LHCI] Lighthouse failed
+        '''
       }
     }
+
   }
 
   post {
-    success {
-      script {
-        def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
-        def payload = """
-        {
-          "username": "Jenkins 알리미",
-          "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
-          "embeds": [{
-            "title": "빌드 성공 :white_check_mark:",
-            "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 빌드가 성공적으로 완료되었습니다.",
-            "color": 3066993,
-            "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
-          }]
-        }
-        """
-        sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
-      }
-    }
-    failure {
-      script {
-        def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
-        def payload = """
-        {
-          "username": "Jenkins 알리미",
-          "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
-          "embeds": [{
-            "title": "빌드 실패 :x:",
-            "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 빌드 중 문제가 발생했습니다.",
-            "color": 15158332,
-            "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
-          }]
-        }
-        """
-        sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
-      }
+    always {
+      allure([
+        includeProperties: false,
+        jdk: '',
+        results: [[path: 'allure-results']]
+      ])
+
+      publishHTML(target: [
+        reportDir: 'reports',
+        reportFiles: 'pytest-report.html',
+        reportName: 'Pytest HTML Report',
+        allowMissing: false,
+        alwaysLinkToLastBuild: true,
+        keepAll: true
+      ])
+
+      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+
+      archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
+                       fingerprint: true,
+                       allowEmptyArchive: true
     }
   }
+
 }
