@@ -1,4 +1,5 @@
 import pytest
+import allure
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 
@@ -31,3 +32,21 @@ def driver():
     driver.implicitly_wait(5)
     yield driver
     driver.quit()
+    
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    # setup / call / teardown 어느 단계에서든 실패하면 스크린샷 첨부
+    outcome = yield
+    result = outcome.get_result()
+
+    # 실패한 단계에서 driver 가져오기
+    if result.failed:
+        driver = item.funcargs.get("driver", None)
+
+        if driver:
+            # 스크린샷 첨부
+            allure.attach(
+                driver.get_screenshot_as_png(),
+                name=f"screenshot_{result.when}",
+                attachment_type=allure.attachment_type.PNG
+            )
