@@ -3,6 +3,7 @@ pipeline {
   options { timestamps() }
 
   stages {
+
     stage('Checkout') {
       steps { checkout scm }
     }
@@ -46,43 +47,41 @@ pipeline {
             --html=reports/pytest-report.html \
             --self-contained-html \
             --durations=0 \
-            --alluredir=allure-results \
+            --alluredir=allure-results
         '''
       }
     }
-  }
-  
-      stage('Lighthouse') {
-        steps {
-          sh '''
-            cd repo
-        
-            if not exist lighthouse-report mkdir lighthouse-report
-        
-            echo ========================================
-            echo [LHCI] Running Lighthouse CI
-            echo ========================================
-        
-            npx lhci autorun ^
-            --collect.url=https://qaproject.elice.io ^
-            --collect.numberOfRuns=1 ^
-            --upload.target=filesystem ^
-            --upload.outputDir=./lighthouse-report ^
+
+    // ⬇️ Lighthouse는 여기 들어가야 맞음
+    stage('Lighthouse') {
+      steps {
+        sh '''
+          mkdir -p lighthouse-report
+
+          echo ========================================
+          echo [LHCI] Running Lighthouse CI
+          echo ========================================
+
+          npx lhci autorun \
+            --collect.url=https://qaproject.elice.io \
+            --collect.numberOfRuns=1 \
+            --upload.target=filesystem \
+            --upload.outputDir=./lighthouse-report \
             || echo [LHCI] Lighthouse failed
-          '''
-            }
-        }
+        '''
+      }
+    }
+
+  }
 
   post {
     always {
-      // Allure 결과를 Jenkins 플러그인에 넘김
       allure([
         includeProperties: false,
         jdk: '',
         results: [[path: 'allure-results']]
       ])
 
-      // 기존 HTML 리포트 발행
       publishHTML(target: [
         reportDir: 'reports',
         reportFiles: 'pytest-report.html',
@@ -92,11 +91,12 @@ pipeline {
         keepAll: true
       ])
 
-      echo 'Publishing reports'
       junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+
       archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
                        fingerprint: true,
                        allowEmptyArchive: true
     }
   }
+
 }
