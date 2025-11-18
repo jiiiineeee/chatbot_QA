@@ -202,35 +202,35 @@ class MyAgentPage:
             element = self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER))
             return element.text
         except TimeoutException:
-            return None
+            raise TimeoutException("MyAgentPage의 헤더 텍스트를 찾을 수 없습니다.")
 
     def get_create_button_text(self):
         try:
             element = self.wait.until(EC.visibility_of_element_located(self.CREATE_AGENT_BUTTON))
             return element.text
         except TimeoutException:
-            return None
+            raise TimeoutException("MyAgentPage의 '에이전트 만들기' 버튼 텍스트를 찾을 수 없습니다.")
 
     def get_delete_modal_title_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("삭제 확인 모달의 제목을 찾을 수 없습니다.")
 
     def get_delete_modal_body_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_BODY)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("삭제 확인 모달의 본문 텍스트를 찾을 수 없습니다.")
 
     def get_delete_modal_cancel_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_CANCEL_BUTTON)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("삭제 확인 모달의 '취소' 버튼 텍스트를 찾을 수 없습니다.")
 
     def get_delete_modal_delete_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_DELETE_BUTTON)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("삭제 확인 모달의 '삭제' 버튼 텍스트를 찾을 수 없습니다.")
