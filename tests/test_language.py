@@ -7,7 +7,6 @@ from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error, LanguageSwitcher
-from tests.test_my_agent_page import _create_agent_with_all_features
 
 
 def TCID(num):
@@ -227,7 +226,7 @@ def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
         (18, "th"),
     ]
 )
-def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code):
+def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code, agent_factory):
     tcid = TCID(tcid_num)
     agent_name = f"TC-016-018 Delete Test {int(time.time())}"
 
@@ -236,18 +235,14 @@ def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code):
     time.sleep(0.5)
     switcher.change_language(lang_code)
     time.sleep(0.5)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
 
     my_agent_page.click_delete_agent_by_title(agent_name)
 
-
-
     lang_pack = _get_lang_pack(lang_code)
-
-
 
     title_text = my_agent_page.get_delete_modal_title_text()
     assert title_text == lang_pack["delete_modal_title"], \

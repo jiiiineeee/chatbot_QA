@@ -42,14 +42,12 @@ def test_agent_001_check_default_agents(driver):
                      "'엘리스 온보딩 챗봇'가 목록에 포함", "미포함")
 
 
-
-
-def test_my_agent_002_1_edit_interaction(driver):
+def test_my_agent_002_1_edit_interaction(driver, agent_factory):
     tcid = TCID(2)
     login(driver)
 
     agent_name = f"TC-002 Agent {int(time.time())}"
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -61,12 +59,13 @@ def test_my_agent_002_1_edit_interaction(driver):
         format_error(tcid, "[수정] '수정' 버튼 클릭 후 'Update' 버튼이 있는 페이지로 이동하지 않음",
                      "'Update' 버튼 표시됨", "표시되지 않음")
 
-def test_my_agent_002_2_delete_interaction(driver):
+
+def test_my_agent_002_2_delete_interaction(driver, agent_factory):
     tcid = TCID(2)
     agent_name = f"TC-002 Delete Test {int(time.time())}"
 
     login(driver)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
@@ -91,6 +90,7 @@ def test_my_agent_002_2_delete_interaction(driver):
     assert agent_name not in all_titles, \
         format_error(tcid, "[삭제] 에이전트 삭제 후 목록에 여전히 존재함",
                      f"'{agent_name}'이(가) 목록에 없음", f"'{agent_name}'이(가) 목록에 존재함")
+
 
 def test_my_agent_007_create_button_disabled(driver):
     tcid = TCID(7)
@@ -120,8 +120,8 @@ def test_my_agent_008_create_button_and_modal(driver):
     agent_builder_page.enter_name("My Test Agent")
     agent_builder_page.enter_rules("Test Rules")
 
-    agent_builder_page.trigger_blur() # 입력만 하고 커서 유지시, 만들기 버튼 enable 되지 않아 추가
-    time.sleep(2) # 자동 저장 기다리기 위해 추가
+    agent_builder_page.trigger_blur()
+    time.sleep(2)
 
     assert agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "필수 항목(Name, Rules) 입력 후에도 '만들기' 버튼이 비활성화됨",
@@ -146,7 +146,6 @@ def test_my_agent_009_modal_cancel(driver):
     agent_builder_page = my_agent_page.click_create_agent_button()
     agent_builder_page.wait_for_form_to_load()
 
-    # TC-008의 절차 반복 (모달 띄우기)
     agent_builder_page.enter_name(test_agent_name)
     agent_builder_page.enter_rules("Test Rules")
     agent_builder_page.trigger_blur()
@@ -248,6 +247,7 @@ def test_my_agent_013_preview_realtime_ui(driver):
         format_error(tcid, "Preview 'Starting Conversation'이 실시간 반영되지 않음",
                      f"'{test_starter}' 예시 버튼 표시", "표시되지 않음")
 
+
 def test_my_agent_014_add_single_starter(driver):
     tcid = TCID(14)
     login(driver)
@@ -320,11 +320,10 @@ def test_my_agent_016_delete_starter(driver):
         format_error(tcid, "첫 번째 항목('Hello') 삭제 후, 두 번째 항목('Test 2')이 0번이 되지 않음",
                      "0번 항목의 값이 'Test 2'여야 함", f"'{first_item_text}'임")
 
-def test_my_agent_017_save_and_verify_all_settings(driver):
+
+def test_my_agent_017_save_and_verify_all_settings(driver, agent_factory):
     tcid = TCID(17)
     agent_name = f"TC-017 Agent {int(time.time())}"
-    agent_desc = "TC-017 Description"
-    agent_rules = "TC-017 Rules"
     starter_1 = "Starter 1"
     starter_2 = "Starter 2"
 
@@ -337,8 +336,8 @@ def test_my_agent_017_save_and_verify_all_settings(driver):
     agent_builder_page.wait_for_form_to_load()
 
     agent_builder_page.enter_name(agent_name)
-    agent_builder_page.enter_description(agent_desc)
-    agent_builder_page.enter_rules(agent_rules)
+    agent_builder_page.enter_description("TC-017 Description")
+    agent_builder_page.enter_rules("TC-017 Rules")
 
     agent_builder_page.enter_conversation_starter(0, starter_1)
     agent_builder_page.trigger_blur()
@@ -351,7 +350,6 @@ def test_my_agent_017_save_and_verify_all_settings(driver):
 
     agent_builder_page.trigger_blur()
 
-
     agent_builder_page.wait_for_create_button_to_be_enabled()
     agent_builder_page.click_create_button()
     assert agent_builder_page.is_public_settings_modal_displayed(), \
@@ -360,7 +358,6 @@ def test_my_agent_017_save_and_verify_all_settings(driver):
     agent_builder_page.click_modal_save_button()
     assert agent_builder_page.wait_for_modal_to_disappear(), \
         format_error(tcid, "생성 전제 조건 실패: '저장' 클릭 후 모달이 사라지지 않음", "모달 사라짐", "사라지지 않음")
-
 
     my_agent_page.load()
     time.sleep(2)
@@ -391,39 +388,12 @@ def test_my_agent_017_save_and_verify_all_settings(driver):
         format_error(tcid, "Code Execution 토글이 저장되지 않음", "True", "False")
 
 
-def _create_agent_with_all_features(driver, agent_name):
-    my_agent_page = MyAgentPage(driver)
-    my_agent_page.load()
-
-    agent_builder_page = my_agent_page.click_create_agent_button()
-    agent_builder_page.wait_for_form_to_load()
-
-    agent_builder_page.enter_name(agent_name)
-    agent_builder_page.enter_rules("Test Rules")
-
-    agent_builder_page.click_web_search_toggle()
-    agent_builder_page.click_web_browsing_toggle()
-    agent_builder_page.click_image_generation_toggle()
-    agent_builder_page.click_code_execution_toggle()
-
-    agent_builder_page.trigger_blur()
-    time.sleep(1)
-
-    agent_builder_page.wait_for_create_button_to_be_enabled()
-    agent_builder_page.click_create_button()
-    agent_builder_page.wait_for_modal_to_disappear()
-    agent_builder_page.click_modal_save_button()
-
-    time.sleep(1)
-    my_agent_page.load()
-
-
-def test_my_agent_018_feature_web_search(driver):
+def test_my_agent_018_feature_web_search(driver, agent_factory):
     tcid = TCID(18)
     agent_name = f"TC-018 Web Search {int(time.time())}"
 
     login(driver)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     chat_page = my_agent_page.click_agent_by_title(agent_name)
@@ -440,12 +410,12 @@ def test_my_agent_018_feature_web_search(driver):
                      "최종 응답 표시", "응답 없음 (타임아웃)")
 
 
-def test_my_agent_019_feature_web_browsing(driver):
+def test_my_agent_019_feature_web_browsing(driver, agent_factory):
     tcid = TCID(19)
     agent_name = f"TC-019 Web Browsing {int(time.time())}"
 
     login(driver)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     chat_page = my_agent_page.click_agent_by_title(agent_name)
@@ -462,12 +432,12 @@ def test_my_agent_019_feature_web_browsing(driver):
                      "최종 응답 표시", "응답 없음 (타임아웃)")
 
 
-def test_my_agent_020_feature_code_execution(driver):
+def test_my_agent_020_feature_code_execution(driver, agent_factory):
     tcid = TCID(20)
     agent_name = f"TC-020 Code Exec {int(time.time())}"
 
     login(driver)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     chat_page = my_agent_page.click_agent_by_title(agent_name)
@@ -484,12 +454,12 @@ def test_my_agent_020_feature_code_execution(driver):
                      "최종 응답 표시", "응답 없음 (타임아웃)")
 
 
-def test_my_agent_021_feature_image_generation(driver):
+def test_my_agent_021_feature_image_generation(driver, agent_factory):
     tcid = TCID(21)
     agent_name = f"TC-021 Image Gen {int(time.time())}"
 
     login(driver)
-    _create_agent_with_all_features(driver, agent_name)
+    agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
     chat_page = my_agent_page.click_agent_by_title(agent_name)
@@ -505,15 +475,16 @@ def test_my_agent_021_feature_image_generation(driver):
         format_error(tcid, "이미지 생성 질문 후, 최종 응답을 받지 못함",
                      "최종 응답 표시", "응답 없음 (타임아웃)")
 
+
 def _get_asset_path(file_name):
     project_root = os.path.dirname(os.path.dirname(__file__))
     print(project_root)
     return os.path.abspath(os.path.join(project_root, f"src/resources/assets/{file_name}"))
 
+
 def test_my_agent_022_profile_image_upload(driver):
     tcid = TCID(22)
     login(driver)
-
 
     agent_builder_page = MyAgentPage(driver).click_create_agent_button()
     agent_builder_page.wait_for_form_to_load()
