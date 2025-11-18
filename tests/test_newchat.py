@@ -1,33 +1,49 @@
 import pytest
+import allure
 from src.pages.newchat_page import NewChatPage
 from src.utils.helpers import login
 from src.utils.helpers import format_error
 
+@allure.step("채팅 플로우 실행: 메뉴={menu_text}")
 def run_chat_flow(driver, menu_text: str, message: str):
     page = NewChatPage(driver)
-    login(driver)
-
-    page.click_plus_button()
-    page.click_menu(menu_text)
-    page.enter_message(message)
-    page.click_chat_submit()
+    with allure.step("로그인 수행"):
+        login(driver)
+        
+    with allure.step(f"메뉴 클릭: {menu_text}"):
+        page.click_plus_button()
+        page.click_menu(menu_text)
+        
+    with allure.step("메시지 입력 및 전송"):
+        page.enter_message(message)
+        page.click_chat_submit()
     return page
 
+@allure.step("피드백 기본 세팅")
 def feedback_setting(driver):
     page = NewChatPage(driver)
-    login(driver)
+    with allure.step("로그인 수행"):
+        login(driver)
     
-    page.enter_message("안녕")
-    page.click_chat_submit()
-    page.positive_feedback_click()
-    page.feedback_text_submit("건전 피드백")
+    with allure.step("메시지 입력 및 전송"):
+        page.enter_message("안녕")
+        page.click_chat_submit()
+        
+    with allure.step("긍정 피드백 선택 및 내용 입력"):
+        page.positive_feedback_click()
+        page.feedback_text_submit("건전 피드백")
     return page
 
 #TC-NEWCHAT-002
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_newchat_002_quiz(driver):
-    page = run_chat_flow(driver,"퀴즈 생성", "난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")
-    response = page.create_quiz_response()
+    with allure.step("퀴즈 생성 플로우 실행"):
+        page = run_chat_flow(driver,"퀴즈 생성", "난이도가 하 이고 주제가 공룡인 객관식 퀴즈와 주관식 퀴즈를 생성해주세요.")
+    
+    with allure.step("퀴즈 생성 완료 여부 확인"):
+        response = page.create_quiz_response()
+        
     assert response is True, \
         format_error("[TC-NEWCHAT-002]", 
                      "퀴즈가 표시되지 않음.", 
@@ -35,11 +51,16 @@ def test_newchat_002_quiz(driver):
                      response)
     
 #TC-NEWCHAT-004
+@allure.severity(allure.severity_level.CRITICAL)
 @pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_newchat_004_ppt(driver):
-    page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
-    answer = page.create_ppt_response()
-    response = answer
+    with allure.step("PPT 생성 플로우 실행"):
+        page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
+    
+    with allure.step("PPT 생성 완료 여부 확인"):
+        answer = page.create_ppt_response()
+        response = answer
+        
     assert response == "초기화 중...", \
         format_error("[TC-NEWCHAT-004]",
                      "PPT가 생성되지 않음.",
@@ -47,14 +68,20 @@ def test_newchat_004_ppt(driver):
                      response)
 
 #TC-NEWCHAT-014 (파일 업로드)
+@allure.severity(allure.severity_level.CRITICAL)
 def test_newchat_014_file_upload(driver):
     page = NewChatPage(driver)
-    login(driver)
-
-    page.upload_file("TC양식예시.png")
-    page.enter_message("사진에 첨부한것처럼 TC양식 저렇게 작성했는데 더 보충할게 있을까?")
-    page.click_chat_submit()
-    response = page.wait_for_response()
+    
+    with allure.step("로그인 및 파일 업로드"):
+        login(driver)
+        page.upload_file("TC양식예시.png")
+    
+    with allure.step("질문 입력 및 전송"):
+        page.enter_message("사진에 첨부한것처럼 TC양식 저렇게 작성했는데 더 보충할게 있을까?")
+        page.click_chat_submit()
+        
+    with allure.step("AI 응답 확인"):
+        response = page.wait_for_response()
 
     assert len(response) > 0, \
         format_error("[TC-FILEUPLOAD-002]",
