@@ -52,7 +52,7 @@ pipeline {
           export $(grep -v '^#' .env | xargs -r)
           rm -rf allure-results
           mkdir -p reports allure-results
-          pytest -vv --disable-warnings -r fE tests/test_agent_page.py \
+          pytest -vv --disable-warnings -r fE tests/test_newchat.py \
             --html=reports/pytest-report.html \
             --self-contained-html \
             --durations=0 \
