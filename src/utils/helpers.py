@@ -21,6 +21,10 @@ def login(driver):
         assert ".env 파일에 실제 QATRACK_USERNAME과 QATRACK_PASSWORD를 설정해야 합니다."
     login_page.login(username, password)
     login_page.wait_for_page_to_load()
+
+    # 언어를 한국어로 초기화
+    switcher = LanguageSwitcher(driver)
+    switcher.change_language("ko")
     
 def format_error(tcid: str, message: str, expected, actual):
     return f"{tcid} | {message} | 예상: {expected}, 결과: {actual}"
