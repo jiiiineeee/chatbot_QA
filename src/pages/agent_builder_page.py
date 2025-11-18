@@ -65,7 +65,7 @@ class AgentBuilderPage:
             self.wait_1s.until(EC.visibility_of(element))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException(f"요소를 찾거나 화면에 표시할 수 없습니다: {locator}")
 
     def is_draft_badge_displayed(self):
         return self._scroll_to_and_check_visibility(self.DRAFT_BADGE)
@@ -81,7 +81,7 @@ class AgentBuilderPage:
             self.wait_10s.until(EC.presence_of_element_located(self.SETTINGS_TAB_SELECTED))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("Settings 탭이 선택된 상태가 아닙니다.")
 
     def wait_for_form_to_load(self):
         try:
@@ -111,7 +111,7 @@ class AgentBuilderPage:
         try:
             return self.wait_10s.until(EC.visibility_of_element_located(self.UPDATE_BUTTON)).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("Update 버튼이 표시되지 않았습니다.")
 
     def _click_toggle_by_locator(self, locator):
         try:
@@ -130,7 +130,7 @@ class AgentBuilderPage:
             element = self.wait_10s.until(EC.presence_of_element_located(locator))
             return element.is_selected()
         except TimeoutException:
-            return False
+            raise TimeoutException(f"토글({locator})을 찾을 수 없어 선택 상태를 확인할 수 없습니다.")
 
     def click_web_search_toggle(self):
         self._click_toggle_by_locator(self.WEB_SEARCH_TOGGLE)
@@ -191,7 +191,7 @@ class AgentBuilderPage:
             element = self.wait_10s.until(EC.presence_of_element_located(self.CREATE_BUTTON))
             return element.is_enabled()
         except TimeoutException:
-            return False
+            raise TimeoutException("'만들기' 버튼을 찾을 수 없어 활성화 상태를 확인할 수 없습니다.")
 
     def is_update_button_disabled(self):
         try:
@@ -214,7 +214,7 @@ class AgentBuilderPage:
             self.wait_10s.until(EC.visibility_of_element_located(self.MODAL_TITLE))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("'공개 설정' 모달이 표시되지 않았습니다.")
 
     def trigger_blur(self):
         try:
@@ -229,7 +229,7 @@ class AgentBuilderPage:
             )
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("'만들기' 버튼이 활성화되기를 기다렸지만 타임아웃되었습니다.")
 
     def click_modal_cancel_button(self):
         try:
@@ -256,7 +256,7 @@ class AgentBuilderPage:
             )
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("모달이 사라지지 않았습니다.")
 
     def get_starter_input_element_by_index(self, index):
         try:
@@ -307,7 +307,7 @@ class AgentBuilderPage:
             self.wait_1s.until(EC.presence_of_element_located(locator))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException(f"시작 대화 입력창(index: {index})이 존재하지 않습니다.")
 
     def wait_for_starter_count_to_be(self, expected_count):
         try:
@@ -316,7 +316,7 @@ class AgentBuilderPage:
             )
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException(f"시작 대화 입력창의 개수가 {expected_count}개가 되기를 기다렸지만 타임아웃되었습니다.")
 
     def upload_profile_image(self, file_path):
         try:
@@ -338,7 +338,7 @@ class AgentBuilderPage:
             src_attribute = element.get_attribute("src")
             return src_attribute and "blob.core.windows.net" in src_attribute
         except TimeoutException:
-            return False
+            raise TimeoutException("업로드된 프로필 이미지가 표시되지 않았습니다.")
 
     def upload_knowledge_file(self, file_path):
         try:
@@ -362,7 +362,7 @@ class AgentBuilderPage:
             return True
         except TimeoutException:
             self.driver.save_screenshot(f"upload_failure_{filename}.png")
-            return False
+            raise TimeoutException(f"지식 파일 '{filename}'의 업로드 성공 상태가 표시되지 않았습니다.")
 
     def get_conversation_starter_element(self, index):
         try:
@@ -401,7 +401,7 @@ class AgentBuilderPage:
             )
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException(f"미리보기에서 시작 대화 '{starter_text}'가 표시되지 않았습니다.")
 
     def get_chat_tab_text(self):
         try:
