@@ -26,6 +26,7 @@ def login(driver):
     switcher = LanguageSwitcher(driver)
     switcher.change_language("ko")
     login_page.wait_for_page_to_load()
+    time.sleep(1)
     
 def format_error(tcid: str, message: str, expected, actual):
     return f"{tcid} | {message} | 예상: {expected}, 결과: {actual}"
