@@ -120,7 +120,6 @@ pipeline {
                   --durations=0 \
                   --alluredir=allure-results \
                   --junitxml=reports/results-lang.xml \
-                  -n 5
               '''
             } else {
               bat '''
@@ -153,7 +152,6 @@ pipeline {
                   --durations=0 ^
                   --alluredir=allure-results ^
                   --junitxml=reports\\results-lang.xml ^
-                  -n 5
               '''
             }
           }
