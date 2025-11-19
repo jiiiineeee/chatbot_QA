@@ -27,11 +27,11 @@ class AgentChatPage:
         except TimeoutException:
             raise TimeoutException("채팅 페이지로 이동하지 못했거나, 채팅 입력창을 찾지 못했습니다.")
 
-    def is_agent_name_displayed(self):
+    def get_agent_name(self):
         try:
-            return self.wait_10s.until(EC.visibility_of_element_located(self.AGENT_HEADER_NAME)).is_displayed()
+            return self.wait_10s.until(EC.visibility_of_element_located(self.AGENT_HEADER_NAME)).text
         except TimeoutException:
-            raise TimeoutException("에이전트 채팅 페이지의 헤더 이름이 표시되지 않았습니다.")
+            raise TimeoutException("에이전트 채팅 페이지의 헤더 이름을 찾을 수 없습니다.")
 
     def is_starting_conversation_displayed(self):
         try:

@@ -1,6 +1,8 @@
 import os
 import time
 import pytest
+from selenium.common.exceptions import TimeoutException
+
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error
@@ -59,8 +61,11 @@ def test_my_agent_002_1_edit_interaction(driver, agent_factory):
                      "'Update' 버튼 표시됨", "표시되지 않음")
 
 
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.wait import WebDriverWait
 def test_my_agent_002_2_delete_interaction(driver, agent_factory):
     tcid = TCID(2)
+    wait = WebDriverWait(driver, 10)
     agent_name = f"TC-002 Delete Test {int(time.time())}"
 
     login(driver)
@@ -68,6 +73,8 @@ def test_my_agent_002_2_delete_interaction(driver, agent_factory):
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
+
+    card_to_delete = my_agent_page._find_agent_card_link_by_title(agent_name)
 
     my_agent_page.click_delete_agent_by_title(agent_name)
 
@@ -81,7 +88,7 @@ def test_my_agent_002_2_delete_interaction(driver, agent_factory):
         format_error(tcid, "[삭제] 모달의 '삭제' 버튼 클릭 후 모달이 사라지지 않음",
                      "모달 사라짐", "사라지지 않음")
 
-    time.sleep(2)
+    wait.until(EC.staleness_of(card_to_delete))
 
     all_data = my_agent_page.get_all_my_agent_card_data()
     all_titles = [item['title'] for item in all_data]
@@ -279,9 +286,8 @@ def test_my_agent_015_add_multiple_starters(driver):
                 format_error(tcid, f"'{text}' 입력 후, {next_index}번째 입력창이 생성되지 않음",
                              f"{next_index}번째 입력창 DOM에 존재", "존재하지 않음")
 
-    assert agent_builder_page.get_conversation_starter_element(4) is None, \
-        format_error(tcid, "시작 대화를 4개 입력했으나, 5번째 입력창이 생성됨",
-                     "5번째 입력창(index 4)이 DOM에 존재하지 않음", "존재함")
+    with pytest.raises(TimeoutException, match="시작 대화 입력창\\(index: 4\\)을 찾을 수 없습니다."):
+        agent_builder_page.get_conversation_starter_element(4)
 
 
 def test_my_agent_016_delete_starter(driver):

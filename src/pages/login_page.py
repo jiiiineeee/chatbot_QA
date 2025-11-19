@@ -14,6 +14,7 @@ class LoginPage:
 
     def __init__(self, driver):
         self.driver = driver
+        self.wait = WebDriverWait(self.driver, 10)
         load_dotenv()
         self.url = os.getenv("LOGIN_URL")
         if not self.url:
@@ -23,13 +24,13 @@ class LoginPage:
         self.driver.get(self.url)
 
     def enter_username(self, username):
-        self.driver.find_element(*self.USERNAME_INPUT).send_keys(username)
+        self.wait.until(EC.visibility_of_element_located(self.USERNAME_INPUT)).send_keys(username)
 
     def enter_password(self, password):
-        self.driver.find_element(*self.PASSWORD_INPUT).send_keys(password)
+        self.wait.until(EC.visibility_of_element_located(self.PASSWORD_INPUT)).send_keys(password)
 
     def click_login_button(self):
-        self.driver.find_element(*self.LOGIN_BUTTON).click()
+        self.wait.until(EC.element_to_be_clickable(self.LOGIN_BUTTON)).click()
 
     def login(self, username, password):
         self.enter_username(username)
@@ -38,7 +39,7 @@ class LoginPage:
 
     def wait_for_page_to_load(self):
         try:
-            WebDriverWait(self.driver, 10).until(
+            self.wait.until(
                 EC.visibility_of_element_located(self.HELPY_IMAGE)
             )
             return self
