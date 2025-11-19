@@ -63,37 +63,29 @@ class NewChatPage(BasePage):
         
     def click_plus_button(self):
         try:
-            btn = self.wait.until(
-                EC.element_to_be_clickable(
-                    self.PLUS_SVG
-                )
-            )
+            btn = self.wait.until(EC.element_to_be_clickable(self.PLUS_SVG))
             btn = btn.find_element(*self.PLUS_BUTTON)
             btn.click()
-
-        except TimeoutException:
-            raise TimeoutException("제한시간 내에 버튼을 찾지 못했습니다.")
+        except Exception as e:
+            self.handle_exception(e, "플러스 버튼 클릭")
         
     def click_menu(self, menu):
         xpath = f"//span[text()='{menu}']/ancestor::div[1]"
-        self.click((By.XPATH, xpath),"질문 메뉴 클릭")
+        self.click((By.XPATH, xpath),"질문 메뉴")
         
     def enter_message(self,text):
         self.send_keys(self.MESSAGE_INPUT, text, "메시지 입력")
         
     def click_chat_submit(self):
-        button = self.wait.until(EC.element_to_be_clickable(self.CHAT_SUBMIT_BUTTON))
-        button.click()
+        self.click(self.CHAT_SUBMIT_BUTTON,"채팅 전송버튼")
         
     def get_modal_text(self, timeout: int = 60):
         try:
-            modal_text = WebDriverWait(self.driver, timeout).until(
-                EC.element_to_be_clickable(self.MODAL_TEXT)
-            ).text.strip()
-            return modal_text
-        
-        except TimeoutException:
-            raise TimeoutException("제한시간 내에 modal이 뜨지 않았습니다.")
+            elem = self.wait_visible(self.MODAL_TEXT, "모달 요소", timeout)
+            text = elem.text.strip()
+            return text
+        except Exception as e:
+            self.handle_exception(e, "modal text 요소 찾기")
         
     def wait_for_response(self, timeout: int = 150):
         try:
@@ -111,65 +103,42 @@ class NewChatPage(BasePage):
             # 마지막 ANSWER에 텍스트가 생길 때까지 대기
             answer = WebDriverWait(self.driver, timeout).until(last_answer_has_text)
             return answer
-        except TimeoutException:
-            raise TimeoutException("제한시간 내에 텍스트를 찾지 못했습니다.")
+        except Exception as e:
+            self.handle_exception(e, "text 요소 찾기")
         
     def scroll_down_if_exist(self):
         # 화면에 스크롤 버튼이 있으면 클릭해서 아래로 내림
         try:
-            scroll_btn = self.wait.until(
-                EC.element_to_be_clickable(self.SCROLL_DOWN_BUTTON)
-            )
-            scroll_btn.click()
+            self.click(self.SCROLL_DOWN_BUTTON,"최근 메세지로 이동 버튼")
             
             # 스크롤 이후 요소가 갱신되었는지 체크
             self.wait.until_not(
                 EC.presence_of_element_located(self.SCROLL_DOWN_BUTTON)
             )
-        except TimeoutException:
-            return False
+            return True
+        except Exception as e:
+            self.handle_exception(e, "최신 답변창으로 이동하기")
         
     # ✅퀴즈생성
            
     def create_quiz_response(self, timeout: int = 60):
         try:
-            # Quiz Generation 버튼이 나타날 때까지 대기
-            quiz_btn = WebDriverWait(self.driver, timeout).until(
-                EC.element_to_be_clickable(self.QUIZ_GENERATION)
-            )
-
-            # 스크롤 후 클릭 (JS 클릭은 동적 요소에서 더 안정적)
-            scroll_and_js_click(self.driver, quiz_btn)
-            # 요소가 DOM에 생길 때까지 대기
-            WebDriverWait(self.driver, timeout).until(
-            EC.presence_of_element_located(self.QUIZ_CREATE)
-        )
+            self.scroll_and_js_click(self.QUIZ_GENERATION, "퀴즈 생성 버튼")
+            self.find(self.QUIZ_CREATE, "퀴즈 생성 요소", timeout)
             return True
-        except TimeoutException:
-            raise TimeoutException("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
+        except Exception as e:
+            self.handle_exception(e, "퀴즈 생성 완료 요소를 찾기")
         
     # ✅PPT생성
            
     def create_ppt_response(self, timeout: int = 60):
         try:
-        # 버튼이 DOM에 생길 때까지 대기
-            ppt_create = WebDriverWait(self.driver, timeout).until(
-            EC.presence_of_element_located(self.PPT_CREATE)
-        )
-
-        # 스크롤 후 JS 클릭
-            scroll_and_js_click(self.driver, ppt_create)
-
+            self.scroll_and_js_click(self.PPT_CREATE, "PPT 생성 버튼")
         # 생성문구 확인
-            answer = WebDriverWait(self.driver, timeout).until(
-            EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, "p.css-cyazl7")
-            )
-        )
+            answer = self.wait_visible((By.CSS_SELECTOR, "p.css-cyazl7"),"생성 문구", timeout)
             return answer.text
-
-        except TimeoutException:
-            raise TimeoutException("제한시간 내에 텍스트를 찾지 못했습니다.")
+        except Exception as e:
+            self.handle_exception(e, "PPT 생성 문구 찾기")
             
     # ✅파일 업로드
     
@@ -182,7 +151,7 @@ class NewChatPage(BasePage):
          # 최대 3번까지 재시도
         for attempt in range(3):
             try:
-                file_input = self.wait.until(EC.presence_of_element_located(self.FILE_INPUT))
+                file_input = self.find(self.FILE_INPUT, "파일 업로드 요소")
                 file_input.send_keys(file_path)
                 return True
 
@@ -217,7 +186,10 @@ class NewChatPage(BasePage):
         # 최대 3번까지 재시도
         for attempt in range(3):
             try:
-                self.send_keys(self.FILE_INPUT, files_str, "file list")
+                file_input = self.wait.until(
+                    EC.element_to_be_clickable(self.FILE_INPUT)
+                )
+                file_input.send_keys(files_str)
                 return True
             except StaleElementReferenceException:
                 if attempt == 2:
@@ -226,12 +198,11 @@ class NewChatPage(BasePage):
     # ✅이미지 생성
         
     def img_make_wait_for_response(self, timeout: int = 120):
-        try:
-            return WebDriverWait(self.driver, timeout).until(
-                EC.presence_of_element_located(self.IMG_CHECK)
-            )
-        except Exception:
-            return False
+        try: 
+            self.find(self.IMG_CHECK, "이미지 요소", timeout)
+            return True
+        except Exception as e:
+            self.handle_exception(e, "이미지 요소 찾기")
         
     def img_make_filter_wait_for_response(self):
         try:
@@ -245,107 +216,81 @@ class NewChatPage(BasePage):
         
     def check_deep_search_response(self):
         try:
-            subject_input = self.wait.until(
-                EC.visibility_of_element_located(self.DEEP_RESEARCH_SUBJECT)
-            )
+            subject_input = self.wait_visible(self.DEEP_RESEARCH_SUBJECT, "심층 조사 주제")
             subject_value = subject_input.get_attribute("value").strip()
-            content_input = self.wait.until(
-                EC.visibility_of_element_located(self.DEEP_RESEARCH_CONTENT)
-            )
+            content_input = self.wait_visible(self.DEEP_RESEARCH_CONTENT, "심층 조사 지시사항")
             content_value = content_input.get_attribute("value").strip()
             return subject_value and content_value
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "심층 조사 주제, 지시사항 text 존재")
         
     def check_deep_search_running(self):
-        self.wait.until(EC.element_to_be_clickable(self.DEEP_RESEARCH_BUTTON)).click()
+        self.js_click(self.DEEP_RESEARCH_BUTTON, "심층 조사 시작 버튼(JS 강제 클릭)")
         try:
-            self.wait.until(
-                EC.visibility_of_element_located(
-                    (self.DEEP_RESEARCH_RUNNING)
-                )
-            )
+            self.wait_visible(self.DEEP_RESEARCH_RUNNING, "심층 조사 지시사항")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "실행중 문구 뜨기")
         
     def check_deep_search_cancle_running(self):
-        self.wait.until(EC.element_to_be_clickable(self.DEEP_RESTART_CANCLE_BUTTON)).click()
+        self.click(self.DEEP_RESTART_CANCLE_BUTTON,"심층 조사 취소 버튼")
         try:
-            self.wait.until(
-                EC.visibility_of_element_located(
-                    (self.CANCELLED_RUNNING)
-                )
-            )
+            self.wait_visible(self.CANCELLED_RUNNING, "취소됨 문구")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "취소됨 문구 뜨기")
         
     # ✅구글 검색
     
     def check_google_search_using(self):
         try:
-            self.wait.until(EC.visibility_of_element_located(self.GOOGLE_SEARCH_USING)).text.strip()
+            self.wait_visible(self.GOOGLE_SEARCH_USING, "구글 검색 사용중 문구").text.strip()
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "구글 검색 사용중 문구 뜨기")
         
     # ✅채팅 기본 기능
     
     def check_chat_history(self):
         try:
-            self.wait.until(EC.element_to_be_clickable(self.CHAT_HISTORY)).click()
+            self.click(self.CHAT_HISTORY,"채팅 목록 중 최신 대화")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "최신 대화 목록으로 이동")
         
     def positive_feedback_click(self):
         try: 
-            btn = self.wait.until(
-                EC.presence_of_element_located(self.POSITIVE_FEEDBACK_BUTTON)
-            )
-            scroll_and_js_click(self.driver, btn)
+            self.scroll_and_js_click(self.POSITIVE_FEEDBACK_BUTTON,"좋아요 버튼")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "좋아요 버튼 클릭")
         
     def negative_feedback_click(self):
         try:
-            btn = self.wait.until(
-                EC.presence_of_element_located(self.NEGATIVE_FEEDBACK_BUTTON)
-            )
-            scroll_and_js_click(self.driver, btn)
+            self.scroll_and_js_click(self.NEGATIVE_FEEDBACK_BUTTON, "싫어요 버튼")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "싫어요 버튼 클릭")
         
     def feedback_message_click(self):
         try:
-            btn = self.wait.until(
-                EC.presence_of_element_located(self.FEEDBACK_MESSAGE_BUTTON)
-            )
-            scroll_and_js_click(self.driver, btn)
+            self.scroll_and_js_click(self.FEEDBACK_MESSAGE_BUTTON, "피드백 메시지 버튼 클릭")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "피드백 메세지 버튼 클릭")
         
     def feedback_text_submit(self,text):
         try: 
             self.send_keys(self.FEEDBACK_CONTENT, text, "피드백 입력")
-            
-            self.wait.until(
-                EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
-            ).click()
+            self.click(self.SUBMIT_FEEDBACK_BUTTON,"피드백 제출")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "피드백 입력, 제출")
         
     def feedback_text_change(self,text, timeout: int = 100):
         try: 
             self.feedback_message_click()
-            feedback_textarea = self.wait.until(
-                EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
-            )
+            feedback_textarea = self.wait_visible(self.FEEDBACK_CONTENT, "피드백 내용", timeout)
             
             # "초기값 로딩"이 끝났다고 볼 수 있는 조건까지 기다리기
             #     - 예: 값이 빈 문자열이 아닐 때까지
@@ -360,66 +305,50 @@ class NewChatPage(BasePage):
             feedback_textarea.clear()
             feedback_textarea.send_keys(text)
             
-            self.wait.until(
-                EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
-            ).click()
+            self.click(self.SUBMIT_FEEDBACK_BUTTON,"피드백 제출")
             
             # 변경 후 원래 메세지와 내용이 다른지 확인
-            feedback_textarea = self.wait.until(
-                EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
-            )
+            feedback_textarea = self.wait_visible(self.FEEDBACK_CONTENT, "피드백 내용", timeout)
             change_text = feedback_textarea.get_attribute("value")
             return current_text != change_text
-        
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "피드백 메세지가 변경됨")
         
     def feedback_change(self):
         try: 
             self.negative_feedback_click()
-            
-            self.wait.until(
-                EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
-            ).click()
-            
+            self.click(self.SUBMIT_FEEDBACK_BUTTON,"피드백 제출")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "피드백 작성")
         
     def question_text(self):
-        return self.wait.until(EC.visibility_of_element_located(self.QUESTION_TEXT)).text.strip()
-        
+        return self.wait_visible(self.QUESTION_TEXT, "질문").text.strip()
+
     def click_edit_button(self):
         try:
             # 상위 group div 먼저 hover
-            group_div = self.wait.until(
-                EC.presence_of_element_located(self.EDIT_BUTTON)
-            )
+            group_div = self.find(self.EDIT_BUTTON,"질문 수정 버튼")
             ActionChains(self.driver).move_to_element(group_div).perform()
 
             # hover 시 visible 되는 버튼 클릭
-            button = self.wait.until(
-                EC.element_to_be_clickable(self.EDIT_BUTTON)
-            )
-            scroll_and_js_click(self.driver,button)
+            self.scroll_and_js_click(self.EDIT_BUTTON, "질문 수정 버튼")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "질문 수정 버튼 클릭")
         
     def edit_question(self):
         try:
             self.send_keys(self.EDIT_QUESTION, "MBTI가 유행하게 된 이유 설명해줘", "수정된 질문 입력")
-            
-            self.wait.until(EC.visibility_of_element_located(self.EDIT_CONFIRM_BUTTON)).click()
+            self.click(self.EDIT_CONFIRM_BUTTON,"메세지 수정")
             return True
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "메세지 수정")
         
     def edit_cancle_question(self):
         try:
             self.send_keys(self.EDIT_QUESTION, "MBTI가 유행하게 된 이유 설명해줘", "수정된 질문 입력")
-            
-            self.wait.until(EC.visibility_of_element_located(self.EDIT_CANCLE_BUTTON)).click()
+            self.click(self.EDIT_CANCLE_BUTTON,"메세지 수정 취소")
             return self.question_text()
-        except Exception:
-            return False
+        except Exception as e:
+            self.handle_exception(e, "메세지 수정 취소")
