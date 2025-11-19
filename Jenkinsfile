@@ -166,10 +166,11 @@ pipeline {
             sh '''
               mkdir -p lighthouse-report
               echo "===== Installing LHCI CLI ====="
-              npm install -g @lhci/cli puppeteer dotenv
+              npm install -g @lhci/cli
               
+              npm install puppeteer dotenv
               echo "===== Running Lighthouse CI ====="
-              lhci autorun
+              lhci autorun --verbose
             '''
           } else {
             bat '''
