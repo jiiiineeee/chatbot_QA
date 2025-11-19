@@ -3,7 +3,7 @@ import pytest
 import os
 import json
 
-from src.pages.agent_builder_page import AgentBuilderPage
+
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error, LanguageSwitcher
@@ -42,7 +42,6 @@ def test_lang_004_005_006_profile_modal_ui(driver, tcid_num, lang_code):
     switcher.change_language(lang_code)
 
     lang_pack = _get_lang_pack(lang_code)
-    time.sleep(0.5)
     switcher.open_profile_modal()
 
     assert switcher.get_account_management_text() == lang_pack["profile_account"], \
@@ -85,7 +84,6 @@ def test_lang_010_011_012_agent_explorer_ui(driver, tcid_num, lang_code):
     agent_page = AgentPage(driver)
     agent_page.load()
 
-    time.sleep(0.5)
     title_text = agent_page.get_page_title().replace("\n", " ")
     expected_title = lang_pack["page_title"].replace("\n", " ")
     assert title_text == expected_title, \
@@ -231,9 +229,7 @@ def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code, agent_fac
 
     login(driver)
     switcher = LanguageSwitcher(driver)
-    time.sleep(0.5)
     switcher.change_language(lang_code)
-    time.sleep(0.5)
     agent_factory(agent_name)
 
     my_agent_page = MyAgentPage(driver)
@@ -278,14 +274,14 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
     login(driver)
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
-    time.sleep(0.5)
 
     lang_pack = _get_lang_pack(lang_code)
 
     my_agent_page = MyAgentPage(driver)
-    agent_builder_page = my_agent_page.click_create_agent_button()
+    my_agent_page.load()
+    my_agent_page.wait_for_header_text_to_be(lang_pack["my_agents_title"])
 
-    time.sleep(0.5)
+    agent_builder_page = my_agent_page.click_create_agent_button()
 
     expected_web_search = lang_pack["builder_tool_web_search"]
     expected_web_browsing = lang_pack["builder_tool_web_browsing"]
@@ -332,6 +328,7 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
     lang_pack = _get_lang_pack(lang_code)
 
     my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
     agent_builder_page = my_agent_page.click_create_agent_button()
 
     agent_builder_page.click_chat_tab()

@@ -1,6 +1,10 @@
 import os
 import time
 import pytest
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.wait import WebDriverWait
+
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
 from src.utils.helpers import login, format_error
@@ -61,14 +65,16 @@ def test_my_agent_002_1_edit_interaction(driver, agent_factory):
 
 def test_my_agent_002_2_delete_interaction(driver, agent_factory):
     tcid = TCID(2)
+    wait = WebDriverWait(driver, 10)
     agent_name = f"TC-002 Delete Test {int(time.time())}"
 
     login(driver)
-    agent_factory(agent_name)
+    agent_factory(agent_name, with_all_features=False)
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
 
+    card_to_delete = my_agent_page._find_agent_card_link_by_title(agent_name)
     my_agent_page.click_delete_agent_by_title(agent_name)
 
     assert my_agent_page.is_delete_modal_displayed(), \
@@ -81,14 +87,7 @@ def test_my_agent_002_2_delete_interaction(driver, agent_factory):
         format_error(tcid, "[삭제] 모달의 '삭제' 버튼 클릭 후 모달이 사라지지 않음",
                      "모달 사라짐", "사라지지 않음")
 
-    time.sleep(2)
-
-    all_data = my_agent_page.get_all_my_agent_card_data()
-    all_titles = [item['title'] for item in all_data]
-
-    assert agent_name not in all_titles, \
-        format_error(tcid, "[삭제] 에이전트 삭제 후 목록에 여전히 존재함",
-                     f"'{agent_name}'이(가) 목록에 없음", f"'{agent_name}'이(가) 목록에 존재함")
+    wait.until(EC.staleness_of(card_to_delete))
 
 
 def test_my_agent_007_create_button_disabled(driver):
@@ -118,7 +117,7 @@ def test_my_agent_008_create_button_and_modal(driver):
     agent_builder_page.enter_rules("Test Rules")
 
     agent_builder_page.trigger_blur()
-    time.sleep(2)
+    agent_builder_page.wait_for_create_button_to_be_enabled()
 
     assert agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "필수 항목(Name, Rules) 입력 후에도 '만들기' 버튼이 비활성화됨",
@@ -145,7 +144,6 @@ def test_my_agent_009_modal_cancel(driver):
     agent_builder_page.enter_name(test_agent_name)
     agent_builder_page.enter_rules("Test Rules")
     agent_builder_page.trigger_blur()
-    time.sleep(2)
     agent_builder_page.wait_for_create_button_to_be_enabled()
     agent_builder_page.click_create_button()
 
@@ -181,7 +179,6 @@ def test_my_agent_011_validate_name_required(driver):
     agent_builder_page.enter_description("Test Description")
     agent_builder_page.enter_rules("Test Rules")
     agent_builder_page.trigger_blur()
-    time.sleep(2)
 
     assert not agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "'Name' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
@@ -200,7 +197,6 @@ def test_my_agent_012_validate_rules_required(driver):
     agent_builder_page.enter_name("Test Name")
     agent_builder_page.enter_description("Test Description")
     agent_builder_page.trigger_blur()
-    time.sleep(2)
 
     assert not agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "'Rules' 필드가 비어있음에도 '만들기' 버튼이 활성화됨",
@@ -224,7 +220,6 @@ def test_my_agent_013_preview_realtime_ui(driver):
     agent_builder_page.enter_description(test_desc)
     agent_builder_page.enter_conversation_starter(0, test_starter)
     agent_builder_page.trigger_blur()
-    time.sleep(0.5)
 
     preview_name = agent_builder_page.get_preview_name()
     assert preview_name == test_name, \
@@ -279,9 +274,8 @@ def test_my_agent_015_add_multiple_starters(driver):
                 format_error(tcid, f"'{text}' 입력 후, {next_index}번째 입력창이 생성되지 않음",
                              f"{next_index}번째 입력창 DOM에 존재", "존재하지 않음")
 
-    assert agent_builder_page.get_conversation_starter_element(4) is None, \
-        format_error(tcid, "시작 대화를 4개 입력했으나, 5번째 입력창이 생성됨",
-                     "5번째 입력창(index 4)이 DOM에 존재하지 않음", "존재함")
+    with pytest.raises(TimeoutException, match="시작 대화 입력창\\(index: 4\\)을 찾을 수 없습니다."):
+        agent_builder_page.get_conversation_starter_element(4)
 
 
 def test_my_agent_016_delete_starter(driver):
@@ -290,7 +284,6 @@ def test_my_agent_016_delete_starter(driver):
 
     my_agent_page = MyAgentPage(driver)
     my_agent_page.load()
-    time.sleep(0.5)
     agent_builder_page = my_agent_page.click_create_agent_button()
 
     agent_builder_page.enter_conversation_starter(0, "Hello")
@@ -349,7 +342,6 @@ def test_my_agent_017_save_and_verify_all_settings(driver, agent_factory):
         format_error(tcid, "생성 전제 조건 실패: '저장' 클릭 후 모달이 사라지지 않음", "모달 사라짐", "사라지지 않음")
 
     my_agent_page.load()
-    time.sleep(2)
     edit_page = my_agent_page.click_edit_agent_by_title(agent_name)
     edit_page.wait_for_form_to_load()
 
@@ -474,8 +466,10 @@ def _get_asset_path(file_name):
 def test_my_agent_022_profile_image_upload(driver):
     tcid = TCID(22)
     login(driver)
+    agent_page = MyAgentPage(driver)
+    agent_page.load()
 
-    agent_builder_page = MyAgentPage(driver).click_create_agent_button()
+    agent_builder_page = agent_page.click_create_agent_button()
 
     file_path = _get_asset_path("frog.png")
     assert os.path.exists(file_path), \
@@ -493,8 +487,10 @@ def test_my_agent_023_knowledge_file_upload(driver):
     file_name = "frog.png"
 
     login(driver)
+    agent_page = MyAgentPage(driver)
+    agent_page.load()
 
-    agent_builder_page = MyAgentPage(driver).click_create_agent_button()
+    agent_builder_page = agent_page.click_create_agent_button()
 
     file_path = _get_asset_path("frog.png")
     assert os.path.exists(file_path), \

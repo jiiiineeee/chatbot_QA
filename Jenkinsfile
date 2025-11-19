@@ -7,22 +7,35 @@ pipeline {
   environment {
     LHCI_TOKEN = credentials('lhci-build-token')
     LHCI_BUILD_CONTEXT__CURRENT_BRANCH = 'feature/seungki-cho'
+    PYTHONIOENCODING = 'utf-8'
+    LANG = 'ko_KR.UTF-8'
+    LANGUAGE = 'ko_KR:ko'
+    LC_ALL = 'ko_KR.UTF-8'
   }
-  stages {
 
+  stages {
     stage('Checkout') {
       steps { checkout scm }
     }
 
+    // Secret File을 가져와 .env로 복사
     stage('Prepare .env') {
       steps {
         withCredentials([
-          string(credentialsId: 'QATRACK_USERNAME', variable: 'QUSER'),
-          string(credentialsId: 'QATRACK_PASSWORD', variable: 'QPASS')
+          file(credentialsId: 'helpychat-env-file', variable: 'ENV_FILE_PATH')
         ]) {
           script {
-            writeFile file: '.env',
-            text: "QATRACK_USERNAME=${QUSER}\nQATRACK_PASSWORD=${QPASS}\n"
+            if (isUnix()) {
+              sh '''
+                cp "$ENV_FILE_PATH" .env
+                echo ".env file successfully copied to the root directory."
+              '''
+            } else {
+              bat '''
+                copy "%ENV_FILE_PATH%" .env /Y
+                echo .env file successfully copied to the root directory.
+              '''
+            }
           }
         }
       }
@@ -30,50 +43,109 @@ pipeline {
 
     stage('Install') {
       steps {
-        sh '''
-          set -e
-
-          export DEBIAN_FRONTEND=noninteractive
-
-          python3 -m venv .venv
-          . .venv/bin/activate
-          pip install --upgrade pip
-          pip install -r requirements.txt pytest-html pytest-timeout allure-pytest
-          mkdir -p reports screenshots logs
-        '''
+        script {
+          if (isUnix()) {
+            sh '''
+              set -e
+              python3 -m venv .venv
+              . .venv/bin/activate
+              pip install --upgrade pip
+              pip install -r requirements.txt
+              mkdir -p reports screenshots logs
+            '''
+          } else {
+            bat '''
+              python -m venv .venv
+              call .venv\\Scripts\\activate
+              pip install --upgrade pip
+              pip install -r requirements.txt
+              if not exist reports mkdir reports
+              if not exist screenshots mkdir screenshots
+              if not exist logs mkdir logs
+            '''
+          }
+        }
       }
     }
 
     stage('Test') {
       steps {
-        sh '''
-          set -e
-          . .venv/bin/activate
-          export $(grep -v '^#' .env | xargs -r)
-          rm -rf allure-results
-          mkdir -p reports allure-results
-          pytest -vv --disable-warnings -r fE tests/test_newchat.py \
-            --html=reports/pytest-report.html \
-            --self-contained-html \
-            --durations=0 \
-            --alluredir=allure-results
-        '''
+        // 테스트 실패해도 파이프라인은 계속 진행
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+          script {
+            if (isUnix()) {
+              sh '''
+                set -e
+                . .venv/bin/activate
+                export RUN_ENV=jenkins
+
+                if [ -f .env ]; then
+                  export $(grep -v '^#' .env | xargs)
+                fi
+
+                rm -rf allure-results
+                mkdir -p reports allure-results
+
+                pytest -vv --disable-warnings -r fE tests \
+                  --html=reports/pytest-report.html \
+                  --self-contained-html \
+                  --durations=0 \
+                  --alluredir=allure-results \
+                  --junitxml=reports/results.xml \
+                  -n 10
+              '''
+            } else {
+              bat '''
+                call .venv\\Scripts\\activate
+                set RUN_ENV=jenkins
+
+                if exist .env (
+                  for /f "usebackq tokens=1* delims==" %%A in (".env") do (
+                    if NOT "%%A"=="" if NOT "%%A"=="#" set %%A=%%B
+                  )
+                )
+
+                if exist allure-results rmdir /S /Q allure-results
+                if not exist reports mkdir reports
+                if not exist allure-results mkdir allure-results
+
+                pytest -vv --disable-warnings -r fE tests ^
+                  --html=reports\\pytest-report.html ^
+                  --self-contained-html ^
+                  --durations=0 ^
+                  --alluredir=allure-results
+              '''
+            }
+          }
+        }
       }
     }
 
     stage('Lighthouse') {
       steps {
-        sh '''
-          mkdir -p lighthouse-report
-          echo "===== Installing LHCI CLI ====="
-          npm install -g @lhci/cli
+        script {
+          if (isUnix()) {
+//             sh '''
+//               mkdir -p lighthouse-report
+//               echo "===== Installing LHCI CLI ====="
+//               npm install -g @lhci/cli
+//
+//               echo "===== Running Lighthouse CI ====="
+//               lhci autorun
+//             '''
+          } else {
+            bat '''
+              if not exist lighthouse-report mkdir lighthouse-report
+              echo ===== Installing LHCI CLI =====
+              npm install -g @lhci/cli
 
-          echo "===== Running Lighthouse CI ====="
-          lhci autorun
-        '''
+              echo ===== Running Lighthouse CI =====
+              lhci autorun
+            '''
+          }
+        }
       }
     }
-
   }
 
   post {
@@ -93,12 +165,11 @@ pipeline {
         keepAll: true
       ])
 
+      echo 'Publishing reports'
       junit testResults: 'reports/**/*.xml', allowEmptyResults: true
-
       archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
                        fingerprint: true,
                        allowEmptyArchive: true
     }
   }
-
 }

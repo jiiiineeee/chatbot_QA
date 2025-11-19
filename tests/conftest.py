@@ -1,37 +1,35 @@
 import pytest
 import allure
+import os
 from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.chrome.service import Service as ChromeService
-import time
 from src.pages.my_agent_page import MyAgentPage
-
-
-# 로컬용 driver
-
-# @pytest.fixture
-# def driver():
-#     options = webdriver.ChromeOptions()
-#     options.add_argument("--window-size=1920,1080")
-#     # options.add_argument("--headless")
-#     driver = webdriver.Chrome(options=options)
-#     driver.implicitly_wait(5)
-#     yield driver
-#     driver.quit()
-
-# jenkins driver
 
 @pytest.fixture
 def driver():
+    run_env = os.getenv("RUN_ENV", "local")  # local / jenkins
+
     options = webdriver.ChromeOptions()
-    # Jenkins 컨테이너용 headless & 안정 플래그
-    options.add_argument("--headless=new")
-    options.add_argument("--no-sandbox")
-    options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1920,1080")
-    
-    # 🔽 추가 (chromium, chromedriver 직접 지정)
-    service = ChromeService(executable_path="/usr/bin/chromedriver")
-    driver = webdriver.Chrome(service=service, options=options)
+
+    if run_env == "jenkins":
+        # Jenkins 컨테이너용 설정
+        options.add_argument("--headless=new")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--lang=ko_KR")
+        options.add_argument("--font-render-hinting=none")
+        options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+
+        service = ChromeService(executable_path="/usr/bin/chromedriver")
+        driver = webdriver.Chrome(service=service, options=options)
+    else:
+        # 로컬용 설정
+        driver = webdriver.Chrome(options=options)
+
     driver.implicitly_wait(5)
     yield driver
     driver.quit()
@@ -71,8 +69,6 @@ def _create_agent(driver, agent_name, with_all_features=True):
         agent_builder_page.click_code_execution_toggle()
 
     agent_builder_page.trigger_blur()
-    time.sleep(1)
-
     agent_builder_page.wait_for_create_button_to_be_enabled()
     agent_builder_page.click_create_button()
 
@@ -81,11 +77,16 @@ def _create_agent(driver, agent_name, with_all_features=True):
     assert agent_builder_page.wait_for_modal_to_disappear(), "Public settings modal did not disappear after save."
 
     my_agent_page.load()
-    time.sleep(1)
+    try:
+        my_agent_page._find_agent_card_link_by_title(agent_name)
+    except TimeoutException:
+        pytest.fail(f"에이전트 '{agent_name}'가 생성된 후 목록에 나타나지 않았습니다.")
+
 
 @pytest.fixture
 def agent_factory(driver):
     created_agents = []
+    wait = WebDriverWait(driver, 10)
 
     def _factory(agent_name, with_all_features=True):
         _create_agent(driver, agent_name, with_all_features)
@@ -101,11 +102,14 @@ def agent_factory(driver):
     my_agent_page.load()
     for agent_name in created_agents:
         try:
+            card_to_delete = my_agent_page._find_agent_card_link_by_title(agent_name)
             my_agent_page.click_delete_agent_by_title(agent_name)
+
             assert my_agent_page.is_delete_modal_displayed(), f"Delete modal for {agent_name} did not appear."
             my_agent_page.click_delete_modal_delete_button()
             assert my_agent_page.wait_for_delete_modal_to_disappear(), f"Delete modal for {agent_name} did not disappear."
-            time.sleep(1)
-        except Exception:
-            print(f"Could not clean up agent '{agent_name}'. It might have been deleted during the test.")
+            
+            wait.until(EC.staleness_of(card_to_delete))
+        except Exception as e:
+            print(f"Could not clean up agent '{agent_name}'. It might have been deleted during the test. Error: {e}")
             pass
