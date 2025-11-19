@@ -50,27 +50,27 @@ class MyAgentPage:
         try:
             return self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER)).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("MyAgentPage의 헤더가 표시되지 않았습니다.")
 
     def is_create_button_displayed(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.CREATE_AGENT_BUTTON)).is_displayed()
         except TimeoutException:
-            return False
+            raise TimeoutException("MyAgentPage의 '에이전트 만들기' 버튼이 표시되지 않았습니다.")
 
     def is_agent_list_container_present(self):
         try:
             self.wait.until(EC.presence_of_element_located(self.AGENT_LIST_CONTAINER))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("에이전트 목록 컨테이너가 존재하지 않습니다.")
 
     def is_delete_modal_displayed(self):
         try:
             self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("삭제 확인 모달이 표시되지 않았습니다.")
 
     def click_create_agent_button(self):
         try:
@@ -195,7 +195,7 @@ class MyAgentPage:
             self.wait.until(EC.invisibility_of_element_located(self.DELETE_MODAL_CONTAINER))
             return True
         except TimeoutException:
-            return False
+            raise TimeoutException("삭제 확인 모달이 사라지지 않았습니다.")
 
     def get_header_text(self):
         try:
