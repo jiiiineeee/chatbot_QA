@@ -194,7 +194,7 @@ class AccountPage:
 
         current_input = wait.until(
             EC.visibility_of_element_located(
-                (By.XPATH, "//input[@name='password' or contains(@id,'PasswordTextField')]")
+                (By.XPATH, "//input[@name='password']")
             )
         )
         current_input.send_keys(Keys.CONTROL, "a")
@@ -203,7 +203,7 @@ class AccountPage:
 
         new_input = wait.until(
             EC.visibility_of_element_located(
-                (By.XPATH, "//input[@name='newPassword' or contains(@id,'PasswordTextField')]")
+                (By.XPATH, "//input[@name='newPassword']")
             )
         )
         new_input.send_keys(Keys.CONTROL, "a")
