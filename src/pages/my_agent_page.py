@@ -158,7 +158,7 @@ class MyAgentPage:
             agent_builder_page.wait_for_form_to_load()
             return agent_builder_page
         except (NoSuchElementException, TimeoutException):
-            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 '수정' 버튼을 찾지 못했거나, 수정 페이지가 로드되지 않았습니다.")
+            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 '수정' 버튼을 찾지 못했거나, 수정 페이지가 로드되지 않았습니다.")
 
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
@@ -166,8 +166,8 @@ class MyAgentPage:
             delete_button = self.wait.until(EC.presence_of_element_located(self.CARD_DELETE_BUTTON))
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
             self.wait.until(EC.element_to_be_clickable(delete_button)).click()
-        except NoSuchElementException:
-            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 '삭제' 버튼을 찾지 못했습니다.")
+        except (NoSuchElementException, TimeoutException):
+            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 '삭제' 버튼을 찾지 못했습니다.")
 
     def click_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
@@ -175,20 +175,20 @@ class MyAgentPage:
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", card_link)
             self.wait.until(EC.element_to_be_clickable(card_link)).click()
             return AgentChatPage(self.driver)
-        except NoSuchElementException:
-            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
+        except (NoSuchElementException, TimeoutException):
+            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
 
     def click_delete_modal_delete_button(self):
         try:
             self.wait.until(EC.element_to_be_clickable(self.DELETE_MODAL_DELETE_BUTTON)).click()
         except TimeoutException:
-            raise Exception("'에이전트 삭제' 모달의 '삭제' 버튼을 찾을 수 없습니다.")
+            raise TimeoutException("'에이전트 삭제' 모달의 '삭제' 버튼을 찾을 수 없습니다.")
 
     def click_delete_modal_cancel_button(self):
         try:
             self.wait.until(EC.element_to_be_clickable(self.DELETE_MODAL_CANCEL_BUTTON)).click()
         except TimeoutException:
-            raise Exception("'에이전트 삭제' 모달의 '취소' 버튼을 찾을 수 없습니다.")
+            raise TimeoutException("'에이전트 삭제' 모달의 '취소' 버튼을 찾을 수 없습니다.")
 
     def wait_for_delete_modal_to_disappear(self):
         try:

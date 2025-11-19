@@ -43,7 +43,7 @@ class AgentPage:
                 EC.presence_of_element_located(self.PAGE_HEADER)
             )
         except TimeoutException:
-            raise Exception("AI 에이전트 목록 페이지를 로드하지 못했거나, 페이지 헤더를 찾지 못했습니다.")
+            raise TimeoutException("AI 에이전트 목록 페이지를 로드하지 못했거나, 페이지 헤더를 찾지 못했습니다.")
 
     def get_all_agent_card_data(self):
         collected_indices = set()
@@ -124,7 +124,7 @@ class AgentPage:
 
             return AgentBuilderPage(self.driver)
         except (NoSuchElementException, StaleElementReferenceException, TimeoutException):
-            raise Exception(f"'{agent_title}' 에이전트의 '수정' 버튼을 클릭하지 못했습니다.")
+            raise TimeoutException(f"'{agent_title}' 에이전트의 '수정' 버튼을 찾거나 클릭할 수 없습니다.")
 
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
@@ -152,7 +152,7 @@ class AgentPage:
             return self
 
         except (NoSuchElementException, StaleElementReferenceException, TimeoutException) as e:
-            raise Exception(f"'{agent_title}' 에이전트의 '삭제' 프로세스를 완료하지 못했습니다.")
+            raise TimeoutException(f"'{agent_title}' 에이전트의 '삭제' 프로세스를 완료하지 못했습니다: {e}")
 
     def click_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
@@ -162,7 +162,7 @@ class AgentPage:
 
             return AgentChatPage(self.driver)
         except (NoSuchElementException, StaleElementReferenceException):
-            raise Exception(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
+            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
 
     def wait_for_and_get_error_snackbar_text(self, timeout=10):
         try:
@@ -177,7 +177,7 @@ class AgentPage:
             return snackbar.text
 
         except TimeoutException:
-            return ""
+            raise TimeoutException("에러 스낵바가 지정된 시간 내에 나타나지 않았습니다.")
 
     def search_agent(self, search_term):
         try:
@@ -188,22 +188,21 @@ class AgentPage:
             search_input.send_keys(search_term)
             time.sleep(1)  # 검색 결과가 반영될 시간 대기
         except TimeoutException:
-            raise Exception("에이전트 검색창을 찾을 수 없습니다.")
+            raise TimeoutException("에이전트 검색창을 찾을 수 없습니다.")
 
     def get_page_title(self):
         try:
-
             element = self.wait.until(EC.visibility_of_element_located(self.PAGE_TITLE))
             return element.text
         except TimeoutException:
-            return None
+            raise TimeoutException("페이지 제목을 찾을 수 없습니다.")
 
     def get_page_header(self):
         try:
             element = self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER))
             return element.text
         except TimeoutException:
-            return None
+            raise TimeoutException("페이지 헤더를 찾을 수 없습니다.")
 
     def get_my_agents_tab_text(self):
         try:
@@ -211,7 +210,7 @@ class AgentPage:
                 EC.visibility_of_element_located((By.CSS_SELECTOR, "a[href='/ai-helpy-chat/agent/mine']")))
             return element.text
         except TimeoutException:
-            return None
+            raise TimeoutException("'My Agents' 탭을 찾을 수 없습니다.")
 
     def get_create_tab_text(self):
         try:
@@ -219,11 +218,11 @@ class AgentPage:
                 EC.visibility_of_element_located((By.CSS_SELECTOR, "a[href='/ai-helpy-chat/agent/builder']")))
             return element.text
         except TimeoutException:
-            return None
+            raise TimeoutException("'Create' 탭을 찾을 수 없습니다.")
 
     def get_search_placeholder_text(self):
         try:
             element = self.wait.until(EC.visibility_of_element_located(self.SEARCH_INPUT))
             return element.get_attribute("placeholder")
         except TimeoutException:
-            return None
+            raise TimeoutException("검색창을 찾을 수 없습니다.")
