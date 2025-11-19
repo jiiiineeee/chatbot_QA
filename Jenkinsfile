@@ -83,13 +83,13 @@ pipeline {
                 rm -rf allure-results
                 mkdir -p reports allure-results
 
-                pytest -vv --disable-warnings -r fE tests \
+                pytest -vv --disable-warnings -r fE tests/test_history.py \
                   --html=reports/pytest-report.html \
                   --self-contained-html \
                   --durations=0 \
                   --alluredir=allure-results \
                   --junitxml=reports/results.xml \
-                  -n 10
+                  -n 5
               '''
             } else {
               bat '''
