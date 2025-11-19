@@ -34,7 +34,7 @@ def driver():
     else:
         # 로컬용 설정
         driver = webdriver.Chrome(options=options)
-
+    driver.set_window_size(1920, 1080)
     driver.implicitly_wait(5)
     login(driver)
     yield driver
