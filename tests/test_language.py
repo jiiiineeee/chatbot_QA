@@ -6,7 +6,7 @@ import json
 
 from src.pages.agent_page import AgentPage
 from src.pages.my_agent_page import MyAgentPage
-from src.utils.helpers import login, format_error, LanguageSwitcher
+from src.utils.helpers import format_error, LanguageSwitcher
 
 
 def TCID(num):
@@ -35,8 +35,6 @@ def _get_lang_pack(lang_code):
 )
 def test_lang_004_005_006_profile_modal_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
-
-    login(driver)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -73,8 +71,6 @@ def test_lang_004_005_006_profile_modal_ui(driver, tcid_num, lang_code):
 )
 def test_lang_010_011_012_agent_explorer_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
-
-    login(driver)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -126,8 +122,6 @@ def test_lang_010_011_012_agent_explorer_ui(driver, tcid_num, lang_code):
 def test_lang_013_014_015_my_agent_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
-    login(driver)
-
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
 
@@ -159,8 +153,6 @@ def test_lang_013_014_015_my_agent_ui(driver, tcid_num, lang_code):
 )
 def test_lang_019_020_021_agent_builder_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
-
-    login(driver)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
@@ -227,7 +219,6 @@ def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code, agent_fac
     tcid = TCID(tcid_num)
     agent_name = f"TC-016-018 Delete Test {int(time.time())}"
 
-    login(driver)
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
     agent_factory(agent_name)
@@ -271,7 +262,6 @@ def test_lang_016_017_018_delete_modal_ui(driver, tcid_num, lang_code, agent_fac
 def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
-    login(driver)
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
 
@@ -320,8 +310,6 @@ def test_lang_022_023_024_agent_builder_tools_ui(driver, tcid_num, lang_code):
 def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
 
-    login(driver)
-
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)
 
@@ -356,8 +344,6 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
 )
 def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
     tcid = TCID(tcid_num)
-
-    login(driver)
 
     switcher = LanguageSwitcher(driver)
     switcher.change_language(lang_code)

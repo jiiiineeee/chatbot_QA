@@ -4,7 +4,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 import platform
 
 import pytest
-from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
@@ -12,11 +11,10 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from src.pages.account_page import AccountPage
 from src.pages.login_page import LoginPage
-from src.utils.helpers import login, format_error
+from src.utils.helpers import format_error
 
 
 def go_to_account_page(driver):
-    login(driver)
     LoginPage(driver).wait_for_page_to_load()
     driver.get("https://accounts.elice.io/")
     return AccountPage(driver)

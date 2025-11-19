@@ -1,15 +1,12 @@
 import pytest
 import allure
 from src.pages.newchat_page import NewChatPage
-from src.utils.helpers import login
 from src.utils.helpers import format_error
 
 @allure.step("채팅 플로우 실행: 메뉴={menu_text}")
 def run_chat_flow(driver, menu_text: str, message: str):
     page = NewChatPage(driver)
-    with allure.step("로그인 수행"):
-        login(driver)
-        
+
     with allure.step(f"메뉴 클릭: {menu_text}"):
         page.click_plus_button()
         page.click_menu(menu_text)
@@ -22,9 +19,7 @@ def run_chat_flow(driver, menu_text: str, message: str):
 @allure.step("피드백 기본 세팅")
 def feedback_setting(driver):
     page = NewChatPage(driver)
-    with allure.step("로그인 수행"):
-        login(driver)
-    
+
     with allure.step("메시지 입력 및 전송"):
         page.enter_message("안녕")
         page.click_chat_submit()
@@ -73,7 +68,6 @@ def test_newchat_014_file_upload(driver):
     page = NewChatPage(driver)
     
     with allure.step("로그인 및 파일 업로드"):
-        login(driver)
         page.upload_file("TC양식예시.png")
     
     with allure.step("질문 입력 및 전송"):
@@ -95,7 +89,6 @@ def test_newchat_015_multi_file_upload(driver):
     page = NewChatPage(driver)
     
     with allure.step("로그인 및 다중 파일 업로드 시도"):
-        login(driver)
         page.multi_upload_files()
     
     with allure.step("다중 업로드 제한 텍스트 확인"):
@@ -113,7 +106,6 @@ def test_newchat_016_file_allow(driver):
     page = NewChatPage(driver)
     
     with allure.step("로그인 후 exe 파일 업로드 시도"):
-        login(driver)
         page.upload_file("파일_확장자_테스트용4.exe")
     
     with allure.step("미지원 확장자 안내 모달 텍스트 확인"):
@@ -283,7 +275,6 @@ def test_newchat_029_chat_edit(driver):
     page = NewChatPage(driver)
     
     with allure.step("로그인 및 기존 채팅 이력 확인/생성"):
-        login(driver)
         if not page.check_chat_history():
             page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
             
@@ -305,7 +296,6 @@ def test_newchat_029_01_chat_edit_cancel(driver):
     page = NewChatPage(driver)
     
     with allure.step("로그인 및 기존 채팅 이력 확인/생성"):
-        login(driver)
         if not page.check_chat_history():
             page = run_chat_flow(driver, "구글 검색", "펭수가 뭐야?")
     

@@ -32,7 +32,6 @@ class ChatHistoryPage:
 
     def load(self):
         self.driver.get(self.URL)
-        login(self.driver)
         try:
             self.wait.until(
                 EC.any_of(

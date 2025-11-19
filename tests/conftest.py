@@ -7,13 +7,16 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.chrome.service import Service as ChromeService
 from src.pages.my_agent_page import MyAgentPage
+from src.utils.helpers import login
 
-@pytest.fixture
+
+@pytest.fixture(scope="session")
 def driver():
     run_env = os.getenv("RUN_ENV", "local")  # local / jenkins
 
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1920,1080")
+    # options.add_argument("--headless=new")
     if run_env == "docker":
         options.binary_location = "/usr/bin/chromium"
     if run_env == "jenkins" or run_env == "docker":
@@ -32,6 +35,7 @@ def driver():
         driver = webdriver.Chrome(options=options)
 
     driver.implicitly_wait(5)
+    login(driver)
     yield driver
     driver.quit()
     

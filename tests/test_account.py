@@ -1,7 +1,6 @@
 import time
 import pytest
 from src.pages.account_page import AccountPage
-from src.utils.helpers import login
 from src.utils.helpers import format_error
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -11,7 +10,6 @@ from selenium.common.exceptions import TimeoutException
     
 # 계정관리 페이지 접근 함수
 def go_to_account_page(driver):
-    login(driver)
     page = AccountPage(driver)
     page.open_profile_menu()
     page.click_account()

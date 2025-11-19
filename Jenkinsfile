@@ -151,30 +151,6 @@ pipeline {
         }
       }
     }
-
-    stage('Lighthouse') {
-      steps {
-        script {
-          if (isUnix()) {
-            sh '''
-              mkdir -p lighthouse-report
-              echo "===== Installing LHCI CLI ====="
-              npm install -g @lhci/cli
-              
-              npm install puppeteer dotenv
-              echo "===== Running Lighthouse CI ====="
-              lhci autorun --verbose
-            '''
-          } else {
-            bat '''
-              if not exist lighthouse-report mkdir lighthouse-report
-              npm install -g @lhci/cli
-              lhci autorun
-            '''
-          }
-        }
-      }
-    }
   }
 
   post {

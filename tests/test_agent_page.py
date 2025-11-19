@@ -1,7 +1,7 @@
 import time
 import pytest
 from src.pages.agent_page import AgentPage
-from src.utils.helpers import login, format_error
+from src.utils.helpers import format_error
 
 
 def TCID(num):
@@ -10,7 +10,6 @@ def TCID(num):
 
 def test_agent_001_check_default_agents(driver):
     tcid = TCID(1)
-    login(driver)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -44,8 +43,6 @@ def test_agent_002_update_button_disabled(driver):
     tcid = TCID(2)
     agent_name = "네이티브 영어 번역 코치"
 
-    login(driver)
-
     agent_page = AgentPage(driver)
     agent_page.load()
 
@@ -60,8 +57,6 @@ def test_agent_002_update_button_disabled(driver):
 def test_agent_004_search_agent(driver):
     tcid = TCID(4)
     search_term = "엘리스 온보딩 챗봇"
-
-    login(driver)
 
     agent_page = AgentPage(driver)
     agent_page.load()
@@ -85,8 +80,6 @@ def test_agent_005_chat_room_ui(driver):
     tcid = TCID(5)
     agent_name = "네이티브 영어 번역 코치"
 
-    login(driver)
-
     agent_page = AgentPage(driver)
     agent_page.load()
 
@@ -109,8 +102,6 @@ def test_agent_010_delete_default_agent_fails(driver):
     tcid = TCID(4)
     agent_name_to_delete = "네이티브 영어 번역 코치"
     expected_error_message = "에이전트 삭제 도중 문제가 발생하였습니다."
-
-    login(driver)
 
     agent_page = AgentPage(driver)
     agent_page.load()
