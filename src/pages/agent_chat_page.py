@@ -25,7 +25,7 @@ class AgentChatPage:
         try:
             self.wait_10s.until(EC.visibility_of_element_located(self.CHAT_INPUT))
         except TimeoutException:
-            raise Exception("채팅 페이지로 이동하지 못했거나, 채팅 입력창을 찾지 못했습니다.")
+            raise TimeoutException("채팅 페이지로 이동하지 못했거나, 채팅 입력창을 찾지 못했습니다.")
 
     def is_agent_name_displayed(self):
         try:
@@ -65,7 +65,7 @@ class AgentChatPage:
             submit_el = self.wait_10s.until(EC.element_to_be_clickable(self.SUBMIT_BUTTON_ENABLED))
             submit_el.click()
         except TimeoutException:
-            raise Exception("채팅 입력창을 찾거나 전송 버튼이 활성화되지 않았습니다.")
+            raise TimeoutException("채팅 입력창을 찾거나 전송 버튼이 활성화되지 않았습니다.")
 
     def wait_for_status_message(self, status_locator, timeout=20):
         try:

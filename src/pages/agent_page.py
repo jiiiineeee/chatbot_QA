@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 
@@ -43,6 +44,8 @@ class AgentPage:
         if not base_url:
             raise ValueError("BASE_URL이 .env 파일에 설정되지 않았습니다.")
         self.url = f"{base_url}/ai-helpy-chat/agent"
+        logging.basicConfig(level=logging.INFO)
+
 
     def load(self):
         self.driver.get(self.url)
@@ -76,16 +79,20 @@ class AgentPage:
                     details['data-index'] = index_str
                     all_card_data.append(details)
                 except (NoSuchElementException, StaleElementReferenceException):
-                    pass
+                    continue
 
             try:
                 last_element_in_dom = current_wrappers[-1]
                 self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
-                time.sleep(1.0)
+                # 가상 스크롤로 새 아이템이 로드될 때까지 잠시 대기
+                time.sleep(0.5)
+
             except (IndexError, StaleElementReferenceException):
                 pass
 
             new_count = len(collected_indices)
+            logging.info(f"스크롤 다운: 현재까지 수집된 에이전트 수 = {new_count}")
+
             if new_count == last_count:
                 retries -= 1
             else:
@@ -120,11 +127,12 @@ class AgentPage:
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            menu_button = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='menu']")))
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", menu_button)
-            time.sleep(0.5)
+            actions = ActionChains(self.driver)
+            actions.move_to_element(card_link).perform()
 
-            self.driver.execute_script("arguments[0].click();", menu_button)
+            menu_button = self.wait.until(EC.element_to_be_clickable(self.CARD_MENU_BUTTON))
+            menu_button.click()
+
             popover_edit_button = self.wait.until(
                 EC.element_to_be_clickable(self.POPOVER_EDIT_BUTTON)
             )
@@ -137,11 +145,11 @@ class AgentPage:
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            menu_button = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "button[aria-label='menu']")))
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});",
-                                       menu_button)
-            time.sleep(0.5)
-            self.driver.execute_script("arguments[0].click();", menu_button)
+            actions = ActionChains(self.driver)
+            actions.move_to_element(card_link).perform()
+
+            menu_button = self.wait.until(EC.element_to_be_clickable(self.CARD_MENU_BUTTON))
+            menu_button.click()
 
             popover_delete_button = self.wait.until(
                 EC.element_to_be_clickable(self.POPOVER_DELETE_BUTTON)
@@ -189,12 +197,18 @@ class AgentPage:
 
     def search_agent(self, search_term):
         try:
-            search_input = WebDriverWait(self.driver, 10).until(
+            search_input = self.wait.until(
                 EC.visibility_of_element_located(self.SEARCH_INPUT)
             )
             search_input.clear()
             search_input.send_keys(search_term)
-            time.sleep(1)  # 검색 결과가 반영될 시간 대기
+
+            try:
+                first_card = self.short_wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
+                self.short_wait.until(EC.staleness_of(first_card))
+            except TimeoutException:
+                pass
+
         except TimeoutException:
             raise TimeoutException("에이전트 검색창을 찾을 수 없습니다.")
 

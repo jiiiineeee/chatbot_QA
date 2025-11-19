@@ -1,5 +1,3 @@
-import time
-import os
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -512,24 +510,6 @@ class AgentBuilderPage:
             return element.get_attribute("value")
         except TimeoutException:
             raise Exception("Name 입력 필드를 찾을 수 없어 값을 가져올 수 없습니다.")
-
-    def get_preview_name(self):
-        try:
-            element = self.wait_10s.until(
-                EC.visibility_of_element_located(self.PREVIEW_NAME)
-            )
-            return element.text
-        except TimeoutException:
-            raise TimeoutException("미리보기에서 에이전트 이름을 찾을 수 없습니다.")
-
-    def get_preview_description(self):
-        try:
-            element = self.wait_10s.until(
-                EC.visibility_of_element_located(self.PREVIEW_DESCRIPTION)
-            )
-            return element.text
-        except TimeoutException:
-            raise TimeoutException("미리보기에서 에이전트 설명을 찾을 수 없습니다.")
 
     def _get_toggle_label_text_by_value(self, value_name):
         try:

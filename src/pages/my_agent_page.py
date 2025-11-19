@@ -1,7 +1,8 @@
+import logging
+import os
 import time
 from dotenv import load_dotenv
 
-from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -41,6 +42,7 @@ class MyAgentPage:
         if not base_url:
             raise ValueError("BASE_URL이 .env 파일에 설정되지 않았습니다.")
         self.url = f"{base_url}/ai-helpy-chat/agent/mine"
+        logging.basicConfig(level=logging.INFO)
 
     def load(self):
         self.driver.get(self.url)
@@ -48,7 +50,13 @@ class MyAgentPage:
             self.wait.until(EC.presence_of_element_located(self.PAGE_HEADER))
             self.wait.until(EC.presence_of_element_located(self.CREATE_AGENT_BUTTON))
         except TimeoutException:
-            raise Exception("MyAgentPage를 로드하지 못했거나, 페이지 헤더, Create 버튼을 찾지 못했습니다.")
+            raise TimeoutException("MyAgentPage를 로드하지 못했거나, 페이지 헤더 또는 Create 버튼을 찾지 못했습니다.")
+
+    def wait_for_header_text_to_be(self, text):
+        try:
+            self.wait.until(EC.text_to_be_present_in_element(self.PAGE_HEADER, text))
+        except TimeoutException:
+            raise TimeoutException(f"MyAgentPage의 헤더가 '{text}'(으)로 변경되지 않았습니다.")
 
     def is_header_displayed(self):
         try:
@@ -86,7 +94,7 @@ class MyAgentPage:
             return agent_builder_page
         except TimeoutException:
             current_url = self.driver.current_url
-            raise Exception(f"Create Agent 버튼 클릭 실패 또는 페이지 로드 타임아웃. 현재 URL: {current_url}")
+            raise TimeoutException(f"Create Agent 버튼 클릭 실패 또는 페이지 로드 타임아웃. 현재 URL: {current_url}")
 
     def get_all_my_agent_card_data(self):
         collected_indices = set()
@@ -113,11 +121,16 @@ class MyAgentPage:
                 except NoSuchElementException:
                     pass
 
-            last_element_in_dom = current_wrappers[-1]
-            self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
-            time.sleep(1.0)
+            try:
+                last_element_in_dom = current_wrappers[-1]
+                self.driver.execute_script("arguments[0].scrollIntoView();", last_element_in_dom)
+                time.sleep(0.5)
+            except IndexError:
+                pass
 
             new_count = len(collected_indices)
+            logging.info(f"스크롤 다운: 현재까지 수집된 에이전트 수 = {new_count}")
+
             if new_count == last_count:
                 retries -= 1
             else:
@@ -155,7 +168,7 @@ class MyAgentPage:
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            edit_button = self.wait.until(EC.presence_of_element_located(self.CARD_EDIT_BUTTON))
+            edit_button = card_link.find_element(*self.CARD_EDIT_BUTTON)
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", edit_button)
             self.wait.until(EC.element_to_be_clickable(edit_button)).click()
             agent_builder_page = AgentBuilderPage(self.driver)
@@ -167,7 +180,7 @@ class MyAgentPage:
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
         try:
-            delete_button = self.wait.until(EC.presence_of_element_located(self.CARD_DELETE_BUTTON))
+            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
             self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
             self.wait.until(EC.element_to_be_clickable(delete_button)).click()
         except (NoSuchElementException, TimeoutException):
