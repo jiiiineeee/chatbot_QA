@@ -1,7 +1,8 @@
 from selenium.webdriver.common.by import By
-from selenium.common.exceptions import StaleElementReferenceException
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from src.pages.base_page import BasePage
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
 class AgentChatPage(BasePage):
@@ -41,7 +42,13 @@ class AgentChatPage(BasePage):
         self.click(self.SUBMIT_BUTTON_ENABLED, "전송 버튼")
 
     def wait_for_status_message(self, status_locator, timeout=20):
-        self.wait_visible(status_locator, "상태 메시지", timeout=timeout)
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                EC.visibility_of_element_located(status_locator)
+            )
+            return True
+        except TimeoutException:
+            raise TimeoutException(f"상태 메시지({status_locator})가 지정된 시간({timeout}s) 내에 표시되지 않았습니다.")
 
     def wait_for_final_response(self, initial_count, timeout=60):
         try:

@@ -120,6 +120,8 @@ def test_my_agent_008_create_button_and_modal(driver):
     agent_builder_page.trigger_blur()
     agent_builder_page.wait_for_create_button_to_be_enabled()
 
+    time.sleep(3) # 활성화 될 때 까지 sleep
+
     assert agent_builder_page.is_create_button_enabled(), \
         format_error(tcid, "필수 항목(Name, Rules) 입력 후에도 '만들기' 버튼이 비활성화됨",
                      "버튼이 활성화(enabled) 상태", "비활성화(disabled) 상태")

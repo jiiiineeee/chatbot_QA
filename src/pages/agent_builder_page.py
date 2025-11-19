@@ -1,4 +1,7 @@
+from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from src.pages.base_page import BasePage
 
 
@@ -89,29 +92,39 @@ class AgentBuilderPage(BasePage):
     def is_update_button_displayed(self):
         return self.wait_visible(self.UPDATE_BUTTON, "업데이트 버튼").is_displayed()
 
+    def _click_toggle_by_locator(self, locator, desc):
+        try:
+            input_element = self.find(locator, desc)
+            element_to_click = input_element.find_element(By.XPATH, "./..")
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element_to_click)
+            WebDriverWait(self.driver, 1).until(EC.visibility_of(element_to_click))
+            self.driver.execute_script("arguments[0].click();", element_to_click)
+        except Exception as e:
+            self.handle_exception(e, f"토글 کلิก: {desc}")
+
     def _is_toggle_selected(self, locator):
         return self.find(locator, "토글").is_selected()
 
     def click_web_search_toggle(self):
-        self.js_click(self.WEB_SEARCH_TOGGLE, "웹 검색 토글")
+        self._click_toggle_by_locator(self.WEB_SEARCH_TOGGLE, "웹 검색 토글")
 
     def is_web_search_toggle_selected(self):
         return self._is_toggle_selected(self.WEB_SEARCH_TOGGLE)
 
     def click_web_browsing_toggle(self):
-        self.js_click(self.WEB_BROWSING_TOGGLE, "웹 브라우징 토글")
+        self._click_toggle_by_locator(self.WEB_BROWSING_TOGGLE, "웹 브라우징 토글")
 
     def is_web_browsing_toggle_selected(self):
         return self._is_toggle_selected(self.WEB_BROWSING_TOGGLE)
 
     def click_image_generation_toggle(self):
-        self.js_click(self.IMAGE_GENERATION_TOGGLE, "이미지 생성 토글")
+        self._click_toggle_by_locator(self.IMAGE_GENERATION_TOGGLE, "이미지 생성 토글")
 
     def is_image_generation_toggle_selected(self):
         return self._is_toggle_selected(self.IMAGE_GENERATION_TOGGLE)
 
     def click_code_execution_toggle(self):
-        self.js_click(self.CODE_EXECUTION_TOGGLE, "코드 실행 토글")
+        self._click_toggle_by_locator(self.CODE_EXECUTION_TOGGLE, "코드 실행 토글")
 
     def is_code_execution_toggle_selected(self):
         return self._is_toggle_selected(self.CODE_EXECUTION_TOGGLE)
@@ -126,7 +139,11 @@ class AgentBuilderPage(BasePage):
         self.send_keys(self.RULES_TEXTAREA, rules_text, "규칙 입력")
 
     def is_create_button_enabled(self):
-        return self.find(self.CREATE_BUTTON, "만들기 버튼").is_enabled()
+        try:
+            element = self.wait.until(EC.presence_of_element_located(self.CREATE_BUTTON))
+            return element.is_enabled()
+        except TimeoutException:
+            raise TimeoutException("'만들기' 버튼을 찾을 수 없어 활성화 상태를 확인할 수 없습니다.")
 
     def is_update_button_disabled(self):
         return self.find(self.UPDATE_BUTTON, "업데이트 버튼").get_attribute("disabled") is not None
@@ -164,8 +181,15 @@ class AgentBuilderPage(BasePage):
         return self.wait_visible(locator, f"시작 대화 입력창 (인덱스 {index})")
 
     def enter_conversation_starter(self, index, text_to_enter):
-        locator = (By.NAME, f"conversationStarters.{index}.value")
-        self.send_keys(locator, text_to_enter, f"시작 대화 입력 (인덱스 {index})")
+        try:
+            element = self.get_starter_input_element_by_index(index)
+            if element:
+                element.clear()
+                element.send_keys(text_to_enter)
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise Exception(f"'conversationStarters.{index}.value' 입력창을 찾을 수 없습니다.")
 
     def click_delete_starter_button(self, index):
         button_locator = (
@@ -214,9 +238,24 @@ class AgentBuilderPage(BasePage):
             self.driver.save_screenshot(f"upload_failure_{filename}.png")
             raise
 
+    def _scroll_to_and_check_visibility(self, locator):
+        try:
+            element = self.wait.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+            self.wait.until(EC.visibility_of(element))
+            return True
+        except TimeoutException:
+            raise TimeoutException(f"요소를 찾거나 화면에 표시할 수 없습니다: {locator}")
+
     def get_conversation_starter_element(self, index):
-        locator = (By.NAME, f"conversationStarters.{index}.value")
-        return self.wait_visible(locator, f"시작 대화 요소 (인덱스 {index})")
+        try:
+            locator = (By.NAME, f"conversationStarters.{index}.value")
+            if self._scroll_to_and_check_visibility(locator):
+                return self.wait.until(EC.visibility_of_element_located(locator))
+            else:
+                raise TimeoutException
+        except TimeoutException:
+            raise TimeoutException(f"시작 대화 입력창(index: {index})을 찾을 수 없습니다.")
 
     def get_preview_name(self):
         return self.wait_visible(self.PREVIEW_NAME, "미리보기 이름").text

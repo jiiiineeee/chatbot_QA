@@ -49,7 +49,6 @@ class MyAgentPage(BasePage):
         self.wait_visible(self.CREATE_AGENT_BUTTON, "에이전트 만들기 버튼")
 
     def wait_for_header_text_to_be(self, text):
-        from selenium.webdriver.support import expected_conditions as EC
         try:
             self.wait.until(EC.text_to_be_present_in_element(self.PAGE_HEADER, text))
         except Exception as e:
@@ -69,7 +68,6 @@ class MyAgentPage(BasePage):
 
     def click_create_agent_button(self):
         self.click(self.CREATE_AGENT_BUTTON, "에이전트 만들기 버튼")
-        from selenium.webdriver.support import expected_conditions as EC
         try:
             self.wait.until(EC.url_contains("/builder"))
         except Exception as e:
@@ -154,23 +152,33 @@ class MyAgentPage(BasePage):
 
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
-        edit_button_locator = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='pen']")
-        edit_button = card_link.find_element(*edit_button_locator)
-        self.scroll_and_js_click(edit_button, f"'{agent_title}' 에이전트 수정 버튼")
-        agent_builder_page = AgentBuilderPage(self.driver)
-        agent_builder_page.wait_for_form_to_load()
-        return agent_builder_page
+        try:
+            edit_button = card_link.find_element(*self.CARD_EDIT_BUTTON)
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", edit_button)
+            self.wait.until(EC.element_to_be_clickable(edit_button)).click()
+            agent_builder_page = AgentBuilderPage(self.driver)
+            agent_builder_page.wait_for_form_to_load()
+            return agent_builder_page
+        except Exception as e:
+            self.handle_exception(e, f"'{agent_title}' 에이전트 수정")
 
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
-        delete_button_locator = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='trash']")
-        delete_button = card_link.find_element(*delete_button_locator)
-        self.scroll_and_js_click(delete_button, f"'{agent_title}' 에이전트 삭제 버튼")
+        try:
+            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
+            self.wait.until(EC.element_to_be_clickable(delete_button)).click()
+        except Exception as e:
+            self.handle_exception(e, f"'{agent_title}' 에이전트 삭제")
 
     def click_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
-        self.scroll_and_js_click(card_link, f"'{agent_title}' 에이전트")
-        return AgentChatPage(self.driver)
+        try:
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", card_link)
+            self.wait.until(EC.element_to_be_clickable(card_link)).click()
+            return AgentChatPage(self.driver)
+        except Exception as e:
+            self.handle_exception(e, f"'{agent_title}' 에이전트 클릭")
 
     def click_delete_modal_delete_button(self):
         self.click(self.DELETE_MODAL_DELETE_BUTTON, "삭제 모달의 삭제 버튼")
@@ -179,9 +187,9 @@ class MyAgentPage(BasePage):
         self.click(self.DELETE_MODAL_CANCEL_BUTTON, "삭제 모달의 취소 버튼")
 
     def wait_for_delete_modal_to_disappear(self):
-        from selenium.webdriver.support import expected_conditions as EC
         try:
             self.wait.until(EC.invisibility_of_element_located(self.DELETE_MODAL_CONTAINER))
+            return True
         except Exception as e:
             self.handle_exception(e, "삭제 모달 사라짐 대기")
 

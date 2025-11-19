@@ -101,9 +101,9 @@ class AgentPage(BasePage):
         }
         try:
             card_link_element = card_wrapper_element.find_element(*self.CARD_ROOT_LINK)
-            details['title'] = self.find(self.CARD_TITLE, "카드 제목", card_link_element).text
-            details['description'] = self.find(self.CARD_DESCRIPTION, "카드 설명", card_link_element).text
-            details['author'] = self.find(self.CARD_AUTHOR, "카드 작성자", card_link_element).text
+            details['title'] = card_link_element.find_element(*self.CARD_TITLE).text
+            details['description'] = card_link_element.find_element(*self.CARD_DESCRIPTION).text
+            details['author'] = card_link_element.find_element(*self.CARD_AUTHOR).text
             details['href'] = card_link_element.get_attribute('href')
         except (NoSuchElementException, StaleElementReferenceException):
             pass
