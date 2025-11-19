@@ -112,7 +112,7 @@ pipeline {
                   --durations=0 \
                   --alluredir=allure-results \
                   --junitxml=reports/results-main.xml \
-                  -n 10 || true
+                  -n 5 || true
 
                 pytest -vv --disable-warnings -r fE tests/test_language.py \
                   --html=reports/pytest-report-lang.html \
@@ -120,7 +120,7 @@ pipeline {
                   --durations=0 \
                   --alluredir=allure-results \
                   --junitxml=reports/results-lang.xml \
-                  -n 10
+                  -n 5
               '''
             } else {
               bat '''
@@ -145,7 +145,7 @@ pipeline {
                   --durations=0 ^
                   --alluredir=allure-results ^
                   --junitxml=reports\\results-main.xml ^
-                  -n 10
+                  -n 5
 
                 pytest -vv --disable-warnings -r fE tests/test_language.py ^
                   --html=reports\\pytest-report-lang.html ^
@@ -153,7 +153,7 @@ pipeline {
                   --durations=0 ^
                   --alluredir=allure-results ^
                   --junitxml=reports\\results-lang.xml ^
-                  -n 10
+                  -n 5
               '''
             }
           }
