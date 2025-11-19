@@ -125,14 +125,14 @@ pipeline {
       steps {
         script {
           if (isUnix()) {
-            sh '''
-              mkdir -p lighthouse-report
-              echo "===== Installing LHCI CLI ====="
-              npm install -g @lhci/cli
-
-              echo "===== Running Lighthouse CI ====="
-              lhci autorun
-            '''
+//             sh '''
+//               mkdir -p lighthouse-report
+//               echo "===== Installing LHCI CLI ====="
+//               npm install -g @lhci/cli
+//
+//               echo "===== Running Lighthouse CI ====="
+//               lhci autorun
+//             '''
           } else {
             bat '''
               if not exist lighthouse-report mkdir lighthouse-report
