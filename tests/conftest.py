@@ -17,6 +17,8 @@ def driver():
         # Jenkins 컨테이너용 설정
         options.add_argument("--headless=new")
         options.add_argument("--no-sandbox")
+        options.add_argument("--lang=ko_KR")
+        options.add_argument("--font-render-hinting=none")
         options.add_argument("--disable-dev-shm-usage")
 
         service = ChromeService(executable_path="/usr/bin/chromedriver")
