@@ -5,6 +5,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import StaleElementReferenceException
 from src.utils.helpers import scroll_and_js_click
+from selenium.common.exceptions import TimeoutException, NoSuchElementException,ElementNotInteractableException
 
 class NewChatPage:
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
@@ -14,10 +15,7 @@ class NewChatPage:
     MODAL_TEXT = (By.CSS_SELECTOR, "[data-title]")
     PLUS_SVG = (By.CSS_SELECTOR, "button.MuiIconButton-root svg[data-icon='plus']")
     PLUS_BUTTON = By.XPATH, "./ancestor::button[1]"
-    SCROLL_DOWN_BUTTON = (
-    By.XPATH,
-    "//button[.//*[local-name()='svg' and (contains(@class,'arrow') or contains(@class,'chevron'))]]"
-)
+    SCROLL_DOWN_BUTTON = (By.XPATH,"//button[.//*[local-name()='svg' and (contains(@class,'arrow') or contains(@class,'chevron'))]]")
     
     IMG_TEXT_CHECK = By.XPATH, "//p[@id='step-Advanced Image Generation']"
     IMG_CHECK = By.CSS_SELECTOR, "img.cursor-pointer.inline-image"
@@ -149,9 +147,12 @@ class NewChatPage:
             EC.presence_of_element_located(self.QUIZ_CREATE)
         )
             return True
-        except Exception:
-            raise Exception("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
-        
+        except TimeoutException:
+            raise TimeoutException("[create_quiz_response] 제한 시간 내에 요소를 찾지 못했습니다.")
+        except NoSuchElementException:
+            raise NoSuchElementException("[create_quiz_response] 요소가 존재하지 않습니다.")
+        except Exception as e:
+            raise Exception(f"[create_quiz_response] 정의되지 않은 예외 발생: {type(e).__name__} - {e}")
     # ✅PPT생성
            
     def create_ppt_response(self, timeout: int = 60):
@@ -171,10 +172,14 @@ class NewChatPage:
             )
         )
             return answer.text
-
-        except Exception:
-            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.")
-            
+        except TimeoutException:
+            raise TimeoutException("[create_ppt_response] 제한 시간 내에 버튼 또는 응답 텍스트를 찾지 못했습니다.")
+        except ElementNotInteractableException:
+            raise ElementNotInteractableException("[create_ppt_response] PPT 생성 버튼을 클릭할 수 없습니다.")
+        except NoSuchElementException:
+            raise NoSuchElementException("[create_ppt_response] PPT 생성 요소 또는 응답 텍스트가 존재하지 않습니다.")
+        except Exception as e:
+            raise Exception(f"[create_ppt_response] 정의되지 않은 예외 발생: {type(e).__name__} - {e}")         
     # ✅파일 업로드
     
     def upload_file(self,filename):

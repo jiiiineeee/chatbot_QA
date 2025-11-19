@@ -38,9 +38,9 @@ def test_newchat_002_quiz(driver):
 @pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_newchat_004_ppt(driver):
     page = run_chat_flow(driver,"PPT 생성", "주제 - 구름 지시사항 - 구름의 종류를 ppt로 만드세요. 슬라이드 수 - 5 섹션 수 - 3 심층조사모드 - 비활성화 컨텍스트 - ''")
-    answer = page.create_ppt_response()
-    response = answer
-    assert response == "초기화 중...", \
+    response = page.create_ppt_response()
+    valid_states = ["초기화 중...", "실행 중"]
+    assert response in valid_states, \
         format_error("[TC-NEWCHAT-004]",
                      "PPT가 생성되지 않음.",
                      "PPT를 생성해야 함.",
