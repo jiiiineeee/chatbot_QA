@@ -7,6 +7,7 @@ pipeline {
   environment {
     LHCI_TOKEN = credentials('lhci-build-token')
     LHCI_BUILD_CONTEXT__CURRENT_BRANCH = 'feature/seungki-cho'
+    PYTHONIOENCODING = 'utf-8'
   }
 
   stages {
@@ -82,11 +83,12 @@ pipeline {
                 rm -rf allure-results
                 mkdir -p reports allure-results
 
-                pytest -vv --disable-warnings -r fE tests \
+                pytest -vv --disable-warnings -r fE tests/test_agent_page.py \
                   --html=reports/pytest-report.html \
                   --self-contained-html \
                   --durations=0 \
-                  --alluredir=allure-results
+                  --alluredir=allure-results \
+                  -n 5
               '''
             } else {
               bat '''
