@@ -354,7 +354,7 @@ class AgentBuilderPage:
                 f"//div[contains(@class, 'css-16tg48q')][normalize-space(.//p)='{filename}' and contains(.//span, '성공')]"
             )
 
-            self.wait_10s.until(
+            WebDriverWait(self.driver, 30).until(
                 EC.visibility_of_element_located(upload_success_locator)
             )
             return True

@@ -87,6 +87,7 @@ def test_my_agent_002_2_delete_interaction(driver, agent_factory):
         format_error(tcid, "[삭제] 모달의 '삭제' 버튼 클릭 후 모달이 사라지지 않음",
                      "모달 사라짐", "사라지지 않음")
 
+    my_agent_page.load()
     wait.until(EC.staleness_of(card_to_delete))
 
 

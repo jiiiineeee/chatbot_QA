@@ -74,13 +74,16 @@ class LanguageSwitcher:
         except TimeoutException:
             raise TimeoutException("프로필 모달을 열 수 없습니다.")
 
-    def change_language(self, lang_code):
+    def change_language(self, lang_code, sleep=1):
         if lang_code not in self.LANG_OPTIONS:
             supported_langs = ", ".join(self.LANG_OPTIONS.keys())
             raise ValueError(f"'{lang_code}'는 지원되지 않는 언어 코드입니다. ({supported_langs})")
 
         try:
             self.open_profile_modal()
+
+            time.sleep(sleep) # 모달 변경 오류로 time sleep
+
             try:
                 self.wait.until(EC.element_to_be_clickable(self.LANGUAGE_MENU_ITEM)).click()
             except ElementClickInterceptedException:
