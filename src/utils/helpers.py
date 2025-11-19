@@ -25,6 +25,7 @@ def login(driver):
     # 언어를 한국어로 초기화
     switcher = LanguageSwitcher(driver)
     switcher.change_language("ko")
+    time.sleep(1)
     
 def format_error(tcid: str, message: str, expected, actual):
     return f"{tcid} | {message} | 예상: {expected}, 결과: {actual}"
@@ -84,7 +85,6 @@ class LanguageSwitcher:
             self.wait.until(EC.element_to_be_clickable(lang_button_locator)).click()
 
             self.wait.until(EC.visibility_of_element_located(self.PROFILE_IMG))
-
         except TimeoutException:
             raise Exception(f"언어 변경({lang_code}) 중 프로필, 언어 설정, 또는 '{lang_code}' 버튼을 찾지 못했습니다.")
 
