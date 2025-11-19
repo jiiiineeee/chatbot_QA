@@ -105,16 +105,16 @@ pipeline {
                 rm -rf allure-results
                 mkdir -p reports allure-results
 
-                pytest -vv --disable-warnings -r fE tests \
+                pytest --disable-warnings -r fE tests \
                   --ignore=tests/test_language.py \
                   --html=reports/pytest-report-main.html \
                   --self-contained-html \
                   --durations=0 \
                   --alluredir=allure-results \
                   --junitxml=reports/results-main.xml \
-                  -n 5 || true
+                  -n 10 || true
 
-                pytest -vv --disable-warnings -r fE tests/test_language.py \
+                pytest --disable-warnings -r fE tests/test_language.py \
                   --html=reports/pytest-report-lang.html \
                   --self-contained-html \
                   --durations=0 \
