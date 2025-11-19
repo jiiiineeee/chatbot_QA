@@ -224,7 +224,11 @@ def test_history_010_search_by_keyword(driver, created_history):
     page.click_search_sidebar()
     search_input = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
     search_input.send_keys("TEST")
+    results = page.wait.until(
+        EC.presence_of_all_elements_located((By.CSS_SELECTOR, "a[data-index]"))
+    )
 
+    assert len(results) > 0, "[TC-HISTORY-010] 검색 결과가 없습니다."
 
 # TC-HISTORY-011 검색 초기화
 def test_history_011_search_clear_shows_all(driver, created_history):
