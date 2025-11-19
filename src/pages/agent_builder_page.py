@@ -36,7 +36,7 @@ class AgentBuilderPage:
     IMAGE_GENERATION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='image_generation']")
     CODE_EXECUTION_TOGGLE = (By.CSS_SELECTOR, "input[name='toolIds'][value='code_execution']")
 
-    MODAL_TITLE = (By.XPATH, "//h2[text()='공개 설정']")
+    MODAL_TITLE = (By.CSS_SELECTOR, "h2.MuiDialogTitle-root")
     MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, "button[form='publish-setting-form']")
     MODAL_CANCEL_BUTTON = (By.XPATH, "//div[contains(@class, 'MuiDialogActions-root')]//button[text()='취소']")
 
@@ -50,6 +50,7 @@ class AgentBuilderPage:
 
     PREVIEW_TITLE_TEXT = (By.CSS_SELECTOR, "div.css-16ypwk4 p.css-hfhr95")
     PREVIEW_CHAT_INPUT = (By.XPATH, "//div[contains(@class, 'ekpvx900')]//form//textarea[@name='input']")
+    SUCCESS_TOAST_MESSAGE = (By.XPATH, "//div[contains(@class, 'notistack-MuiContent-success')]")
 
     def __init__(self, driver):
         self.driver = driver
