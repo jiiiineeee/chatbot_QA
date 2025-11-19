@@ -111,8 +111,7 @@ pipeline {
                   --self-contained-html \
                   --durations=0 \
                   --alluredir=allure-results \
-                  --junitxml=reports/results-main.xml \
-                  -n 10 || true
+                  --junitxml=reports/results-main.xml || true
 
                 pytest --disable-warnings -r fE tests/test_language.py \
                   --html=reports/pytest-report-lang.html \
