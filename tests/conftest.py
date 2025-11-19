@@ -10,6 +10,8 @@ from src.pages.my_agent_page import MyAgentPage
 def driver():
     run_env = os.getenv("RUN_ENV", "local")  # local / jenkins
 
+    print(f"[DEBUG] 현재 감지된 실행 환경(run_env): {run_env}")
+
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1920,1080")
 
