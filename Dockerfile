@@ -18,7 +18,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
-COPY run_tests.sh /app/run_tests.sh
-RUN chmod +x /app/run_tests.sh
+COPY run_tests.sh /usr/local/bin/run_tests.sh
+RUN chmod +x /usr/local/bin/run_tests.sh
 
-CMD ["/app/run_tests.sh"]
+CMD ["/usr/local/bin/run_tests.sh"]

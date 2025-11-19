@@ -7,10 +7,10 @@ services:
     volumes:
       - ./:/app
     environment:
-      - RUN_ENV=local
+      - RUN_ENV=docker  
       - WORKERS=${WORKERS:-auto}
     shm_size: '2gb'
-
+    privileged: true
   report-viewer:
     image: python:3.11-slim
     container_name: teto-report-viewer
