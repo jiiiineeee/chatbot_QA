@@ -328,6 +328,7 @@ def test_lang_025_026_027_agent_builder_chat_ui(driver, tcid_num, lang_code):
     lang_pack = _get_lang_pack(lang_code)
 
     my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
     agent_builder_page = my_agent_page.click_create_agent_button()
 
     agent_builder_page.click_chat_tab()
