@@ -3,10 +3,11 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import StaleElementReferenceException
+from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
+from src.pages.base_page import BasePage
 from src.utils.helpers import scroll_and_js_click
 
-class NewChatPage:
+class NewChatPage(BasePage):
     FILE_INPUT = (By.CSS_SELECTOR, "input[type='file']")
     MESSAGE_INPUT = (By.CSS_SELECTOR, '#message-composer textarea:not([aria-hidden])')
     CHAT_SUBMIT_BUTTON = (By.ID, "chat-submit")
@@ -54,7 +55,7 @@ class NewChatPage:
     FEEDBACK_CONTENT = (By.CSS_SELECTOR, 'textarea[placeholder="Your feedback..."]')
     
     def __init__(self, driver):
-        self.driver = driver
+        super().__init__(driver)
         self.wait = WebDriverWait(driver, 10)
         # 항상 루트 기준으로 파일 경로를 계산하도록 안전하게 작성
         self.base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,20 +71,15 @@ class NewChatPage:
             btn = btn.find_element(*self.PLUS_BUTTON)
             btn.click()
 
-        except Exception:
-            return False
+        except TimeoutException:
+            raise TimeoutException("제한시간 내에 버튼을 찾지 못했습니다.")
         
     def click_menu(self, menu):
         xpath = f"//span[text()='{menu}']/ancestor::div[1]"
-        WebDriverWait(self.driver, 60).until(
-            EC.element_to_be_clickable((By.XPATH, xpath))
-        ).click()
+        self.click((By.XPATH, xpath),"질문 메뉴 클릭")
         
     def enter_message(self,text):
-        message_input = self.wait.until(
-        EC.element_to_be_clickable(self.MESSAGE_INPUT))
-        message_input.click()
-        message_input.send_keys(text)
+        self.send_keys(self.MESSAGE_INPUT, text, "메시지 입력")
         
     def click_chat_submit(self):
         button = self.wait.until(EC.element_to_be_clickable(self.CHAT_SUBMIT_BUTTON))
@@ -96,8 +92,8 @@ class NewChatPage:
             ).text.strip()
             return modal_text
         
-        except Exception:
-            return False
+        except TimeoutException:
+            raise TimeoutException("제한시간 내에 modal이 뜨지 않았습니다.")
         
     def wait_for_response(self, timeout: int = 150):
         try:
@@ -115,8 +111,8 @@ class NewChatPage:
             # 마지막 ANSWER에 텍스트가 생길 때까지 대기
             answer = WebDriverWait(self.driver, timeout).until(last_answer_has_text)
             return answer
-        except Exception:
-            raise False
+        except TimeoutException:
+            raise TimeoutException("제한시간 내에 텍스트를 찾지 못했습니다.")
         
     def scroll_down_if_exist(self):
         # 화면에 스크롤 버튼이 있으면 클릭해서 아래로 내림
@@ -130,7 +126,7 @@ class NewChatPage:
             self.wait.until_not(
                 EC.presence_of_element_located(self.SCROLL_DOWN_BUTTON)
             )
-        except Exception:
+        except TimeoutException:
             return False
         
     # ✅퀴즈생성
@@ -149,8 +145,8 @@ class NewChatPage:
             EC.presence_of_element_located(self.QUIZ_CREATE)
         )
             return True
-        except Exception:
-            raise Exception("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
+        except TimeoutException:
+            raise TimeoutException("제한시간 내에 퀴즈 생성 완료 요소를 찾지 못했습니다.")
         
     # ✅PPT생성
            
@@ -172,8 +168,8 @@ class NewChatPage:
         )
             return answer.text
 
-        except Exception:
-            raise Exception("제한시간 내에 텍스트를 찾지 못했습니다.")
+        except TimeoutException:
+            raise TimeoutException("제한시간 내에 텍스트를 찾지 못했습니다.")
             
     # ✅파일 업로드
     
@@ -192,7 +188,7 @@ class NewChatPage:
 
             except StaleElementReferenceException:
                 if attempt == 2:
-                    raise Exception("파일 업로드 실패: stale element 3회 발생")
+                    raise StaleElementReferenceException("파일 업로드 실패: stale element 3회 발생")
         
     def multi_upload_files(self):
         # 업로드할 파일 목록
@@ -221,14 +217,11 @@ class NewChatPage:
         # 최대 3번까지 재시도
         for attempt in range(3):
             try:
-                file_input = self.wait.until(
-                    EC.element_to_be_clickable(self.FILE_INPUT)
-                )
-                file_input.send_keys(files_str)
+                self.send_keys(self.FILE_INPUT, files_str, "file list")
                 return True
             except StaleElementReferenceException:
                 if attempt == 2:
-                    raise Exception("파일 멀티 업로드 실패: stale element 3회 발생")
+                    raise StaleElementReferenceException("파일 멀티 업로드 실패: stale element 3회 발생")
         
     # ✅이미지 생성
         
@@ -338,9 +331,7 @@ class NewChatPage:
         
     def feedback_text_submit(self,text):
         try: 
-            feedback_textarea = self.wait.until(EC.visibility_of_element_located(self.FEEDBACK_CONTENT))
-            feedback_textarea.clear()
-            feedback_textarea.send_keys(text)
+            self.send_keys(self.FEEDBACK_CONTENT, text, "피드백 입력")
             
             self.wait.until(
                 EC.element_to_be_clickable(self.SUBMIT_FEEDBACK_BUTTON)
@@ -356,7 +347,7 @@ class NewChatPage:
                 EC.visibility_of_element_located(self.FEEDBACK_CONTENT)
             )
             
-            # 3) "초기값 로딩"이 끝났다고 볼 수 있는 조건까지 기다리기
+            # "초기값 로딩"이 끝났다고 볼 수 있는 조건까지 기다리기
             #     - 예: 값이 빈 문자열이 아닐 때까지
             WebDriverWait(self.driver, timeout).until(
             lambda d: feedback_textarea.get_attribute("value") is not None
@@ -417,9 +408,7 @@ class NewChatPage:
         
     def edit_question(self):
         try:
-            edit_textarea = self.wait.until(EC.visibility_of_element_located(self.EDIT_QUESTION))
-            edit_textarea.clear()
-            edit_textarea.send_keys("MBTI가 유행하게 된 이유 설명해줘")
+            self.send_keys(self.EDIT_QUESTION, "MBTI가 유행하게 된 이유 설명해줘", "수정된 질문 입력")
             
             self.wait.until(EC.visibility_of_element_located(self.EDIT_CONFIRM_BUTTON)).click()
             return True
@@ -428,9 +417,7 @@ class NewChatPage:
         
     def edit_cancle_question(self):
         try:
-            edit_textarea = self.wait.until(EC.visibility_of_element_located(self.EDIT_QUESTION))
-            edit_textarea.clear()
-            edit_textarea.send_keys("MBTI가 유행하게 된 이유 설명해줘")
+            self.send_keys(self.EDIT_QUESTION, "MBTI가 유행하게 된 이유 설명해줘", "수정된 질문 입력")
             
             self.wait.until(EC.visibility_of_element_located(self.EDIT_CANCLE_BUTTON)).click()
             return self.question_text()
