@@ -1,3 +1,5 @@
+import os
+from dotenv import load_dotenv
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -5,8 +7,6 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 
 class LoginPage:
-    URL = "https://accounts.elice.io/accounts/signin/me?continue_to=https%3A%2F%2Fqaproject.elice.io%2Fai-helpy-chat&lang=en-US&org=qaproject"
-
     USERNAME_INPUT = (By.NAME, 'loginId')
     PASSWORD_INPUT = (By.NAME, 'password')
     LOGIN_BUTTON = (By.XPATH, "//button[normalize-space()='Login']")
@@ -14,9 +14,13 @@ class LoginPage:
 
     def __init__(self, driver):
         self.driver = driver
+        load_dotenv()
+        self.url = os.getenv("LOGIN_URL")
+        if not self.url:
+            raise ValueError("LOGIN_URL이 .env 파일에 설정되지 않았습니다.")
 
     def load(self):
-        self.driver.get(self.URL)
+        self.driver.get(self.url)
 
     def enter_username(self, username):
         self.driver.find_element(*self.USERNAME_INPUT).send_keys(username)

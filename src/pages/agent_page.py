@@ -1,4 +1,7 @@
+import os
 import time
+
+from dotenv import load_dotenv
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -11,7 +14,6 @@ from src.utils.page_helpers import find_agent_card_link_by_title
 
 
 class AgentPage:
-    URL = "https://qatrack.elice.io/ai-helpy-chat/agent"
     PAGE_HEADER = (By.XPATH,
                    "//a[@href='/ai-helpy-chat/agent/mine']/ancestor::div[contains(@class, 'MuiStack-root')]/preceding-sibling::h2")
     PAGE_TITLE = (By.XPATH, "//h6[contains(@class, 'MuiTypography-h6')]")
@@ -35,9 +37,15 @@ class AgentPage:
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(self.driver, 10)
+        self.short_wait = WebDriverWait(self.driver, 3)
+        load_dotenv()
+        base_url = os.getenv("BASE_URL")
+        if not base_url:
+            raise ValueError("BASE_URL이 .env 파일에 설정되지 않았습니다.")
+        self.url = f"{base_url}/ai-helpy-chat/agent"
 
     def load(self):
-        self.driver.get(self.URL)
+        self.driver.get(self.url)
         try:
             self.wait.until(
                 EC.presence_of_element_located(self.PAGE_HEADER)
