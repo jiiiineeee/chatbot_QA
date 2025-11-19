@@ -10,8 +10,6 @@ from src.pages.my_agent_page import MyAgentPage
 def driver():
     run_env = os.getenv("RUN_ENV", "local")  # local / jenkins
 
-    print(f"[DEBUG] 현재 감지된 실행 환경(run_env): {run_env}")
-
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1920,1080")
 
@@ -22,6 +20,7 @@ def driver():
         options.add_argument("--lang=ko_KR")
         options.add_argument("--font-render-hinting=none")
         options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
 
         service = ChromeService(executable_path="/usr/bin/chromedriver")
         driver = webdriver.Chrome(service=service, options=options)
