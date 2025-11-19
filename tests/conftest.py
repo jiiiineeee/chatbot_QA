@@ -14,7 +14,8 @@ def driver():
 
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1920,1080")
-
+    if run_env == "docker":
+        options.binary_location = "/usr/bin/chromium"
     if run_env == "jenkins" or run_env == "docker":
         # Jenkins 컨테이너용 설정
         options.add_argument("--headless=new")
