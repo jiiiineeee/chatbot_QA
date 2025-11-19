@@ -10,7 +10,7 @@ class LoginPage:
     USERNAME_INPUT = (By.NAME, 'loginId')
     PASSWORD_INPUT = (By.NAME, 'password')
     LOGIN_BUTTON = (By.XPATH, "//button[normalize-space()='Login']")
-    HELPY_IMAGE = (By.XPATH, "//img[@alt='Helpy Pro Agent profile']")
+    PROFILE_AVATAR_BUTTON = (By.CSS_SELECTOR, "button.MuiAvatar-root")
 
     def __init__(self, driver):
         self.driver = driver
@@ -40,8 +40,8 @@ class LoginPage:
     def wait_for_page_to_load(self):
         try:
             self.wait.until(
-                EC.visibility_of_element_located(self.HELPY_IMAGE)
+                EC.visibility_of_element_located(self.PROFILE_AVATAR_BUTTON)
             )
             return self
         except TimeoutException:
-            raise TimeoutException("로그인은 성공했으나, 메인 페이지 로딩에 실패했습니다 (이미지를 찾을 수 없음).")
+            raise TimeoutException("로그인은 성공했으나, 메인 페이지 로딩에 실패했습니다 (프로필 버튼을 찾을 수 없음).")
