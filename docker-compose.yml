@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  test:
+    build: .
+    container_name: teto_test
+    volumes:
+      - ./:/app
+    environment:
+      - RUN_ENV=local
+      - WORKERS=${WORKERS:-auto}
+    shm_size: '2gb'
+
+  report-viewer:
+    image: python:3.11-slim
+    container_name: teto-report-viewer
+    volumes:
+      - ./reports:/reports
+    working_dir: /reports
+    command: python3 -m http.server 8080
+    ports:
+      - "8080:8080"
