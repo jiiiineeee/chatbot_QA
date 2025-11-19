@@ -226,6 +226,24 @@ pipeline {
         sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
       }
     }
+    unstable {
+      script {
+        def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
+        def payload = """
+        {
+          "username": "Jenkins 알리미",
+          "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
+          "embeds": [{
+            "title": "테스트 실패 (불안정) :warning:",
+            "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 테스트 중 일부가 실패했습니다.",
+            "color": 16753920,
+            "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
+          }]
+        }
+        """
+        sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
+      }
+    }
     failure {
       script {
         def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
