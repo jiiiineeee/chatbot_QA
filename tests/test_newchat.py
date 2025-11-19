@@ -292,7 +292,8 @@ def test_newchat_029_chat_edit(driver):
         page.edit_question()
         
     with allure.step("수정된 질문에 대한 응답 확인"):
-        assert page.wait_for_response(), \
+        response = page.wait_for_response()
+        assert len(response) > 0, \
             format_error("[TC-NEWCHAT_029]",
                         "수정 필드를 찾지 못했거나 질문이 수정되지 않음.",
                         "질문이 수정됨.",
