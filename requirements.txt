@@ -6,3 +6,4 @@ pytest-rerunfailures
 pytest-order
 pytest-xdist
 pytest-html
+allure-pytest
