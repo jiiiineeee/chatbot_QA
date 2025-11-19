@@ -3,17 +3,17 @@ import os
 import time
 from dotenv import load_dotenv
 
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, NoSuchElementException
+from selenium.common.exceptions import NoSuchElementException
+from selenium.webdriver.common.by import By
 
 from src.pages.agent_builder_page import AgentBuilderPage
 from src.pages.agent_chat_page import AgentChatPage
 from src.utils.page_helpers import find_agent_card_link_by_title
+from src.pages.base_page import BasePage
 
 
-class MyAgentPage:
+class MyAgentPage(BasePage):
     PAGE_HEADER = (By.XPATH, "//h6[contains(@class, 'MuiTypography-h6')]")
     CREATE_AGENT_BUTTON = (By.CSS_SELECTOR, "a[href='/ai-helpy-chat/agent/builder']")
 
@@ -35,8 +35,7 @@ class MyAgentPage:
     DELETE_MODAL_DELETE_BUTTON = (By.CSS_SELECTOR, "div.MuiDialogActions-root button.MuiButton-containedError")
 
     def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(self.driver, 10)
+        super().__init__(driver)
         load_dotenv()
         base_url = os.getenv("BASE_URL")
         if not base_url:
@@ -45,63 +44,50 @@ class MyAgentPage:
         logging.basicConfig(level=logging.INFO)
 
     def load(self):
-        self.driver.get(self.url)
-        try:
-            self.wait.until(EC.presence_of_element_located(self.PAGE_HEADER))
-            self.wait.until(EC.presence_of_element_located(self.CREATE_AGENT_BUTTON))
-        except TimeoutException:
-            raise TimeoutException("MyAgentPage를 로드하지 못했거나, 페이지 헤더 또는 Create 버튼을 찾지 못했습니다.")
+        self.load_url(self.url)
+        self.wait_visible(self.PAGE_HEADER, "페이지 헤더")
+        self.wait_visible(self.CREATE_AGENT_BUTTON, "에이전트 만들기 버튼")
 
     def wait_for_header_text_to_be(self, text):
+        from selenium.webdriver.support import expected_conditions as EC
         try:
             self.wait.until(EC.text_to_be_present_in_element(self.PAGE_HEADER, text))
-        except TimeoutException:
-            raise TimeoutException(f"MyAgentPage의 헤더가 '{text}'(으)로 변경되지 않았습니다.")
+        except Exception as e:
+            self.handle_exception(e, f"헤더 텍스트 '{text}' 대기")
 
     def is_header_displayed(self):
-        try:
-            return self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER)).is_displayed()
-        except TimeoutException:
-            raise TimeoutException("MyAgentPage의 헤더가 표시되지 않았습니다.")
+        return self.wait_visible(self.PAGE_HEADER, "페이지 헤더").is_displayed()
 
     def is_create_button_displayed(self):
-        try:
-            return self.wait.until(EC.visibility_of_element_located(self.CREATE_AGENT_BUTTON)).is_displayed()
-        except TimeoutException:
-            raise TimeoutException("MyAgentPage의 '에이전트 만들기' 버튼이 표시되지 않았습니다.")
+        return self.wait_visible(self.CREATE_AGENT_BUTTON, "에이전트 만들기 버튼").is_displayed()
 
     def is_agent_list_container_present(self):
-        try:
-            self.wait.until(EC.presence_of_element_located(self.AGENT_LIST_CONTAINER))
-            return True
-        except TimeoutException:
-            raise TimeoutException("에이전트 목록 컨테이너가 존재하지 않습니다.")
+        return self.find(self.AGENT_LIST_CONTAINER, "에이전트 목록 컨테이너") is not None
 
     def is_delete_modal_displayed(self):
-        try:
-            self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE))
-            return True
-        except TimeoutException:
-            raise TimeoutException("삭제 확인 모달이 표시되지 않았습니다.")
+        return self.wait_visible(self.DELETE_MODAL_TITLE, "삭제 확인 모달").is_displayed()
 
     def click_create_agent_button(self):
+        self.click(self.CREATE_AGENT_BUTTON, "에이전트 만들기 버튼")
+        from selenium.webdriver.support import expected_conditions as EC
         try:
-            self.wait.until(EC.element_to_be_clickable(self.CREATE_AGENT_BUTTON)).click()
-            expected_url_part = "/builder"
-            self.wait.until(EC.url_contains(expected_url_part))
-            agent_builder_page = AgentBuilderPage(self.driver)
-            agent_builder_page.wait_for_form_to_load()
-            return agent_builder_page
-        except TimeoutException:
-            current_url = self.driver.current_url
-            raise TimeoutException(f"Create Agent 버튼 클릭 실패 또는 페이지 로드 타임아웃. 현재 URL: {current_url}")
+            self.wait.until(EC.url_contains("/builder"))
+        except Exception as e:
+            self.handle_exception(e, "빌더 URL로 변경 대기")
+        agent_builder_page = AgentBuilderPage(self.driver)
+        agent_builder_page.wait_for_form_to_load()
+        return agent_builder_page
 
     def get_all_my_agent_card_data(self):
         collected_indices = set()
         all_card_data = []
         retries = 3
 
-        self.wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
+        try:
+            self.wait.until(EC.presence_of_element_located(self.AGENT_CARD_WRAPPERS))
+        except Exception as e:
+            self.handle_exception(e, "에이전트 카드 래퍼 대기")
+
         while retries > 0:
             last_count = len(collected_indices)
             current_wrappers = self.driver.find_elements(*self.AGENT_CARD_WRAPPERS)
@@ -138,6 +124,7 @@ class MyAgentPage:
 
         return all_card_data
 
+
     def get_my_agent_card_details(self, card_wrapper_element):
         details = {
             'title': 'N/A',
@@ -167,87 +154,51 @@ class MyAgentPage:
 
     def click_edit_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
-        try:
-            edit_button = card_link.find_element(*self.CARD_EDIT_BUTTON)
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", edit_button)
-            self.wait.until(EC.element_to_be_clickable(edit_button)).click()
-            agent_builder_page = AgentBuilderPage(self.driver)
-            agent_builder_page.wait_for_form_to_load()
-            return agent_builder_page
-        except (NoSuchElementException, TimeoutException):
-            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 '수정' 버튼을 찾지 못했거나, 수정 페이지가 로드되지 않았습니다.")
+        edit_button_locator = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='pen']")
+        edit_button = card_link.find_element(*edit_button_locator)
+        self.scroll_and_js_click(edit_button, f"'{agent_title}' 에이전트 수정 버튼")
+        agent_builder_page = AgentBuilderPage(self.driver)
+        agent_builder_page.wait_for_form_to_load()
+        return agent_builder_page
 
     def click_delete_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
-        try:
-            delete_button = card_link.find_element(*self.CARD_DELETE_BUTTON)
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", delete_button)
-            self.wait.until(EC.element_to_be_clickable(delete_button)).click()
-        except (NoSuchElementException, TimeoutException):
-            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 '삭제' 버튼을 찾지 못했습니다.")
+        delete_button_locator = (By.CSS_SELECTOR, "button.MuiButtonBase-root svg[data-icon='trash']")
+        delete_button = card_link.find_element(*delete_button_locator)
+        self.scroll_and_js_click(delete_button, f"'{agent_title}' 에이전트 삭제 버튼")
 
     def click_agent_by_title(self, agent_title):
         card_link = self._find_agent_card_link_by_title(agent_title)
-        try:
-            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", card_link)
-            self.wait.until(EC.element_to_be_clickable(card_link)).click()
-            return AgentChatPage(self.driver)
-        except (NoSuchElementException, TimeoutException):
-            raise NoSuchElementException(f"'{agent_title}' 에이전트를 찾았으나 클릭할 수 없습니다.")
+        self.scroll_and_js_click(card_link, f"'{agent_title}' 에이전트")
+        return AgentChatPage(self.driver)
 
     def click_delete_modal_delete_button(self):
-        try:
-            self.wait.until(EC.element_to_be_clickable(self.DELETE_MODAL_DELETE_BUTTON)).click()
-        except TimeoutException:
-            raise TimeoutException("'에이전트 삭제' 모달의 '삭제' 버튼을 찾을 수 없습니다.")
+        self.click(self.DELETE_MODAL_DELETE_BUTTON, "삭제 모달의 삭제 버튼")
 
     def click_delete_modal_cancel_button(self):
-        try:
-            self.wait.until(EC.element_to_be_clickable(self.DELETE_MODAL_CANCEL_BUTTON)).click()
-        except TimeoutException:
-            raise TimeoutException("'에이전트 삭제' 모달의 '취소' 버튼을 찾을 수 없습니다.")
+        self.click(self.DELETE_MODAL_CANCEL_BUTTON, "삭제 모달의 취소 버튼")
 
     def wait_for_delete_modal_to_disappear(self):
+        from selenium.webdriver.support import expected_conditions as EC
         try:
             self.wait.until(EC.invisibility_of_element_located(self.DELETE_MODAL_CONTAINER))
-            return True
-        except TimeoutException:
-            raise TimeoutException("삭제 확인 모달이 사라지지 않았습니다.")
+        except Exception as e:
+            self.handle_exception(e, "삭제 모달 사라짐 대기")
 
     def get_header_text(self):
-        try:
-            element = self.wait.until(EC.visibility_of_element_located(self.PAGE_HEADER))
-            return element.text
-        except TimeoutException:
-            raise TimeoutException("MyAgentPage의 헤더 텍스트를 찾을 수 없습니다.")
+        return self.wait_visible(self.PAGE_HEADER, "페이지 헤더").text
 
     def get_create_button_text(self):
-        try:
-            element = self.wait.until(EC.visibility_of_element_located(self.CREATE_AGENT_BUTTON))
-            return element.text
-        except TimeoutException:
-            raise TimeoutException("MyAgentPage의 '에이전트 만들기' 버튼 텍스트를 찾을 수 없습니다.")
+        return self.wait_visible(self.CREATE_AGENT_BUTTON, "에이전트 만들기 버튼").text
 
     def get_delete_modal_title_text(self):
-        try:
-            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_TITLE)).text
-        except TimeoutException:
-            raise TimeoutException("삭제 확인 모달의 제목을 찾을 수 없습니다.")
+        return self.wait_visible(self.DELETE_MODAL_TITLE, "삭제 모달 제목").text
 
     def get_delete_modal_body_text(self):
-        try:
-            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_BODY)).text
-        except TimeoutException:
-            raise TimeoutException("삭제 확인 모달의 본문 텍스트를 찾을 수 없습니다.")
+        return self.wait_visible(self.DELETE_MODAL_BODY, "삭제 모달 본문").text
 
     def get_delete_modal_cancel_text(self):
-        try:
-            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_CANCEL_BUTTON)).text
-        except TimeoutException:
-            raise TimeoutException("삭제 확인 모달의 '취소' 버튼 텍스트를 찾을 수 없습니다.")
+        return self.wait_visible(self.DELETE_MODAL_CANCEL_BUTTON, "삭제 모달 취소 버튼").text
 
     def get_delete_modal_delete_text(self):
-        try:
-            return self.wait.until(EC.visibility_of_element_located(self.DELETE_MODAL_DELETE_BUTTON)).text
-        except TimeoutException:
-            raise TimeoutException("삭제 확인 모달의 '삭제' 버튼 텍스트를 찾을 수 없습니다.")
+        return self.wait_visible(self.DELETE_MODAL_DELETE_BUTTON, "삭제 모달 삭제 버튼").text
