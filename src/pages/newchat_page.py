@@ -144,10 +144,12 @@ class NewChatPage(BasePage):
     
     def upload_file(self,filename):
         file_path = os.path.join(self.assets_dir, filename)
+        file_path = os.path.abspath(file_path)
 
-        if not os.path.exists(file_path):
+        # 파일인지 정확히 확인 (디렉토리면 안 됨)
+        if not os.path.isfile(file_path):
             raise FileNotFoundError(f"업로드할 파일을 찾을 수 없습니다: {file_path}")
-        
+            
          # 최대 3번까지 재시도
         for attempt in range(3):
             try:
