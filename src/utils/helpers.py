@@ -7,7 +7,7 @@ from src.pages.login_page import LoginPage
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import TimeoutException, ElementClickInterceptedException
 
 def login(driver):
     load_dotenv()
@@ -81,7 +81,11 @@ class LanguageSwitcher:
 
         try:
             self.open_profile_modal()
-            self.wait.until(EC.element_to_be_clickable(self.LANGUAGE_MENU_ITEM)).click()
+            try:
+                self.wait.until(EC.element_to_be_clickable(self.LANGUAGE_MENU_ITEM)).click()
+            except ElementClickInterceptedException:
+                element = self.wait.until(EC.presence_of_element_located(self.LANGUAGE_MENU_ITEM))
+                self.driver.execute_script("arguments[0].click();", element)
 
             lang_button_locator = self.LANG_OPTIONS[lang_code]
             self.wait.until(EC.element_to_be_clickable(lang_button_locator)).click()
