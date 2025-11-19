@@ -36,5 +36,5 @@ class LoginPage(BasePage):
         self.click_login_button()
 
     def wait_for_page_to_load(self):
-        self.wait_visible(self.PROFILE_AVATAR_BUTTON, "프로필 아바타 버튼")
+        self.wait_visible(self.PROFILE_AVATAR_BUTTON, "프로필 아바타 버튼", 30)
         return self

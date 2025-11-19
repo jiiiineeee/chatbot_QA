@@ -258,7 +258,6 @@ def test_account_021_preferlanguage(driver):
 #언어 초기화용 코드
 @pytest.mark.order(2)    
 def test_account_021_languagereset(driver):
-    login(driver)
     """프로필 이미지를 클릭해 메뉴 열기"""
     WebDriverWait(driver, 10).until(
     EC.element_to_be_clickable((By.CSS_SELECTOR, "button.MuiAvatar-root.MuiAvatar-circular"))
