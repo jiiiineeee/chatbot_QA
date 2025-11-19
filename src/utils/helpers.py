@@ -1,6 +1,6 @@
 import os
-import time
 import json
+import pytest
 from dotenv import load_dotenv
 from src.pages.login_page import LoginPage
 from selenium.webdriver.common.by import By
@@ -18,7 +18,7 @@ def login(driver):
     password = os.getenv("QATRACK_PASSWORD")
 
     if not username or not password or username == "your_username":
-        assert ".env 파일에 실제 QATRACK_USERNAME과 QATRACK_PASSWORD를 설정해야 합니다."
+        pytest.fail(".env 파일에 실제 QATRACK_USERNAME과 QATRACK_PASSWORD를 설정해야 합니다.")
     login_page.login(username, password)
     login_page.wait_for_page_to_load()
 
