@@ -88,6 +88,7 @@ pipeline {
                   --self-contained-html \
                   --durations=0 \
                   --alluredir=allure-results \
+                  --junitxml=reports/results.xml \
                   -n 5
               '''
             } else {
