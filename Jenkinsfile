@@ -105,7 +105,7 @@ pipeline {
                 rm -rf allure-results
                 mkdir -p reports allure-results
 
-                pytest --disable-warnings -r fE tests/test_my_agent_page.py \
+                pytest --disable-warnings -r fE tests \
                   --ignore=tests/test_language.py \
                   --html=reports/pytest-report-main.html \
                   --self-contained-html \
@@ -113,6 +113,13 @@ pipeline {
                   --alluredir=allure-results \
                   --junitxml=reports/results-main.xml \
                   -n 10 || true
+
+                pytest --disable-warnings -r fE tests/test_language.py \
+                  --html=reports/pytest-report-lang.html \
+                  --self-contained-html \
+                  --durations=0 \
+                  --alluredir=allure-results \
+                  --junitxml=reports/results-lang.xml \
               '''
             } else {
               bat '''
