@@ -14,11 +14,30 @@ pipeline {
   }
 
   stages {
+    stage('Notify Build Start') {
+      steps {
+        script {
+          def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
+          def payload = """
+          {
+            "username": "Jenkins 알리미",
+            "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
+            "embeds": [{
+              "title": "빌드 시작 :rocket:",
+              "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 빌드를 시작합니다.",
+              "color": 8421504,
+              "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
+            }]
+          }
+          """
+          sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
+        }
+      }
+    }
     stage('Checkout') {
       steps { checkout scm }
     }
 
-    // Secret File을 가져와 .env로 복사
     stage('Prepare .env') {
       steps {
         withCredentials([
@@ -70,7 +89,6 @@ pipeline {
 
     stage('Test') {
       steps {
-        // 테스트 실패해도 파이프라인은 계속 진행
         catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
           script {
             if (isUnix()) {
@@ -87,11 +105,20 @@ pipeline {
                 mkdir -p reports allure-results
 
                 pytest -vv --disable-warnings -r fE tests \
-                  --html=reports/pytest-report.html \
+                  --ignore=tests/test_language.py \
+                  --html=reports/pytest-report-main.html \
                   --self-contained-html \
                   --durations=0 \
                   --alluredir=allure-results \
-                  --junitxml=reports/results.xml \
+                  --junitxml=reports/results-main.xml \
+                  -n 10 || true
+
+                pytest -vv --disable-warnings -r fE tests/test_language.py \
+                  --html=reports/pytest-report-lang.html \
+                  --self-contained-html \
+                  --durations=0 \
+                  --alluredir=allure-results \
+                  --junitxml=reports/results-lang.xml \
                   -n 10
               '''
             } else {
@@ -108,12 +135,24 @@ pipeline {
                 if exist allure-results rmdir /S /Q allure-results
                 if not exist reports mkdir reports
                 if not exist allure-results mkdir allure-results
+                del reports\\*.xml /Q
 
                 pytest -vv --disable-warnings -r fE tests ^
-                  --html=reports\\pytest-report.html ^
+                  --ignore=tests/test_language.py ^
+                  --html=reports\\pytest-report-main.html ^
                   --self-contained-html ^
                   --durations=0 ^
-                  --alluredir=allure-results
+                  --alluredir=allure-results ^
+                  --junitxml=reports\\results-main.xml ^
+                  -n 10
+
+                pytest -vv --disable-warnings -r fE tests/test_language.py ^
+                  --html=reports\\pytest-report-lang.html ^
+                  --self-contained-html ^
+                  --durations=0 ^
+                  --alluredir=allure-results ^
+                  --junitxml=reports\\results-lang.xml ^
+                  -n 10
               '''
             }
           }
@@ -136,10 +175,7 @@ pipeline {
           } else {
             bat '''
               if not exist lighthouse-report mkdir lighthouse-report
-              echo ===== Installing LHCI CLI =====
               npm install -g @lhci/cli
-
-              echo ===== Running Lighthouse CI =====
               lhci autorun
             '''
           }
@@ -158,18 +194,54 @@ pipeline {
 
       publishHTML(target: [
         reportDir: 'reports',
-        reportFiles: 'pytest-report.html',
+        reportFiles: 'pytest-report-main.html, pytest-report-lang.html',
         reportName: 'Pytest HTML Report',
-        allowMissing: false,
+        allowMissing: true,
         alwaysLinkToLastBuild: true,
         keepAll: true
       ])
 
       echo 'Publishing reports'
-      junit testResults: 'reports/**/*.xml', allowEmptyResults: true
+      junit testResults: 'reports/*.xml', allowEmptyResults: true
       archiveArtifacts artifacts: 'reports/**, screenshots/**, logs/**',
                        fingerprint: true,
                        allowEmptyArchive: true
+    }
+    success {
+      script {
+        def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
+        def payload = """
+        {
+          "username": "Jenkins 알리미",
+          "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
+          "embeds": [{
+            "title": "빌드 성공 :white_check_mark:",
+            "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 빌드가 성공적으로 완료되었습니다.",
+            "color": 3066993,
+            "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
+          }]
+        }
+        """
+        sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
+      }
+    }
+    failure {
+      script {
+        def commitMessage = sh(returnStdout: true, script: 'git log -1 --pretty=%B').trim().replaceAll('"', '\\\\"').replaceAll("'", "\\\\'")
+        def payload = """
+        {
+          "username": "Jenkins 알리미",
+          "avatar_url": "https://www.jenkins.io/images/logos/jenkins/jenkins.png",
+          "embeds": [{
+            "title": "빌드 실패 :x:",
+            "description": "**[${env.JOB_NAME} #${env.BUILD_NUMBER}](${env.BUILD_URL})** 빌드 중 문제가 발생했습니다.",
+            "color": 15158332,
+            "fields": [{"name": "최신 커밋", "value": "${commitMessage}", "inline": false}]
+          }]
+        }
+        """
+        sh "curl -X POST -H 'Content-Type: application/json' -d '${payload}' '${env.DISCORD_WEBHOOK_URL}'"
+      }
     }
   }
 }
