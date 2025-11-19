@@ -52,8 +52,6 @@ def test_agent_002_update_button_disabled(driver):
     edit_page = agent_page.click_edit_agent_by_title(agent_name)
     edit_page.wait_for_form_to_load()
 
-    time.sleep(1.0)
-
     assert edit_page.is_update_button_disabled(), \
         format_error(tcid, "수정 페이지 진입 시 'Update' 버튼이 활성화되어 있음",
                      "'Update' 버튼이 비활성화(disabled) 상태", "활성화 상태")
@@ -94,21 +92,18 @@ def test_agent_005_chat_room_ui(driver):
 
     chat_page = agent_page.click_agent_by_title(agent_name)
 
-    assert chat_page.is_agent_name_displayed(agent_name), \
-        format_error(tcid, "채팅방 상단에 에이전트 이름이 표시되지 않음",
-                     f"'{agent_name}' 표시", "표시되지 않음 또는 이름 불일치")
-
-    assert chat_page.is_chat_input_displayed(), \
-        format_error(tcid, "채팅방에 메시지 입력창이 표시되지 않음",
-                     "입력창 표시됨", "표시되지 않음")
-
-    assert chat_page.is_submit_button_displayed(), \
-        format_error(tcid, "채팅방에 전송 버튼이 표시되지 않음",
-                     "전송 버튼 표시됨", "표시되지 않음")
+    displayed_name = chat_page.get_agent_name()
+    assert displayed_name == agent_name, \
+        format_error(tcid, "채팅방 상단 에이전트 이름 불일치", agent_name, displayed_name)
 
     assert chat_page.is_starting_conversation_displayed(), \
-        format_error(tcid, "채팅방에 'Starting Conversation' 예시가 표시되지 않음",
-                     "시작 대화 예시 표시됨", "표시되지 않음")
+        format_error(tcid, "시작 대화 컨테이너가 표시되지 않음", "표시되어야 함", "표시되지 않음")
+
+    assert chat_page.is_chat_input_displayed(), \
+        format_error(tcid, "채팅 입력창이 표시되지 않음", "표시되어야 함", "표시되지 않음")
+
+    assert chat_page.is_submit_button_displayed(), \
+        format_error(tcid, "전송 버튼이 표시되지 않음", "표시되어야 함", "표시되지 않음")
 
 def test_agent_010_delete_default_agent_fails(driver):
     tcid = TCID(4)

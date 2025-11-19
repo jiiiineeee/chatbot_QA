@@ -1,6 +1,7 @@
 import os
-import time
 import json
+import time
+import pytest
 from dotenv import load_dotenv
 from src.pages.login_page import LoginPage
 from selenium.webdriver.common.by import By
@@ -18,7 +19,7 @@ def login(driver):
     password = os.getenv("QATRACK_PASSWORD")
 
     if not username or not password or username == "your_username":
-        assert ".env 파일에 실제 QATRACK_USERNAME과 QATRACK_PASSWORD를 설정해야 합니다."
+        pytest.fail(".env 파일에 실제 QATRACK_USERNAME과 QATRACK_PASSWORD를 설정해야 합니다.")
     login_page.login(username, password)
     login_page.wait_for_page_to_load()
 
@@ -71,7 +72,7 @@ class LanguageSwitcher:
             self.wait.until(EC.element_to_be_clickable(self.PROFILE_IMG)).click()
             self.wait.until(EC.visibility_of_element_located(self.ACCOUNT_MANAGEMENT))
         except TimeoutException:
-            raise Exception("프로필 모달을 열 수 없습니다.")
+            raise TimeoutException("프로필 모달을 열 수 없습니다.")
 
     def change_language(self, lang_code):
         if lang_code not in self.LANG_OPTIONS:
@@ -85,44 +86,44 @@ class LanguageSwitcher:
             lang_button_locator = self.LANG_OPTIONS[lang_code]
             self.wait.until(EC.element_to_be_clickable(lang_button_locator)).click()
 
-            self.wait.until(EC.visibility_of_element_located(self.PROFILE_IMG))
-        except TimeoutException:
-            raise Exception(f"언어 변경({lang_code}) 중 프로필, 언어 설정, 또는 '{lang_code}' 버튼을 찾지 못했습니다.")
+            # 언어 변경 후 프로필 모달이 닫히는지 확인
+            self.wait.until(EC.invisibility_of_element_located(self.ACCOUNT_MANAGEMENT))
 
-    # ⭐️ (신규) 텍스트 getter 메서드들
+        except TimeoutException as e:
+            raise TimeoutException(f"언어 변경({lang_code}) 중 타임아웃 발생: {e}")
+
     def get_account_management_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.ACCOUNT_MANAGEMENT)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("계정 관리 메뉴를 찾을 수 없습니다.")
 
     def get_payment_history_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.PAYMENT_HISTORY)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("결제 내역 메뉴를 찾을 수 없습니다.")
 
     def get_language_settings_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.LANGUAGE_MENU_ITEM)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("언어 설정 메뉴를 찾을 수 없습니다.")
 
     def get_extra_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.EXTRA_TEXT)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("기타 메뉴를 찾을 수 없습니다.")
 
     def get_customer_center_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.CUSTOMER_CENTER)).text
         except TimeoutException:
-            return None
+            raise TimeoutException("고객센터 메뉴를 찾을 수 없습니다.")
 
     def get_logout_text(self):
         try:
             return self.wait.until(EC.visibility_of_element_located(self.LOGOUT_BUTTON)).text
         except TimeoutException:
-            return None
-
+            raise TimeoutException("로그아웃 버튼을 찾을 수 없습니다.")
