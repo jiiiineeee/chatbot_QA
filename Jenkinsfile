@@ -6,7 +6,8 @@ pipeline {
   }
   environment {
     LHCI_TOKEN = credentials('lhci-build-token')
-    LHCI_BUILD_CONTEXT__CURRENT_BRANCH = 'feature/seungki-cho'
+    LHCI_BUILD_CONTEXT__CURRENT_BRANCH = 'master'
+    DISCORD_WEBHOOK_URL = credentials('discord_webhook_url_seungki-cho')
     PYTHONIOENCODING = 'utf-8'
     LANG = 'ko_KR.UTF-8'
     LANGUAGE = 'ko_KR:ko'
