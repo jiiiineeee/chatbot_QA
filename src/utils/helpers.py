@@ -23,6 +23,7 @@ def login(driver):
     if not username or not password or username == "your_username":
         pytest.fail(".env 파일에 실제 QATRACK_USERNAME과 QATRACK_PASSWORD를 설정해야 합니다.")
     login_page.login(username, password)
+    time.sleep(3)
     login_page.wait_for_page_to_load()
 
     # 언어를 한국어로 초기화
