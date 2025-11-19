@@ -7,7 +7,9 @@ from src.pages.login_page import LoginPage
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, ElementClickInterceptedException
+from selenium.common.exceptions import TimeoutException, ElementClickInterceptedException, \
+    StaleElementReferenceException
+
 
 def login(driver):
     load_dotenv()
@@ -51,8 +53,19 @@ class LanguageSwitcher:
 
     def __init__(self, driver):
         self.driver = driver
-        self.wait = WebDriverWait(self.driver, 10)
+        self.wait = WebDriverWait(self.driver, 10, ignored_exceptions=[StaleElementReferenceException])
         self._load_languages()
+
+    def _safe_click(self, locator: tuple):
+        try:
+            element = self.wait.until(EC.element_to_be_clickable(locator))
+            element.click()
+        except ElementClickInterceptedException:
+            element = self.wait.until(EC.presence_of_element_located(locator))
+            self.driver.execute_script("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", element)
+            self.driver.execute_script("arguments[0].click();", element)
+        except TimeoutException:
+            raise TimeoutException(f"요소를 클릭하는 데 실패했습니다 (Timeout): {locator}")
 
     def _load_languages(self):
         base_dir = os.path.dirname(os.path.dirname(__file__))
@@ -82,18 +95,11 @@ class LanguageSwitcher:
         try:
             self.open_profile_modal()
 
-            time.sleep(sleep) # 모달 변경 오류로 time sleep
-
-            try:
-                self.wait.until(EC.element_to_be_clickable(self.LANGUAGE_MENU_ITEM)).click()
-            except ElementClickInterceptedException:
-                element = self.wait.until(EC.presence_of_element_located(self.LANGUAGE_MENU_ITEM))
-                self.driver.execute_script("arguments[0].click();", element)
+            self._safe_click(self.LANGUAGE_MENU_ITEM)
 
             lang_button_locator = self.LANG_OPTIONS[lang_code]
-            self.wait.until(EC.element_to_be_clickable(lang_button_locator)).click()
+            self._safe_click(lang_button_locator)
 
-            # 언어 변경 후 프로필 모달이 닫히는지 확인
             self.wait.until(EC.invisibility_of_element_located(self.ACCOUNT_MANAGEMENT))
 
         except TimeoutException as e:

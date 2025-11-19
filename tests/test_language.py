@@ -365,6 +365,7 @@ def test_lang_028_029_030_agent_builder_preview_ui(driver, tcid_num, lang_code):
     lang_pack = _get_lang_pack(lang_code)
 
     my_agent_page = MyAgentPage(driver)
+    my_agent_page.load()
     agent_builder_page = my_agent_page.click_create_agent_button()
 
     title_text = agent_builder_page.get_preview_title_text()
