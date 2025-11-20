@@ -119,7 +119,7 @@ pipeline {
                   --self-contained-html \
                   --durations=0 \
                   --alluredir=allure-results \
-                  --junitxml=reports/results-lang.xml \
+                  --junitxml=reports/results-lang.xml
               '''
             } else {
               bat '''
