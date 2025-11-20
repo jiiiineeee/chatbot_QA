@@ -10,21 +10,17 @@
 
 >“테스트를 토할 때까지 한다고요? 🤔 미친 거 아닌가요?”
 
-네, 우리도 그렇게 생각합니다.  
-하지만 프로젝트가 끝나고 난 지금,  
-우리는 더 이상 토하지 않습니다.
+네, 우리도 그렇게 생각합니다.  하지만 프로젝트가 끝나고 난 지금,  우리는 더 이상 토하지 않습니다.
 
 왜냐하면,
 이제 자동화가 대신 토해주기 때문입니다.  
 😎
 
-토할 뻔한 순간도 여러 번 있었지만  
-그만큼 우리의 성장과 시행착오가 가득 담긴 프로젝트입니다.  
+토할 뻔한 순간도 여러 번 있었지만  그만큼 우리의 성장과 시행착오가 가득 담긴 프로젝트입니다.  
 즐겁게 봐주세요!
 
-
 ---
-### 테토녀들의 피땀눈물 link
+### Notion link
 - [📌 TEST CASE 보러가기](https://www.notion.so/QA-1-AI-Helpy-Agent-2a1424f090a280629c77e468ab2f5441?source=copy_link) ⬅️click!!
 - [🤩 TEAM PAGE 보러가기](https://www.notion.so/elice-track/5-2a12bb984257807888dbe6210c9c81ad?source=copy_link) ⬅️click!!
 
@@ -38,10 +34,18 @@
 
 ## **1. 프로젝트 소개**
 
-대상 페이지 :  https://qaproject.elice.io/ai-helpy-chat  ( AI 헬피챗 🤖 )
+**대상 페이지 :  https://qaproject.elice.io/ai-helpy-chat  ( AI 헬피챗 🤖 )**
 
-QA 자동화는 사람이 직접 수행하는 QA 과정을 프로그램이나 스크립트를 이용하여 자동화하는 것입니다.  
-반복적인 테스트 시나리오를 자동으로 실행함으로써, 더 적은 노력으로 많은 테스트를 빠르고 일관되게 수행할 수 있습니다.
+AI 헬피챗(HelpyChat)은 사용자의 질문에 실시간으로 응답하는 AI 챗봇 서비스입니다.
+
+이 프로젝트는 HelpyChat을 대상으로 반복되는 테스트 시나리오를
+자동으로 실행·검증하는 테스트 자동화 시스템을 구축하는 것을 목표로 합니다.  
+수동으로 진행하던 QA 업무를 자동화하여,
+더 빠르고 일관된 품질 검사가 가능하도록 개선했습니다.
+
+#### 🗓️프로젝트 기간  
+
+``2025.11.04 ~ 2025.11.20 ``
 
 ---
 ### 🎯프로젝트 목표달성 
@@ -73,6 +77,7 @@ QA 자동화는 사람이 직접 수행하는 QA 과정을 프로그램이나 �
 │  │  ├  agent_builder_page.py
 │  │  ├  agent_chat_page.py
 │  │  ├  agent_page.py
+│  │  ├  base_page.py     #공통함수(예외처리, 요소찾기, 클릭...) 
 │  │  ├  history_page.py
 │  │  ├  login_page.py
 │  │  ├  my_agent_page.py
@@ -101,16 +106,16 @@ QA 자동화는 사람이 직접 수행하는 QA 과정을 프로그램이나 �
 ├── pytest.ini           # pytest 설정 파일 (테스트 옵션 지정)
 ├──.gitignore
 └── Jenkinsfile          # Jenkins CI/CD 파이프라인 정의 파일
-
 ```
-
+### 🔀아키텍처
+![화면_캡처_2025-11-18_190943](/uploads/e0a77a635730d6dab01c19d26942a754/화면_캡처_2025-11-18_190943.png)
 
 
 
 
 ## **2. 테스트 전략**
 ### 🔠 TC 채번 룰 
----
+
 - **TC-대분류-번호-세부번호**
   - 예) TC-MYAGENT-001-1
 >TC-대분류-번호-세부번호로 정하게 된 이유!
@@ -152,15 +157,9 @@ QA 자동화는 사람이 직접 수행하는 QA 과정을 프로그램이나 �
        - 1️⃣<u>TC-대분류-번호</u>
 </details>
 
-
-
-
-
-
-
-
 ---
 ### ⚙️자동화 선정 기준
+
 우선순위가 높고 자동화가 가능하면서 반복적인 테스트케이스를 먼저 구현하는것을 목표로 하였습니다.
 - **우선순위 선정 기준**
     - 🔴상 - 챗봇 서비스의 MVP 기능들
@@ -169,11 +168,8 @@ QA 자동화는 사람이 직접 수행하는 QA 과정을 프로그램이나 �
 
 ---
 ### 🪢코드 컨벤션
----
 - **파일**
     - tests 폴더 내에 바로 생성
-   - <s>혹은 도메인별로 폴더 추가 후 내부에 파일 생성</s>
-
 ```
 ├─tests           # 실제 테스트 케이스 구현 디렉토리 (pytest 테스트 코드)
 │ ├ conftest.py                   # pytest.fixture설정
@@ -182,8 +178,6 @@ QA 자동화는 사람이 직접 수행하는 QA 과정을 프로그램이나 �
 │ ├      ...
 │ ├      ...
 ```
- 
-
 
 - **테스트 함수명**
     - 테스트 아이디 추가하기
@@ -204,18 +198,14 @@ def format_error(tcid: str, message: str, expected, actual):
 ```
 - 실제 사용 예시
 ```
-...
-        assert disabled is not None, \
+...       assert disabled is not None, \
           ✨format_error("TC-ACCOUNT-003", "공백 입력 시 버튼 활성화 오류", "비활성화", "활성화")
 ```
 - **time.sleep()**
     - 사용을 자제하고 명시적 대기 WebDriverWait 을 사용
-- 클래스명은 대문자로 시작하도록 작성
+- **클래스명은 대문자로 시작하도록 작성**
 ---
 ### 🐍 Pytest 사용 이유 / 장점
-
----
-
 
 **간결하고 직관적인 테스트 작성가능**
 
@@ -228,15 +218,7 @@ def format_error(tcid: str, message: str, expected, actual):
 @pytest.fixture
 def driver():
     options = Options()
-
-    os_name = platform.system()
-    print("[DEBUG] platform.system():", os_name)
-
-    options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--no-sandbox")
-           .
-           .
-
+           ...
     driver = webdriver.Chrome(service=service, options=options)
     driver.implicitly_wait(5)
     yield driver
@@ -247,7 +229,9 @@ def driver():
 
 - 의존성 있는 테스트 환경도 쉽게 구성 가능
   - @pytest.mark.order()로 테스트 순서 지정
-     - tc-account-21은 언어 변경을 시도하고 선택한 언어로 변경이 가능한 지를 검증하는 테스트입니다. 이 테스트를 마치고 나면 다른 테스트에 영향을 끼치지 않기 위해 다시 한국어로 초기화를 해야 하는데 @pytest.mark.order()로 언어변경 검증을 진행한다음 초기화 하는 순서를 지정했고 지정된 순서대로 테스트를 진행하면서 다음 테스트에 영향을 끼치지 않게 하였습니다.  ⚠️모든 테스트에 순서를 지정하면 테스트의 독립성을 해치기 때문에 주의해야 합니다.
+     - tc-account-21은 언어 변경을 시도하고 선택한 언어로 변경이 가능한 지를 검증하는 테스트입니다. 언어변경 검증을 진행한다음 언어 초기화 하는 순서를 지정하여 다음 테스트에 영향을 끼치지 않게 하였습니다.
+
+>⚠️모든 테스트에 순서를 지정하면 테스트의 독립성을 해치기 때문에 주의해야 합니다.
 
 
 ```
@@ -255,40 +239,11 @@ def driver():
 ✨@pytest.mark.order(1)
 @pytest.mark.flaky(reruns=1, reruns_delay=2) 
 def test_account_021_preferlanguage(driver):
-    go_to_account_page(driver)
-    
-    # 선호언어설정 드롭다운 확인
-    language = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable((By.CSS_SELECTOR, "div#mui-component-select-locale"))
-    )
-    language.click() #선호언어설정 드롭다운 클릭
-    # 드롭다운 목록에서 입력값(=English) 클릭
-    english_option = WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable((By.CSS_SELECTOR, "li[data-value='en-US']"))
-    )
-    english_option.click()
-    # 선호언어변경 성공 메세지 나올때까지 대기
-    message_element = WebDriverWait(driver, 5).until(
-    EC.visibility_of_element_located((By.CSS_SELECTOR, "#notistack-snackbar"))
-    )
-    assert message_element.is_displayed(),format_error("TC-ACCOINT-21","선호 언어 선택 기능 검증실패","선호언어변경 후 설정이 적용되었다는 메세지가 출력되어야 함","메세지가 출력되지 않음" )
-    
+             ...
 #언어 초기화용 코드
 ✨@pytest.mark.order(2)    
 def test_account_021_languagereset(driver):
-    login(driver)
-    """프로필 이미지를 클릭해 메뉴 열기"""
-    WebDriverWait(driver, 10).until(
-    EC.element_to_be_clickable((By.CSS_SELECTOR, "button.MuiAvatar-root.MuiAvatar-circular"))
-    ).click()
-    # 메뉴가 열릴 때까지 기다림
-    WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable((By.CSS_SELECTOR, "div[data-menu-id='locale_setting']"))
-    ).click()                               
-    WebDriverWait(driver, 15).until(
-    EC.element_to_be_clickable((By.XPATH, "//p[text()='한국어(대한민국)']"))
-    ).click()
-    driver.refresh()
+             ...
 ```
 
 
@@ -296,7 +251,7 @@ def test_account_021_languagereset(driver):
 
 - pytest-cov, pytest-xdist, pytest-rerunfailures 등
 
-- <u>Allure Report</u> 연동도 쉽게 가능
+- <u>Allure Report</u> 연동이 쉽게 가능
 
 **표현력 있는 assertion**
 
@@ -305,10 +260,7 @@ def test_account_021_languagereset(driver):
 # TC-ACCOUNT-011
 def test_account_011_invalid_input_phone(driver):
     page = go_to_account_page(driver)
-    
-    page.set_phone_input("테스트!@#")
-
-    current_val = page.get_phone_value()
+                   ...
   ✨assert current_val == "", format_error(
 ```
 
@@ -324,8 +276,7 @@ def test_account_011_invalid_input_phone(driver):
           (4, "en"),
           (5, "ja"),
           (6, "th"),
-      ]
-  )
+      ])
 ```
 
 - 특정 테스트만 선택 실행 가능
@@ -339,7 +290,7 @@ def test_account_011_invalid_input_phone(driver):
  ```
 #TC-ACCOUNT-021 선호 언어 선택 기능 검증
 @pytest.mark.order(1)
-✨@pytest.mark.flaky(reruns=1, reruns_delay=2)✨
+✨@pytest.mark.flaky(reruns=1, reruns_delay=2)
 def test_account_021_preferlanguage(driver):
  ```
 
@@ -396,31 +347,26 @@ pytest tests/test_newchat.py::test_함수이름
 
 ## **4. stacks**
 #### 🔄 CI/CD & 자동화 파이프라인
-
-<img src="https://img.shields.io/badge/jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white"> - 자동 빌드/테스트/리포트 파이프라인 구성
+<img src="https://img.shields.io/badge/jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white"> 
 
 #### 🧪 테스트 자동화(Test Automation)
-<img src="https://img.shields.io/badge/selenium-43B02A?style=for-the-badge&logo=selenium&logoColor=white"> - UI 자동화 / 브라우저 기반 테스트
-
-<img src="https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white"> - 테스트 실행 프레임워크
+<img src="https://img.shields.io/badge/selenium-43B02A?style=for-the-badge&logo=selenium&logoColor=white">
+<img src="https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white"> 
 
 #### 🧩 언어(Language)
-<img src="https://img.shields.io/badge/javascript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black"> - 웹 요소 분석 및 프론트 동작
-
-<img src="https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&logoColor=white"> - 테스트 자동화 스크립트 및 비즈니스 로직 구현
+<img src="https://img.shields.io/badge/javascript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black">
+<img src="https://img.shields.io/badge/python-3776AB?style=for-the-badge&logo=python&logoColor=white"> 
 
 #### 💻 개발 환경(IDE & Tools)
-<img src="https://img.shields.io/badge/git-F05032?style=for-the-badge&logo=git&logoColor=white">  
-- 버전 관리, 협업 개발    
+<img src="https://img.shields.io/badge/gitlab-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white">  
+<img src="https://img.shields.io/badge/vscode-007ACC?style=for-the-badge&logo=visualstudio&logoColor=white"> 
 
-<img src="https://img.shields.io/badge/vscode-007ACC?style=for-the-badge&logo=visualstudio&logoColor=white"> - 주요 개발 환경 / 코드 작성
+#### 📃보고서 (Reporting)
+<img src="https://img.shields.io/badge/lighthouse-F44B21?style=for-the-badge&logo=lighthouse&logoColor=white"> 
+<img src="https://img.shields.io/badge/allurereport-FF1E56?style=for-the-badge&logo=allurereport&logoColor=white">
+
 
 #### 🗂️ 문서화 & 협업(Collaboration / Documentation)
-
-<img src="https://img.shields.io/badge/discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"> - 팀 커뮤니케이션
-
-<img src="https://img.shields.io/badge/elice track-541BAE?style=for-the-badge&logo=&logoColor=white"> - 팀 스크럼 및 실시간 공유 
-
-<img src="https://img.shields.io/badge/notion-000000?style=for-the-badge&logo=notion&logoColor=white"> - 테스트 케이스 문서화, 스크럼 기록 관리
-
-
+<img src="https://img.shields.io/badge/discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"> 
+<img src="https://img.shields.io/badge/elice track-541BAE?style=for-the-badge&logo=&logoColor=white"> 
+<img src="https://img.shields.io/badge/notion-000000?style=for-the-badge&logo=notion&logoColor=white"> 
