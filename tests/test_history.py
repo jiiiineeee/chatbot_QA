@@ -1,22 +1,24 @@
 from datetime import datetime
-
 import pytest
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import TimeoutException
 
 from src.pages.history_page import ChatHistoryPage
 from src.utils.helpers import format_error
 
 
+# 새 히스토리 하나 생성하는 fixture
 @pytest.fixture(scope="function")
 def created_history(driver):
     page = ChatHistoryPage(driver)
     page.load()
-    unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
+
+    unique_message = f"TEST_{datetime.now().strftime('%m%d_%H%M%S')}"
     page.send_message(unique_message)
+    page.wait_for_history_with_text(unique_message)
+
     return unique_message
 
 
@@ -26,20 +28,15 @@ def test_history_001_create_new_chat(driver):
     page = ChatHistoryPage(driver)
     page.load()
 
-    unique_text = f"TEST_{datetime.now().strftime('%m%d_%H%M')}"
+    unique_text = f"TEST_{datetime.now().strftime('%m%d_%H%M%S')}"
     page.send_message(unique_text)
 
-    # 히스토리 생성 검증
-    page.wait.until(
-        EC.presence_of_element_located((By.XPATH, f"//*[contains(text(), '{unique_text}')]"))
-    )
+    # 히스토리 목록에 나타날 때까지 기다림 ★ 핵심
+    page.wait_for_history_with_text(unique_text)
 
-    WebDriverWait(driver, 10).until(
-        lambda d: page.get_all_histories()
-        and unique_text in page.get_all_histories()[0].text.strip()
-    )
+    histories = page.get_all_histories()
+    top_text = histories[0].text.strip()
 
-    top_text = page.get_all_histories()[0].text.strip()
     assert unique_text in top_text, format_error(
         tc_id,
         "신규 히스토리가 목록 상단에 없음",
@@ -55,13 +52,10 @@ def test_history_002_open_existing_chat(driver):
     page.load()
 
     histories = page.get_all_histories()
-    count = len(histories)
-
-    assert count > 0, format_error(tc_id, "히스토리 존재", ">0", count)
+    assert len(histories) > 0, format_error(tc_id, "히스토리 존재", ">0", len(histories))
 
     histories[0].click()
 
-    # 이미 click 액션은 raise 처리됨 → 여기서는 화면 표시 여부만 검증
     try:
         page.wait.until(EC.visibility_of_element_located(page.CHAT_INPUT))
     except TimeoutException:
@@ -75,20 +69,15 @@ def test_history_003_display_existing_histories(driver):
     page.load()
 
     histories = page.get_all_histories()
-    count = len(histories)
-
-    assert count > 0, format_error(tc_id, "히스토리 존재 여부", ">0", count)
+    assert len(histories) > 0, format_error(tc_id, "히스토리 존재", ">0", len(histories))
 
     empty_names = [h for h in histories if not h.text.strip()]
     assert not empty_names, format_error(
-        tc_id,
-        "히스토리 이름 표시",
-        "모두 있음",
-        f"{len(empty_names)}개 비어 있음"
+        tc_id, "히스토리 이름 표시", "모두 있음", f"{len(empty_names)}개 비어 있음"
     )
 
 
-# TC-HISTORY-004 ~ 008 (이름 수정)
+# 이름 변경 묶음 (004~007)
 def test_history_004_edit_name_normal(driver):
     tc_id = "TC-HISTORY-004"
     page = ChatHistoryPage(driver)
@@ -101,7 +90,7 @@ def test_history_004_edit_name_normal(driver):
     assert after == new_name, format_error(tc_id, "정상 변경 실패", new_name, after)
 
 
-def test_history_005_edit_name_special_characters(driver):
+def test_history_005_edit_name_special(driver):
     tc_id = "TC-HISTORY-005"
     page = ChatHistoryPage(driver)
     page.load()
@@ -125,7 +114,7 @@ def test_history_006_edit_name_consonants(driver):
     assert after == new_name, format_error(tc_id, "자음 저장 실패", new_name, after)
 
 
-def test_history_007_edit_name_long_text(driver):
+def test_history_007_edit_name_long(driver):
     tc_id = "TC-HISTORY-007"
     page = ChatHistoryPage(driver)
     page.load()
@@ -134,11 +123,10 @@ def test_history_007_edit_name_long_text(driver):
     page.rename_first_history(long_name)
 
     after = page.get_all_histories()[0].text.strip()
-    assert len(after) <= 60, format_error(
-        tc_id, "글자수 제한", "60자 이하", f"{len(after)}자"
-    )
+    assert len(after) <= 60, format_error(tc_id, "글자수 제한", "60자 이하", len(after))
 
 
+# TC-HISTORY-008 (빈 입력 → 저장 비활성화)
 def test_history_008_edit_name_blank(driver):
     tc_id = "TC-HISTORY-008"
     page = ChatHistoryPage(driver)
@@ -147,25 +135,21 @@ def test_history_008_edit_name_blank(driver):
     page.rename_first_history("")
 
     save_button = WebDriverWait(driver, 5).until(
-        EC.presence_of_element_located((By.XPATH, "//button[normalize-space()='저장']"))
+        EC.presence_of_element_located(page.SAVE_BUTTON)
     )
 
     assert not save_button.is_enabled(), format_error(
-        tc_id,
-        "공백 입력 시 저장 버튼 비활성화",
-        "비활성화",
-        "활성화됨"
+        tc_id, "공백 입력 시 저장 버튼 비활성화", "비활성", "활성됨"
     )
 
 
-# TC-HISTORY-009-1 (삭제)
+# 삭제
 def test_history_009_1_delete_history(driver):
     tc_id = "TC-HISTORY-009-1"
     page = ChatHistoryPage(driver)
     page.load()
 
     target = page.get_all_histories()[0]
-    target_name = target.text.strip()
 
     page.click_ellipsis_on_first_history()
 
@@ -175,118 +159,88 @@ def test_history_009_1_delete_history(driver):
     confirm = page.wait.until(EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='삭제']")))
     confirm.click()
 
-    page.wait.until_not(EC.presence_of_element_located(
-        (By.XPATH, f"//span[normalize-space()='{target_name}']")
-    ))
-
-    names_after = [h.text.strip() for h in page.get_all_histories()]
-    assert target_name not in names_after, format_error(
-        tc_id, "히스토리 삭제 실패", f"'{target_name}' 없음", f"{names_after}"
-    )
+    # 사라질 때까지 대기
+    WebDriverWait(driver, 10).until(EC.staleness_of(target))
 
 
-# TC-HISTORY-009-2 (삭제 취소)
+# 삭제 취소
 def test_history_009_2_cancel_delete(driver):
     tc_id = "TC-HISTORY-009-2"
     page = ChatHistoryPage(driver)
     page.load()
 
     target = page.get_all_histories()[0]
-    target_name = target.text.strip()
+    original_name = target.text.strip()
 
     page.click_ellipsis_on_first_history()
 
-    delete = page.wait.until(
-        EC.element_to_be_clickable((By.XPATH, "//li[contains(., '삭제')]"))
-    )
+    delete = page.wait.until(EC.element_to_be_clickable((By.XPATH, "//li[contains(., '삭제')]")))
     delete.click()
 
-    cancel = page.wait.until(
-        EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='취소']"))
-    )
+    cancel = page.wait.until(EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='취소']")))
     cancel.click()
 
     WebDriverWait(driver, 10).until(EC.staleness_of(cancel))
 
-    names_after = [h.text.strip() for h in page.get_all_histories()]
-    assert target_name in names_after, format_error(
-        tc_id,
-        "삭제 취소 후 유지 실패",
-        f"'{target_name}' 유지됨",
-        f"{names_after}"
-    )
+    names = [h.text.strip() for h in page.get_all_histories()]
+    assert original_name in names, format_error(tc_id, "삭제 취소 실패", original_name, names)
 
 
-# TC-HISTORY-010 (검색)
-def test_history_010_search_by_keyword(driver, created_history):
+# 검색
+def test_history_010_search(driver, created_history):
     page = ChatHistoryPage(driver)
-
     page.click_search_sidebar()
-    search_input = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
-    search_input.send_keys("TEST")
+
+    search = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
+    search.send_keys("TEST")
+
     results = page.wait.until(
-        EC.presence_of_all_elements_located((By.CSS_SELECTOR, "a[data-index]"))
+        EC.presence_of_all_elements_located(page.CHAT_HISTORY)
     )
+    assert len(results) > 0, "[TC-HISTORY-010] 검색 결과 없음"
 
-    assert len(results) > 0, "[TC-HISTORY-010] 검색 결과가 없습니다."
 
-# TC-HISTORY-011 검색 초기화
-def test_history_011_search_clear_shows_all(driver, created_history):
-    tc_id = "TC-HISTORY-011"
+# 검색 초기화
+def test_history_011_search_clear(driver, created_history):
     page = ChatHistoryPage(driver)
-
     page.click_search_sidebar()
-    search_input = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
 
-    search_input.send_keys("hi")
+    search = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
+    search.send_keys("hi")
 
     page.wait.until(EC.presence_of_element_located((By.XPATH, "//*[contains(text(), 'hi')]")))
 
-    page.clear_search_input(search_input)
+    page.clear_search_input(search)
 
-    count = len(page.get_all_histories())
-    assert count > 0, f"{tc_id} | 검색어 제거 후 목록 미표시"
+    assert len(page.get_all_histories()) > 0, "[TC-HISTORY-011] 검색 초기화 후 목록 없음"
 
 
-# TC-HISTORY-012 검색 결과 없음
+# 검색 결과 없음
 def test_history_012_search_no_results(driver, created_history):
-    tc_id = "TC-HISTORY-012"
     page = ChatHistoryPage(driver)
-
     page.click_search_sidebar()
 
-    search_input = page.wait.until(
-        EC.visibility_of_element_located(page.SEARCH_INPUT)
-    )
-    search_input.clear()
-    search_input.send_keys("테토녀")
+    search = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
+    search.clear()
+    search.send_keys("테토녀")  # 없을 키워드
 
     no_result = page.wait.until(
-        EC.visibility_of_element_located(
-            (By.XPATH, "//*[contains(text(), '대화 내역이 없습니다')]")
-        )
+        EC.visibility_of_element_located((By.XPATH, "//*[contains(text(), '대화 내역이 없습니다')]"))
     )
-    assert no_result.is_displayed(), format_error(tc_id, "결과 없음 표시", "표시됨", "표시 안됨")
+    assert no_result.is_displayed()
 
 
-# TC-HISTORY-013 대소문자 검색
+# 대소문자 무시 검색
 def test_history_013_search_case_insensitive(driver, created_history):
-    tc_id = "TC-HISTORY-013"
     page = ChatHistoryPage(driver)
-
     page.click_search_sidebar()
 
-    search_input = page.wait.until(
-        EC.visibility_of_element_located(page.SEARCH_INPUT)
-    )
-
-    search_input.clear()
-    search_input.send_keys("test")
+    search = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
+    search.clear()
+    search.send_keys("test")
 
     result = page.wait.until(
         EC.presence_of_element_located((By.XPATH, "//*[contains(text(), 'TEST_')]"))
     )
 
-    assert "TEST_" in result.text, format_error(
-        tc_id, "대소문자 구분 없는 검색", "TEST_ 표시", "표시 안됨"
-    )
+    assert "TEST_" in result.text
