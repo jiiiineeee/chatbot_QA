@@ -1,65 +1,50 @@
 import platform
-
-from selenium.common.exceptions import (TimeoutException,ElementClickInterceptedException,)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import TimeoutException, ElementClickInterceptedException
 from selenium.webdriver.support import expected_conditions as EC
 
+from src.pages.base_page import BasePage
 
-class AccountPage:
+
+class AccountPage(BasePage):
     URL = "https://accounts.elice.io/"
 
-    PROFILE_ICON = (By.CSS_SELECTOR, "button.MuiAvatar-root.MuiAvatar-circular.MuiAvatar-colorDefault")
-    ACCOUNT_MANAGE_MENU = (By.XPATH, "//span[contains(text(), 'Account Management') or contains(text(), '계정 관리')]")
+    # Locators
     BASIC_INFO_HEADER = (By.XPATH, "//h2[normalize-space(.)='기본 정보']")
-    PROFILE_IMG = (By.XPATH, "//a[contains(., '크레딧')]/following-sibling::button")
-    ACCOUNT_BUTTON = (By.CSS_SELECTOR, 'a[href="https://accounts.elice.io"] span.MuiListItemText-primary')
+    NAME_EDIT_BTN = (By.XPATH, "//tr[td[normalize-space()='이름']]//button[@type='button']")
+    NAME_INPUT = (By.XPATH, "//input[@name='fullname' or @placeholder='김토끼']")
+    NAME_TEXT = (By.XPATH, "//tr[td[normalize-space()='이름']]//p")
+
+    EMAIL_EDIT_BTN = (By.XPATH, "//tr[td[normalize-space()='이메일']]//button[@type='button']")
+    EMAIL_INPUT = (By.XPATH, "//input[@name='to' or @type='email']")
+    EMAIL_SEND_BTN = (By.XPATH, "//button[contains(text(),'인증메일 발송')]")
+
+    PHONE_EDIT_BTN = (By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//button[@type='button']")
+    PHONE_INPUT = (By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//input")
+    PHONE_REQUEST_BTN = (By.XPATH, "//button[contains(text(),'인증 요청')]")
+    PHONE_CANCEL_BTN = (By.XPATH, "//button[normalize-space()='취소']")
+
+    PW_EDIT_BTN = (By.XPATH, "//tr[td[normalize-space()='비밀번호']]//button")
+    PW_CURRENT_INPUT = (By.XPATH, "//input[@name='password']")
+    PW_NEW_INPUT = (By.XPATH, "//input[@name='newPassword']")
+    PW_COMPLETE_BTN = (By.XPATH, "//button[normalize-space()='완료']")
+    PW_ERROR_TEXT = (By.XPATH, "//*[contains(text(),'비밀번호를 더 강력하게 만들어주세요')]")
 
     def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+        super().__init__(driver)   
 
-    def wait_visible(self, locator, timeout=10):
-        try:
-            return WebDriverWait(self.driver, timeout).until(
-                EC.visibility_of_element_located(locator)
-            )
-        except TimeoutException:
-            raise TimeoutException(f"요소 표시 실패: {locator}")
-
-    def wait_present(self, locator, timeout=10):
-        try:
-            return WebDriverWait(self.driver, timeout).until(
-                EC.presence_of_element_located(locator)
-            )
-        except TimeoutException:
-            raise TimeoutException(f"요소 로드 실패: {locator}")
-
-    def wait_clickable(self, locator, timeout=10):
-        try:
-            return WebDriverWait(self.driver, timeout).until(
-                EC.element_to_be_clickable(locator)
-            )
-        except TimeoutException:
-            raise TimeoutException(f"요소 클릭 불가: {locator}")
-
+   
     def load(self):
-        self.driver.get(self.URL)
-        try:
-            self.wait_visible(self.BASIC_INFO_HEADER)
-        except TimeoutException:
-            raise TimeoutException("계정관리 페이지 로드 실패: 기본 정보 헤더 없음")
+        """계정관리 페이지 로드"""
+        self.load_url(self.URL, "계정관리 페이지 열기")   
+        self.wait_visible(self.BASIC_INFO_HEADER, "기본정보 헤더")  
 
-    def _get_field_text(self, label_text):
-        xpath = f"//tr[normalize-space(td[1])='{label_text}']//p"
-        try:
-            element = WebDriverWait(self.driver, 15).until(
-                EC.presence_of_element_located((By.XPATH, xpath))
-            )
-            return element.text.strip()
-        except TimeoutException:
-            raise TimeoutException(f"'{label_text}' 필드를 불러오지 못했습니다.")
+   
+    def _get_field_text(self, label):
+        locator = (By.XPATH, f"//tr[normalize-space(td[1])='{label}']//p")
+        el = self.wait_visible(locator, f"{label} 필드 텍스트")   
+        return el.text.strip()
 
     def get_name(self):
         return self._get_field_text("이름")
@@ -70,161 +55,85 @@ class AccountPage:
     def get_phone(self):
         return self._get_field_text("휴대폰 번호")
 
+    
     def edit_name(self, new_name):
-        try:
-            edit_btn = self.wait_clickable(
-                (By.XPATH, "//tr[td[normalize-space()='이름']]//button[@type='button']")
-            )
-            edit_btn.click()
+        self.click(self.NAME_EDIT_BTN, "이름 수정 버튼")    
 
-            name_input = self.wait_visible(
-                (By.XPATH, "//input[@name='fullname' or @placeholder='김토끼']")
-            )
+        name_input = self.wait_visible(self.NAME_INPUT, "이름 입력창")  
 
-            if platform.system() == "Darwin":
-                name_input.send_keys(Keys.COMMAND, "a")
-            else:
-                name_input.send_keys(Keys.CONTROL, "a")
-            name_input.send_keys(Keys.DELETE)
+        # 전체 선택 후 삭제
+        if platform.system() == "Darwin":
+            name_input.send_keys(Keys.COMMAND, "a")
+        else:
+            name_input.send_keys(Keys.CONTROL, "a")
+        name_input.send_keys(Keys.DELETE)
 
-            name_input.send_keys(new_name)
+        name_input.send_keys(new_name)
 
-            save_btn = self.wait_clickable(
-                (By.XPATH, "//button[normalize-space()='완료']")
-            )
-            save_btn.click()
+        self.click(self.PW_COMPLETE_BTN, "이름 저장 버튼(완료)")   
 
-            WebDriverWait(self.driver, 10).until(
-                EC.text_to_be_present_in_element(
-                    (By.XPATH, "//tr[td[normalize-space()='이름']]//p"), new_name
-                )
-            )
-
-        except TimeoutException:
-            raise TimeoutException(f"이름 변경 실패: '{new_name}'")
+        self.wait_visible(self.NAME_TEXT, "변경된 이름") 
 
     def get_current_name(self):
-        try:
-            el = self.wait_visible(
-                (By.XPATH, "//tr[td[normalize-space()='이름']]//p")
-            )
-            return el.text.strip()
-        except TimeoutException:
-            raise TimeoutException("현재 이름을 불러올 수 없습니다.")
+        el = self.wait_visible(self.NAME_TEXT, "현재 이름 표시")   
+        return el.text.strip()
+
 
     def edit_email(self, invalid_email):
-        try:
-            edit_btn = self.wait_clickable(
-                (By.XPATH, "//tr[td[normalize-space()='이메일']]//button[@type='button']")
-            )
-            edit_btn.click()
+        self.click(self.EMAIL_EDIT_BTN, "이메일 수정 버튼")      
 
-            email_input = self.wait_visible(
-                (By.XPATH, "//input[@name='to' or @type='email']")
-            )
+        email_input = self.wait_visible(self.EMAIL_INPUT, "이메일 입력창") 
 
-            email_input.send_keys(Keys.CONTROL, "a")
-            email_input.send_keys(Keys.DELETE)
-            email_input.send_keys(invalid_email)
+        email_input.send_keys(Keys.CONTROL, "a")
+        email_input.send_keys(Keys.DELETE)
+        email_input.send_keys(invalid_email)
 
-            send_btn = self.wait_present(
-                (By.XPATH, "//button[contains(text(),'인증메일 발송')]")
-            )
+        btn = self.find(self.EMAIL_SEND_BTN, "인증메일 발송 버튼")  
 
-            return send_btn.get_attribute("disabled") is not None
+        return btn.get_attribute("disabled") is not None
 
-        except TimeoutException:
-            raise TimeoutException("이메일 수정 중 오류 발생")
-
+    
     def _open_phone_editor(self):
-        btn = self.wait_clickable(
-            (By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//button[@type='button']")
-        )
-        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", btn)
-
-        try:
-            btn.click()
-        except ElementClickInterceptedException:
-            self.driver.execute_script("arguments[0].click();", btn)
-
-    def _phone_input_el(self):
-        for _ in range(2):
-            try:
-                return self.wait_visible(
-                    (By.XPATH, "//tr[td[normalize-space()='휴대폰 번호']]//input")
-                )
-            except TimeoutException:
-                pass
-        raise TimeoutException("휴대폰 입력창을 찾을 수 없습니다.")
+        self.scroll_and_js_click(self.PHONE_EDIT_BTN, "휴대폰 수정 버튼") 
 
     def set_phone_input(self, text):
         self._open_phone_editor()
-        el = self._phone_input_el()
-        el.send_keys(Keys.CONTROL, "a")
-        el.send_keys(Keys.DELETE)
-        el.send_keys(text)
+        input_el = self.wait_visible(self.PHONE_INPUT, "휴대폰 입력창")  
+
+        input_el.send_keys(Keys.CONTROL, "a")
+        input_el.send_keys(Keys.DELETE)
+        input_el.send_keys(text)
 
     def get_phone_value(self):
-        return self._phone_input_el().get_attribute("value") or ""
+        input_el = self.wait_visible(self.PHONE_INPUT, "휴대폰 입력값 읽기") 
+        return input_el.get_attribute("value") or ""
 
     def is_request_btn_enabled(self):
-        btn = self.wait_present(
-            (By.XPATH, "//button[contains(text(),'인증 요청')]")
-        )
+        btn = self.find(self.PHONE_REQUEST_BTN, "인증 요청 버튼")   
         return btn.is_enabled()
 
-    def cancel_phone_edit_if_visible(self):
-        try:
-            cancel = WebDriverWait(self.driver, 2).until(
-                EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='취소']"))
-            )
-            cancel.click()
-        except TimeoutException:
-            pass
-
     def edit_password_fields(self, current_pw, new_pw):
-        wait = WebDriverWait(self.driver, 10)
+        self.click(self.PW_EDIT_BTN, "비밀번호 수정 버튼")  
 
-        edit_btn = wait.until(
-            EC.element_to_be_clickable(
-                (By.XPATH, "//tr[td[normalize-space()='비밀번호']]//button[@type='button']")
-            )
-        )
-        edit_btn.click()
+        current_input = self.wait_visible(self.PW_CURRENT_INPUT, "현재 비밀번호 입력")
+        new_input = self.wait_visible(self.PW_NEW_INPUT, "새 비밀번호 입력")        
 
-        current_input = wait.until(
-            EC.visibility_of_element_located(
-                (By.XPATH, "//input[@name='password']")
-            )
-        )
         current_input.send_keys(Keys.CONTROL, "a")
         current_input.send_keys(Keys.DELETE)
         current_input.send_keys(current_pw)
 
-        new_input = wait.until(
-            EC.visibility_of_element_located(
-                (By.XPATH, "//input[@name='newPassword']")
-            )
-        )
         new_input.send_keys(Keys.CONTROL, "a")
         new_input.send_keys(Keys.DELETE)
         new_input.send_keys(new_pw)
 
-        complete_btn = wait.until(
-            EC.presence_of_element_located((By.XPATH, "//button[normalize-space()='완료']"))
-        )
-
+        complete_btn = self.find(self.PW_COMPLETE_BTN, "비밀번호 완료 버튼")  
         return complete_btn.is_enabled()
 
     def get_password_error_text(self):
         try:
-            el = WebDriverWait(self.driver, 3).until(
-                EC.visibility_of_element_located(
-                    (By.XPATH, "//*[contains(text(),'비밀번호를 더 강력하게 만들어주세요')]")
-                )
-            )
+            el = self.wait_visible(self.PW_ERROR_TEXT, "비밀번호 오류 문구")  
             return el.text.strip()
-        except TimeoutException:
+        except Exception:
             return None
 
     def open_profile_menu(self):

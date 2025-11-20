@@ -1,105 +1,74 @@
-import sys
-import os
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+from datetime import datetime
+import pytest
 import platform
 
-import pytest
-from selenium.common.exceptions import TimeoutException
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
-
+from selenium.webdriver.common.keys import Keys 
 from src.pages.account_page import AccountPage
 from src.pages.login_page import LoginPage
 from src.utils.helpers import login, format_error
 
 
+
 def go_to_account_page(driver):
     login(driver)
     LoginPage(driver).wait_for_page_to_load()
-    driver.get("https://accounts.elice.io/")
-    return AccountPage(driver)
+    page = AccountPage(driver)
+    page.load()
+    return page
 
 
-# TC-ACCOUNT-002
+# TC-ACCOUNT-002 기본 정보 표시
 def test_account_002_info_display(driver):
     page = go_to_account_page(driver)
 
-    name = page.get_name()
-    email = page.get_email()
-    phone = page.get_phone()
-
-    WebDriverWait(driver, 10).until(
-        EC.presence_of_element_located(
-            (By.XPATH, "//h2[normalize-space(.)='기본 정보']")
-        )
-    )
+    assert page.get_name() != ""
+    assert page.get_email() != ""
+    assert page.get_phone() != ""
 
 
-# TC-ACCOUNT-003 ~ 006: 이름 변경
-@pytest.mark.parametrize("case_name, new_name", [
+# TC-ACCOUNT-003~006 이름 변경
+@pytest.mark.parametrize("tc_id, new_name", [
     ("TC-ACCOUNT-003", "엘리스"),
     ("TC-ACCOUNT-004", "⭐️⭐️⭐️"),
     ("TC-ACCOUNT-005", "!!!!!"),
-    ("TC-ACCOUNT-006", "나의이름은테스터입니다")
+    ("TC-ACCOUNT-006", "나의이름은테스터입니다"),
 ])
-def test_account_003_to_006_edit_name(driver, case_name, new_name):
+def test_account_003_to_006_edit_name(driver, tc_id, new_name):
     page = go_to_account_page(driver)
 
-    before_name = page.get_name()
-
+    before = page.get_name()
     page.edit_name(new_name)
-    after_name = page.get_current_name()
+    after = page.get_current_name()
 
-    assert after_name == new_name, format_error(
-        case_name, "이름 변경 실패", new_name, after_name
-    )
+    assert after == new_name, format_error(tc_id, "이름 변경 실패", new_name, after)
 
-    # ----- 원래 이름으로 되돌리기 -----
-    page.edit_name(before_name)
-    rollback_name = page.get_current_name()
-
-    assert rollback_name == before_name, format_error(
-        case_name, "이름 복구 실패", before_name, rollback_name
-    )
+    page.edit_name(before)
+    rollback = page.get_current_name()
+    assert rollback == before, format_error(tc_id, "이름 롤백 실패", before, rollback)
 
 
-# TC-ACCOUNT-007: 공백 이름 저장 불가
+# TC-ACCOUNT-007 공백 불가
 def test_account_007_edit_name_blank(driver):
     page = go_to_account_page(driver)
 
-    edit_button = WebDriverWait(driver, 10).until(
-        EC.element_to_be_clickable((
-            By.XPATH,
-            "//tr[td[normalize-space()='이름']]//button"
-        ))
-    )
-    edit_button.click()
+    page.click(page.NAME_EDIT_BTN, "이름 수정 버튼")
 
-    name_input = WebDriverWait(driver, 10).until(
-        EC.visibility_of_element_located((By.XPATH, "//input[@name='fullname']"))
-    )
+    name_input = page.wait_visible(page.NAME_INPUT, "이름 입력창")
 
     if platform.system() == "Darwin":
         name_input.send_keys(Keys.COMMAND, "a")
-        name_input.send_keys(Keys.BACK_SPACE)
     else:
         name_input.send_keys(Keys.CONTROL, "a")
-        name_input.send_keys(Keys.DELETE)
+    name_input.send_keys(Keys.DELETE)
 
-    save_button = driver.find_element(By.XPATH, "//button[normalize-space()='완료']")
-    disabled = save_button.get_attribute("disabled")
+    save_btn = page.find(page.PW_COMPLETE_BTN, "완료 버튼")
 
-    assert disabled is not None, format_error(
-        "TC-ACCOUNT-007",
-        "공백 입력 시 완료 버튼이 활성화됨",
-        "비활성화",
-        "활성화됨"
+    assert not save_btn.is_enabled(), format_error(
+        "TC-ACCOUNT-007", "공백 입력 시 저장버튼 활성화됨", "비활성", "활성"
     )
 
 
-# TC-ACCOUNT-008: 이메일 형식 검증
+# TC-ACCOUNT-008 이메일 형식 검증
 @pytest.mark.parametrize("invalid_email", [
     "invalidEmail.com",
     "abc@",
@@ -114,42 +83,37 @@ def test_account_008_invalid_email(driver, invalid_email):
 
     assert is_disabled, format_error(
         "TC-ACCOUNT-008",
-        "잘못된 이메일 입력 시 인증메일 발송 버튼이 활성화됨",
+        "잘못된 이메일 입력 시 인증메일 발송 버튼 활성화됨",
         "비활성화",
         "활성화됨"
     )
 
 
-# TC-ACCOUNT-009: 정상 전화번호 입력
+# TC-ACCOUNT-009 정상 전화번호
 def test_account_009_valid_phone(driver):
     page = go_to_account_page(driver)
 
     page.set_phone_input("01012345678")
 
     assert page.is_request_btn_enabled(), format_error(
-        "TC-ACCOUNT-009",
-        "유효한 번호 입력 시 인증 요청 버튼이 비활성화됨",
-        "활성화",
-        "비활성화"
+        "TC-ACCOUNT-009", "유효한 번호인데 비활성화됨", "활성", "비활성"
     )
 
 
-# TC-ACCOUNT-011
+# TC-ACCOUNT-011 문자/특수문자 차단
 def test_account_011_invalid_input_phone(driver):
     page = go_to_account_page(driver)
 
     page.set_phone_input("테스트!@#")
 
-    current_val = page.get_phone_value()
-    assert current_val == "", format_error(
-        "TC-ACCOUNT-011",
-        "문자/특수문자 입력 차단 실패",
-        "입력 차단",
-        f"입력됨({current_val})"
+    val = page.get_phone_value()
+
+    assert val == "", format_error(
+        "TC-ACCOUNT-011", "문자/특수문자 입력 차단 실패", "차단", f"입력됨({val})"
     )
 
 
-# TC-ACCOUNT-012: 자동 하이픈 변환
+# TC-ACCOUNT-012 자동 하이픈 변환
 def test_account_012_auto_hyphen_phone(driver):
     page = go_to_account_page(driver)
 
@@ -164,36 +128,35 @@ def test_account_012_auto_hyphen_phone(driver):
     )
 
 
-# TC-ACCOUNT-013-1: 정상 비밀번호 입력
-def test_account_management_013_1_valid_password(driver):
+# TC-ACCOUNT-013-1 정상 비밀번호
+def test_account_013_1_valid_password(driver):
     page = go_to_account_page(driver)
 
-    is_enabled = page.edit_password_fields("xptmxm1234!!", "xptmxm1234!!")
+    enabled = page.edit_password_fields("xptmxm1234!!", "xptmxm1234!!")
 
-    assert is_enabled, format_error(
+    assert enabled, format_error(
         "TC-ACCOUNT-013_1",
-        "유효한 비밀번호 입력 시 완료 버튼 비활성화",
-        "활성화",
-        "비활성화"
+        "유효한 비밀번호인데 완료버튼 비활성",
+        "활성",
+        "비활성"
     )
 
 
-# TC-ACCOUNT-013-2: 비밀번호 형식 오류
-def test_account_management_013_2_invalid_password_format(driver):
+# TC-ACCOUNT-013-2 비밀번호 형식 오류
+def test_account_013_2_invalid_password_format(driver):
     page = go_to_account_page(driver)
 
     page.edit_password_fields("1212121212", "1212121212")
 
-    error_text = page.get_password_error_text()
-
+    error = page.get_password_error_text()
     expected = (
         "비밀번호를 더 강력하게 만들어주세요! 영문, 숫자, 특수문자를 포함해 "
         "8자 이상으로 조합해보세요."
     )
 
-    assert error_text == expected, format_error(
+    assert error == expected, format_error(
         "TC-ACCOUNT-013-2",
-        "비밀번호 형식 오류 문구 불일치",
+        "비밀번호 오류 문구 다름",
         expected,
-        error_text or "표시되지 않음"
+        error or "표시 안됨"
     )

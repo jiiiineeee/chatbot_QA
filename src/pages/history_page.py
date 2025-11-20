@@ -26,12 +26,10 @@ class ChatHistoryPage(BasePage):
         super().__init__(driver)
         self.actions = ActionChains(driver)
 
-    # 메인 화면 띄우기
     def load(self):
         self.load_url(self.URL, "헬피챗 메인")
         login(self.driver)
 
-        # CHAT_INPUT 또는 WELCOME 둘 중 하나 뜰 때까지
         try:
             self.wait.until(
                 EC.any_of(
@@ -42,7 +40,6 @@ class ChatHistoryPage(BasePage):
         except Exception as e:
             self.handle_exception(e, "메인 화면 로딩")
 
-    # 메시지 보내기
     def send_message(self, text: str):
         try:
             input_el = self.wait_visible(self.CHAT_INPUT, "입력창 표시")
@@ -51,7 +48,6 @@ class ChatHistoryPage(BasePage):
         except Exception as e:
             self.handle_exception(e, f"메시지 전송: {text}")
 
-    # 히스토리 전체 읽기
     def get_all_histories(self):
         try:
             WebDriverWait(self.driver, 5).until(
@@ -61,7 +57,6 @@ class ChatHistoryPage(BasePage):
             return []
         return self.driver.find_elements(*self.CHAT_HISTORY)
 
-    # 특정 텍스트가 히스토리에 등장할 때까지 기다리는 핵심 함수 ★
     def wait_for_history_with_text(self, text, timeout=10):
         def _check(_):
             try:
@@ -71,7 +66,6 @@ class ChatHistoryPage(BasePage):
                         if text in h.text:
                             return True
                     except Exception:
-                        # stale 발생 시 그냥 넘기고 다시 시도
                         continue
                 return False
             except Exception:
@@ -82,7 +76,6 @@ class ChatHistoryPage(BasePage):
         except Exception as e:
             self.handle_exception(e, f"히스토리에 '{text}' 등장 대기")
 
-    # 히스토리 Ellipsis (메뉴) 클릭
     def click_ellipsis_on_first_history(self):
         histories = self.get_all_histories()
         if not histories:
@@ -97,7 +90,6 @@ class ChatHistoryPage(BasePage):
         )
         self.actions.move_to_element(first).perform()
 
-        # 메뉴 버튼
         try:
             menu_btn = WebDriverWait(self.driver, 10).until(
                 EC.element_to_be_clickable((By.CSS_SELECTOR, "div.menu-button button"))
@@ -106,7 +98,7 @@ class ChatHistoryPage(BasePage):
         except Exception as e:
             self.handle_exception(e, "첫 히스토리 메뉴 버튼 클릭")
 
-    # 이름 변경
+    
     def rename_first_history(self, new_name: str):
         try:
             self.click_ellipsis_on_first_history()
@@ -128,7 +120,6 @@ class ChatHistoryPage(BasePage):
             name_input.send_keys(Keys.DELETE)
             name_input.send_keys(new_name)
 
-            # 빈 문자열 → 저장버튼 비활성화 → 종료
             if new_name.strip() == "":
                 return
 
@@ -142,7 +133,6 @@ class ChatHistoryPage(BasePage):
         except Exception as e:
             self.handle_exception(e, f"히스토리 이름 변경: {new_name}")
 
-    # 검색 열기
     def click_search_sidebar(self):
         try:
             self.js_click(self.SEARCH_BUTTON, "검색 사이드바 버튼")
@@ -150,12 +140,10 @@ class ChatHistoryPage(BasePage):
         except Exception as e:
             self.handle_exception(e, "검색 사이드바 열기")
 
-    # 검색창 초기화
     def clear_search_input(self, element):
         try:
             element.clear()
 
-            # React 제어 input → JS로 value 초기화
             self.driver.execute_script("""
                 const el = arguments[0];
                 const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;

@@ -31,7 +31,6 @@ def test_history_001_create_new_chat(driver):
     unique_text = f"TEST_{datetime.now().strftime('%m%d_%H%M%S')}"
     page.send_message(unique_text)
 
-    # 히스토리 목록에 나타날 때까지 기다림 ★ 핵심
     page.wait_for_history_with_text(unique_text)
 
     histories = page.get_all_histories()
@@ -126,7 +125,7 @@ def test_history_007_edit_name_long(driver):
     assert len(after) <= 60, format_error(tc_id, "글자수 제한", "60자 이하", len(after))
 
 
-# TC-HISTORY-008 (빈 입력 → 저장 비활성화)
+# TC-HISTORY-008
 def test_history_008_edit_name_blank(driver):
     tc_id = "TC-HISTORY-008"
     page = ChatHistoryPage(driver)
@@ -143,7 +142,7 @@ def test_history_008_edit_name_blank(driver):
     )
 
 
-# 삭제
+# TC-HISTORY-009-1 삭제
 def test_history_009_1_delete_history(driver):
     tc_id = "TC-HISTORY-009-1"
     page = ChatHistoryPage(driver)
@@ -159,11 +158,10 @@ def test_history_009_1_delete_history(driver):
     confirm = page.wait.until(EC.element_to_be_clickable((By.XPATH, "//button[normalize-space()='삭제']")))
     confirm.click()
 
-    # 사라질 때까지 대기
     WebDriverWait(driver, 10).until(EC.staleness_of(target))
 
 
-# 삭제 취소
+# # TC-HISTORY-009-2 삭제
 def test_history_009_2_cancel_delete(driver):
     tc_id = "TC-HISTORY-009-2"
     page = ChatHistoryPage(driver)
@@ -186,7 +184,7 @@ def test_history_009_2_cancel_delete(driver):
     assert original_name in names, format_error(tc_id, "삭제 취소 실패", original_name, names)
 
 
-# 검색
+# TC-HISTORY-010 검색
 def test_history_010_search(driver, created_history):
     page = ChatHistoryPage(driver)
     page.click_search_sidebar()
@@ -200,7 +198,7 @@ def test_history_010_search(driver, created_history):
     assert len(results) > 0, "[TC-HISTORY-010] 검색 결과 없음"
 
 
-# 검색 초기화
+# TC-HISTORY-011검색 초기화
 def test_history_011_search_clear(driver, created_history):
     page = ChatHistoryPage(driver)
     page.click_search_sidebar()
@@ -215,14 +213,14 @@ def test_history_011_search_clear(driver, created_history):
     assert len(page.get_all_histories()) > 0, "[TC-HISTORY-011] 검색 초기화 후 목록 없음"
 
 
-# 검색 결과 없음
+# TC-HISTORY-012 검색 결과 없음
 def test_history_012_search_no_results(driver, created_history):
     page = ChatHistoryPage(driver)
     page.click_search_sidebar()
 
     search = page.wait.until(EC.visibility_of_element_located(page.SEARCH_INPUT))
     search.clear()
-    search.send_keys("테토녀")  # 없을 키워드
+    search.send_keys("테토녀")  
 
     no_result = page.wait.until(
         EC.visibility_of_element_located((By.XPATH, "//*[contains(text(), '대화 내역이 없습니다')]"))
@@ -230,7 +228,7 @@ def test_history_012_search_no_results(driver, created_history):
     assert no_result.is_displayed()
 
 
-# 대소문자 무시 검색
+# TC-HISTORY-013 대소문자 무시 검색
 def test_history_013_search_case_insensitive(driver, created_history):
     page = ChatHistoryPage(driver)
     page.click_search_sidebar()
